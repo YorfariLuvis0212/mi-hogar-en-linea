@@ -14,6 +14,8 @@ import { loginAction } from "@/modules/identity/actions";
 export function LoginForm({ redirectTo }: { redirectTo: string }) {
   const [state, action] = useActionState(loginAction, initialFormState);
 
+  const [visible, setVisible] = React.useState(false);
+  const [email, setEmail] = React.useState("");
   return (
     <form action={action} className="space-y-4">
       <input type="hidden" name="redirect" value={redirectTo} />
@@ -33,6 +35,8 @@ export function LoginForm({ redirectTo }: { redirectTo: string }) {
           id="email"
           name="email"
           type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
           autoComplete="email"
           required
         />
@@ -46,12 +50,29 @@ export function LoginForm({ redirectTo }: { redirectTo: string }) {
         <Input
           id="password"
           name="password"
-          type="password"
+          type={visible ? "text" : "password"}
           autoComplete="current-password"
           required
         />
       </FormField>
 
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <label className="flex min-h-11 items-center gap-2">
+          <input type="checkbox" name="rememberMe" defaultChecked />
+          Recordar sesión
+        </label>
+        <button
+          type="button"
+          className="text-link"
+          aria-pressed={visible}
+          onClick={() => setVisible(!visible)}
+        >
+          {visible ? "Ocultar contraseña" : "Mostrar contraseña"}
+        </button>
+      </div>
+      <Link href="/recuperar-contrasena" className="text-link">
+        Recuperar contraseña
+      </Link>
       <SubmitButton className="w-full" pendingLabel="Ingresando…">
         Iniciar sesión
       </SubmitButton>
@@ -59,7 +80,7 @@ export function LoginForm({ redirectTo }: { redirectTo: string }) {
       <p className="text-muted-foreground text-center text-sm">
         ¿No tienes cuenta?{" "}
         <Link
-          href="/registrarse"
+          href={"/registro?redirect=" + encodeURIComponent(redirectTo)}
           className="text-primary font-medium hover:underline"
         >
           Crear una cuenta

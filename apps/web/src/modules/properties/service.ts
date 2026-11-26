@@ -5,6 +5,10 @@ import { PROPERTY_TYPES, type PropertyTypeValue } from "@mh/contracts";
 const PUBLIC_WHERE = {
   moderationStatus: "APPROVED",
   availability: "AVAILABLE",
+  owner: {
+    status: "ACTIVE",
+    NOT: { email: { endsWith: "@demo.mihogar.co", mode: "insensitive" } },
+  },
 } satisfies Prisma.PropertyWhereInput;
 
 export type PropertyListItem = {
@@ -29,6 +33,9 @@ export type PropertySearchFilters = {
   maxPrice?: number;
   bedrooms?: number;
   neighborhood?: string;
+  bathrooms?: number;
+  parking?: boolean;
+  sort?: string;
   page?: number;
   pageSize?: number;
 };
@@ -109,6 +116,8 @@ function buildWhere(filters: PropertySearchFilters): Prisma.PropertyWhereInput {
     where.neighborhood = { equals: filters.neighborhood, mode: "insensitive" };
   }
 
+  if (filters.bathrooms) where.bathrooms = { gte: filters.bathrooms };
+  if (filters.parking) where.parkingSpaces = { gt: 0 };
   return where;
 }
 
@@ -122,7 +131,12 @@ export async function searchProperties(
   const [rows, total] = await Promise.all([
     prisma.property.findMany({
       where,
-      orderBy: [{ publishedAt: "desc" }, { createdAt: "desc" }],
+      orderBy:
+        filters.sort === "menor-precio"
+          ? [{ price: "asc" }, { id: "asc" }]
+          : filters.sort === "mayor-precio"
+            ? [{ price: "desc" }, { id: "asc" }]
+            : [{ publishedAt: "desc" }, { id: "asc" }],
       skip: (page - 1) * pageSize,
       take: pageSize,
       include: LIST_INCLUDE,
@@ -177,7 +191,7 @@ export type PropertyDetail = {
   viewsCount: number;
   publishedAt: string | null;
   images: { url: string; altText: string | null }[];
-  owner: { id: string; name: string };
+  owner: { id: string; name: string; image: string | null };
   /** Dirección exacta: solo para el propietario o un moderador. */
   addressLine: string | null;
 };
@@ -187,10 +201,10 @@ export async function getPropertyDetail(
   viewer?: { id: string; role: string } | null,
 ): Promise<PropertyDetail | null> {
   const row = await prisma.property.findUnique({
-    where: { id },
+    where: viewer ? { id } : { id, ...PUBLIC_WHERE },
     include: {
       media: { orderBy: { position: "asc" } },
-      owner: { select: { id: true, name: true } },
+      owner: { select: { id: true, name: true, image: true } },
     },
   });
 

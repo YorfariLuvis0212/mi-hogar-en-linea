@@ -20,12 +20,26 @@ export function FormField({
   return (
     <div className="space-y-1.5">
       <Label htmlFor={id}>{label}</Label>
-      {children}
+      {React.isValidElement<{
+        "aria-invalid"?: boolean;
+        "aria-describedby"?: string;
+      }>(children)
+        ? React.cloneElement(children, {
+            "aria-invalid": error ? true : undefined,
+            "aria-describedby": error
+              ? id + "-error"
+              : hint
+                ? id + "-hint"
+                : undefined,
+          })
+        : children}
       {hint && !error ? (
-        <p className="text-muted-foreground text-xs">{hint}</p>
+        <p id={id + "-hint"} className="text-muted-foreground text-xs">
+          {hint}
+        </p>
       ) : null}
       {error ? (
-        <p className="text-destructive text-xs" role="alert">
+        <p id={id + "-error"} className="text-destructive text-xs" role="alert">
           {error}
         </p>
       ) : null}

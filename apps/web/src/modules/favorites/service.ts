@@ -37,3 +37,15 @@ export async function isFavorite(
 export async function countFavoritesForUser(userId: string): Promise<number> {
   return prisma.favorite.count({ where: { userId } });
 }
+
+export async function getSavedPropertyIds(
+  userId: string | undefined,
+  propertyIds: string[],
+): Promise<Set<string>> {
+  if (!userId || !propertyIds.length) return new Set();
+  const rows = await prisma.favorite.findMany({
+    where: { userId, propertyId: { in: propertyIds } },
+    select: { propertyId: true },
+  });
+  return new Set(rows.map((row) => row.propertyId));
+}

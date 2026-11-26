@@ -14,6 +14,16 @@ import { registerAction } from "@/modules/identity/actions";
 export function RegisterForm({ redirectTo }: { redirectTo: string }) {
   const [state, action] = useActionState(registerAction, initialFormState);
 
+  const [values, setValues] = React.useState({
+    name: "",
+    email: "",
+    phone: "",
+  });
+  const field = (key: keyof typeof values) => ({
+    value: values[key],
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
+      setValues({ ...values, [key]: e.target.value }),
+  });
   return (
     <form action={action} className="space-y-4">
       <input type="hidden" name="redirect" value={redirectTo} />
@@ -29,7 +39,13 @@ export function RegisterForm({ redirectTo }: { redirectTo: string }) {
         label="Nombre completo"
         error={state.fieldErrors?.name?.[0]}
       >
-        <Input id="name" name="name" autoComplete="name" required />
+        <Input
+          id="name"
+          name="name"
+          {...field("name")}
+          autoComplete="name"
+          required
+        />
       </FormField>
 
       <FormField
@@ -40,6 +56,7 @@ export function RegisterForm({ redirectTo }: { redirectTo: string }) {
         <Input
           id="email"
           name="email"
+          {...field("email")}
           type="email"
           autoComplete="email"
           required
@@ -49,12 +66,13 @@ export function RegisterForm({ redirectTo }: { redirectTo: string }) {
       <FormField
         id="phone"
         label="Teléfono (opcional)"
-        hint="Se comparte solo cuando inicias una conversación."
+        hint="No aparece en la ficha pública."
         error={state.fieldErrors?.phone?.[0]}
       >
         <Input
           id="phone"
           name="phone"
+          {...field("phone")}
           type="tel"
           autoComplete="tel"
           placeholder="+57 300 000 0000"
@@ -84,7 +102,7 @@ export function RegisterForm({ redirectTo }: { redirectTo: string }) {
       <p className="text-muted-foreground text-center text-sm">
         ¿Ya tienes cuenta?{" "}
         <Link
-          href="/iniciar-sesion"
+          href={"/ingresar?redirect=" + encodeURIComponent(redirectTo)}
           className="text-primary font-medium hover:underline"
         >
           Iniciar sesión

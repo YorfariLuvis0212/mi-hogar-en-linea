@@ -78,7 +78,7 @@ export function MobileNav({
               <SheetClose
                 render={
                   <Link
-                    href="/iniciar-sesion"
+                    href="/ingresar"
                     className="hover:bg-muted rounded-md px-2 py-2 text-sm font-medium"
                   />
                 }
@@ -88,7 +88,7 @@ export function MobileNav({
               <SheetClose
                 render={
                   <Link
-                    href="/registrarse"
+                    href="/registro"
                     className="text-primary hover:bg-muted rounded-md px-2 py-2 text-sm font-medium"
                   />
                 }

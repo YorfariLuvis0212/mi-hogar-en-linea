@@ -1,10 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { HeartIcon } from "lucide-react";
+import { AnimatedActionIcon } from "@/components/ui/animated-action-icon";
 
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+
 import { toggleFavoriteAction } from "@/modules/favorites/actions";
 
 type FavoriteButtonProps = {
@@ -46,7 +46,7 @@ export function FavoriteButton({
         disabled={isPending}
         aria-pressed={isFavorite}
       >
-        <HeartIcon className={cn(isFavorite && "text-primary fill-current")} />
+        <AnimatedActionIcon icon="heart" label="Favorito" active={isFavorite} />
         {isFavorite ? "Guardado" : "Guardar"}
       </Button>
     );
@@ -63,7 +63,7 @@ export function FavoriteButton({
       aria-pressed={isFavorite}
       aria-label={isFavorite ? "Quitar de favoritos" : "Guardar en favoritos"}
     >
-      <HeartIcon className={cn(isFavorite && "text-primary fill-current")} />
+      <AnimatedActionIcon icon="heart" label="Favorito" active={isFavorite} />
     </Button>
   );
 }
