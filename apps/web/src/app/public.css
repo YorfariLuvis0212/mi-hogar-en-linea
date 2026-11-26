@@ -14,8 +14,8 @@
   --display-face: var(--font-product), system-ui, sans-serif;
 }
 .public-wrap {
-  width: min(100% - 3rem, 78rem);
-  margin-inline: auto;
+  width: 100%;
+  padding-inline: clamp(1rem, 1.5vw, 1.75rem);
 }
 .masthead,
 .site-foot,
@@ -134,7 +134,7 @@
   text-underline-offset: 4px;
 }
 .search-hero {
-  padding: clamp(2.8rem, 5vw, 5rem) 0 2.5rem;
+  padding-block: clamp(2.5rem, 4vw, 4rem) 2rem;
   background: var(--surface-muted);
   border-bottom: 1px solid var(--border-default);
 }
@@ -458,15 +458,20 @@
 .button-row > button {
   width: auto;
 }
-.article-page {
-  max-width: 44rem;
-}
 .article-page .article-intro {
   margin: 1rem 0 1.5rem;
 }
 .article-page p,
 .detail-layout p {
   line-height: 1.6;
+}
+.article-page > p,
+.detail-layout > div > p {
+  max-inline-size: 70ch;
+}
+.article-page > .auth-box,
+.article-page > .filters-form {
+  max-inline-size: 44rem;
 }
 .auth-links {
   flex-wrap: wrap;
@@ -518,6 +523,11 @@
   outline: 3px solid #2c6754;
   outline-offset: 3px;
 }
+@media (min-width: 75rem) {
+  .catalog-layout .inventory {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
 @media (max-width: 900px) {
   .home-search {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -544,9 +554,6 @@
   }
 }
 @media (max-width: 620px) {
-  .public-wrap {
-    width: calc(100% - 2rem);
-  }
   .nav-inner {
     min-height: 4rem;
   }

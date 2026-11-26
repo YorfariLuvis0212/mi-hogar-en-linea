@@ -40,9 +40,7 @@ export default async function Home() {
             <MapPin size={16} /> Quibdó, Chocó
           </p>
           <h1>
-            Viviendas en arriendo
-            <br />
-            en Quibdó<span aria-hidden="true">.</span>
+            Viviendas en arriendo en Quibdó<span aria-hidden="true">.</span>
           </h1>
           <p className="hero-description">
             Busca por barrio y presupuesto. Habla directamente con quien
