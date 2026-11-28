@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { AuthAside } from "@/components/layout/auth-aside";
 import { PublicArticle } from "@/components/layout/public-article";
 import { RegisterForm } from "@/modules/identity/register-form";
 import { getSession } from "@/modules/identity/session";
@@ -18,6 +19,8 @@ export default async function Register({
     <PublicArticle
       title="Crear cuenta"
       intro="Completa tus datos para guardar viviendas o contactar a un anunciante."
+      variant="auth"
+      aside={<AuthAside />}
     >
       <div className="auth-box">
         <RegisterForm

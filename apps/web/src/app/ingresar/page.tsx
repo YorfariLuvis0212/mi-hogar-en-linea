@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { AuthAside } from "@/components/layout/auth-aside";
 import { PublicArticle } from "@/components/layout/public-article";
 import { LoginForm } from "@/modules/identity/login-form";
 import { getSession } from "@/modules/identity/session";
@@ -18,6 +19,8 @@ export default async function Login({ searchParams }: PageProps<"/ingresar">) {
     <PublicArticle
       title="Ingresar"
       intro="Escribe el correo y la contraseña de tu cuenta."
+      variant="auth"
+      aside={<AuthAside />}
     >
       <div className="auth-box">
         <LoginForm
