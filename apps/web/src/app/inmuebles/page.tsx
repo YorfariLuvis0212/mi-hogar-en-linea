@@ -29,7 +29,6 @@ export default async function Catalog({
   const filtered = pageLink(params, 1) !== "/inmuebles";
   return (
     <section className="public-wrap public-page">
-      <p className="kicker">Quibdó, Chocó</p>
       <h1>Viviendas en arriendo</h1>
       <div className="catalog-layout">
         <aside className="desktop-filters">

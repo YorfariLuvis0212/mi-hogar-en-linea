@@ -1,25 +1,23 @@
-import type { Metadata } from "next";
-import { DM_Sans, Newsreader } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Nunito } from "next/font/google";
 
+import { PageFrame } from "@/components/layout/page-frame";
+import { SiteChrome } from "@/components/layout/site-chrome";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { Providers } from "@/components/providers";
 
 import "./globals.css";
 import "./public.css";
+import "./interaction.css";
+import "./experience.css";
+import "./dashboard.css";
 
-const productFont = DM_Sans({
+const productFont = Nunito({
   variable: "--font-product",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: "variable",
   style: "normal",
-  display: "swap",
-});
-const editorialFont = Newsreader({
-  variable: "--font-editorial",
-  subsets: ["latin"],
-  weight: ["500", "600"],
-  style: "italic",
   display: "swap",
 });
 
@@ -54,23 +52,26 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = {
+  themeColor: "#32634d",
+  colorScheme: "light",
+};
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="es-CO"
       suppressHydrationWarning
-      className={`${productFont.variable} ${editorialFont.variable} h-full antialiased`}
+      className={`${productFont.variable} h-full antialiased`}
     >
       <body className="bg-background flex min-h-full flex-col">
         <Providers>
           <a className="sr-only focus:not-sr-only focus:p-3" href="#contenido">
             Saltar al contenido
           </a>
-          <SiteHeader />
-          <main id="contenido" tabIndex={-1} className="flex flex-1 flex-col">
-            {children}
-          </main>
-          <SiteFooter />
+          <SiteChrome header={<SiteHeader />} footer={<SiteFooter />}>
+            <PageFrame>{children}</PageFrame>
+          </SiteChrome>
         </Providers>
       </body>
     </html>

@@ -1,0 +1,366 @@
+.empty-panel,
+.route-state-card {
+  border-color: var(--border-default);
+  background: var(--surface-muted);
+}
+
+.empty-panel-icon {
+  display: inline-grid;
+  place-items: center;
+  color: var(--action-primary);
+  background: var(--brand-sage);
+}
+
+.route-state {
+  display: grid;
+  flex: 1;
+  place-items: center;
+}
+
+.route-state-card {
+  display: grid;
+  width: min(100%, 40rem);
+  justify-items: start;
+  gap: 0.9rem;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-card);
+  padding: clamp(1.35rem, 4vw, 3rem);
+}
+
+.route-state-card .empty-panel-icon {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.85rem;
+}
+
+.route-state-card h1 {
+  font-size: clamp(1.7rem, 4vw, 2.55rem);
+  font-weight: 800;
+  line-height: 1.12;
+}
+
+.route-state-card p {
+  color: var(--text-secondary);
+}
+
+.route-state-card [data-slot="button"] {
+  margin-top: 0.3rem;
+  min-height: 2.75rem;
+  border-radius: var(--radius-control);
+  padding-inline: 1rem;
+}
+
+.loading-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.catalog-loading-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--layout-gap);
+  margin-top: 1rem;
+}
+
+.loading-block {
+  min-height: 11rem;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-card);
+  background: var(--brand-sage);
+  @media (prefers-reduced-motion: no-preference) {
+    animation: surface-enter 240ms ease-out;
+  }
+}
+
+.workspace-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  align-items: start;
+  gap: var(--layout-gap);
+}
+
+.workspace-surface {
+  display: grid;
+  min-width: 0;
+  gap: 1rem;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-card);
+  padding: clamp(1rem, 2vw, 1.6rem);
+  background: var(--surface-card);
+}
+
+.workspace-heading {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.workspace-heading svg {
+  flex: none;
+  color: var(--action-primary);
+}
+
+.workspace-heading h2 {
+  font-size: clamp(1.12rem, 2vw, 1.5rem);
+  font-weight: 800;
+  line-height: 1.22;
+}
+
+.workspace-count,
+.workspace-status {
+  width: fit-content;
+  border-radius: var(--radius-pill);
+  padding: 0.2rem 0.65rem;
+  color: var(--text-secondary);
+  background: var(--surface-muted);
+  font-size: 0.83rem;
+  font-weight: 750;
+}
+
+.workspace-count {
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.workspace-status[data-active="true"] {
+  color: var(--action-primary-hover);
+  background: var(--brand-sage);
+}
+
+.workspace-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.workspace-item,
+.workspace-disclosure {
+  border: 1px solid var(--border-default);
+  border-radius: 0.85rem;
+  background: var(--surface-muted);
+  overflow-wrap: anywhere;
+}
+
+.workspace-item,
+.workspace-details {
+  padding: 0.9rem 1rem;
+}
+
+.workspace-item-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem 0.8rem;
+}
+
+.workspace-item h3,
+.workspace-summary-text strong {
+  font-weight: 800;
+}
+
+.workspace-caption,
+.workspace-item p,
+.workspace-item > time,
+.workspace-details time,
+.workspace-summary-text > span,
+.workspace-facts dt {
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+}
+
+.workspace-item > time,
+.workspace-details time {
+  display: block;
+  margin-top: 0.45rem;
+}
+
+.workspace-disclosure summary {
+  display: flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-radius: inherit;
+  padding: 0.9rem 1rem;
+  list-style: none;
+  cursor: pointer;
+  transition: background-color 150ms ease-out;
+}
+
+.workspace-disclosure summary::-webkit-details-marker {
+  display: none;
+}
+
+.workspace-disclosure summary:hover {
+  background: var(--brand-sage);
+}
+
+.workspace-disclosure summary svg {
+  flex: none;
+  color: var(--action-primary);
+  transition: rotate 170ms ease-out;
+}
+
+.workspace-disclosure[open] summary svg {
+  rotate: 180deg;
+}
+
+.workspace-summary-text {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.workspace-details {
+  border-top: 1px solid var(--border-default);
+  @media (prefers-reduced-motion: no-preference) {
+    animation: surface-enter 180ms ease-out;
+  }
+}
+
+.workspace-details p {
+  white-space: pre-wrap;
+}
+
+.workspace-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 0.75rem;
+  margin-top: 0.8rem;
+  border-top: 1px solid var(--border-default);
+  padding-top: 0.75rem;
+}
+
+.workspace-facts dd {
+  font-size: 0.93rem;
+  font-weight: 700;
+}
+
+.mobile-nav-sheet nav > a {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  transition:
+    background-color 150ms ease-out,
+    color 150ms ease-out;
+}
+
+.remember-session {
+  cursor: pointer;
+}
+
+.remember-session > span {
+  display: grid;
+  width: 1.2rem;
+  height: 1.2rem;
+  flex: none;
+  place-items: center;
+  border: 1px solid var(--input);
+  border-radius: 0.35rem;
+  background: var(--surface-card);
+  transition:
+    background-color 150ms ease-out,
+    border-color 150ms ease-out;
+}
+
+.remember-session > span svg {
+  opacity: 0;
+  scale: 0.65;
+  transition:
+    opacity 140ms ease-out,
+    scale 140ms ease-out;
+}
+
+.remember-session input:checked + span {
+  border-color: var(--action-primary);
+  color: var(--primary-foreground);
+  background: var(--action-primary);
+}
+
+.remember-session input:checked + span svg {
+  opacity: 1;
+  scale: 1;
+}
+
+.remember-session input:focus-visible + span {
+  outline: 2px solid var(--action-primary);
+  outline-offset: 3px;
+}
+
+.archive-dialog {
+  gap: 1.15rem;
+}
+
+.archive-dialog-icon {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  margin-bottom: 0.25rem;
+  border-radius: 0.7rem;
+  color: var(--destructive);
+  background: color-mix(in srgb, var(--destructive) 10%, var(--surface-card));
+}
+
+.archive-dialog [data-slot="dialog-title"] {
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.archive-dialog [data-slot="dialog-footer"] [data-slot="button"] {
+  min-height: 2.75rem;
+  padding-inline: 0.95rem;
+}
+
+:where(input, textarea, select)[data-validation-invalid] {
+  border-color: var(--destructive);
+}
+
+@keyframes surface-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="dialog-content"],
+  [data-slot="dialog-overlay"],
+  [data-slot="dropdown-menu-content"],
+  [data-slot="dropdown-menu-sub-content"],
+  [data-slot="select-content"],
+  [data-slot="tooltip-content"],
+  [data-slot="skeleton"],
+  [data-slot="button"] .animate-spin {
+    animation: none;
+  }
+
+  [data-slot="sheet-content"],
+  [data-slot="sheet-overlay"],
+  [data-slot="switch-thumb"],
+  .workspace-disclosure summary svg,
+  .remember-session > span svg {
+    transition: none;
+  }
+
+  [data-slot="button"]:active {
+    translate: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .remember-session > span {
+    border-color: ButtonText;
+  }
+
+  .remember-session input:checked + span {
+    color: ButtonText;
+  }
+
+  .remember-session input:focus-visible + span {
+    outline-color: Highlight;
+  }
+}

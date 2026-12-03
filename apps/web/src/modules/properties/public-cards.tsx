@@ -24,7 +24,7 @@ export async function PublicCards({
         return (
           <li key={p.id} className="listing">
             <div className="listing-media">
-              <PropertyPhoto url={p.coverUrl} />
+              <PropertyPhoto url={p.coverUrl} alt={p.title} />
               <div className="save">
                 {userId ? (
                   <FavoriteButton
@@ -52,13 +52,15 @@ export async function PublicCards({
                 {formatCurrency(p.price)} <small>/ mes</small>
               </strong>
               <p className="specs">
-                <span>
-                  <BedDouble />
-                  {p.bedrooms} hab.
-                </span>
+                {p.bedrooms > 0 && (
+                  <span>
+                    <BedDouble />
+                    {p.bedrooms} hab.
+                  </span>
+                )}
                 <span>
                   <Bath />
-                  {p.bathrooms} baños
+                  {p.bathrooms} {p.bathrooms === 1 ? "baño" : "baños"}
                 </span>
                 {p.areaM2 != null && p.areaM2 > 0 && (
                   <span>

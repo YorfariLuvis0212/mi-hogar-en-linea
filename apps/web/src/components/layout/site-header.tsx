@@ -3,6 +3,7 @@ import { verifiedPhoto } from "@/lib/verified-media";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { MobileNav } from "./mobile-nav";
+import { PrimaryNav } from "./primary-nav";
 import { UserMenu } from "./user-menu";
 import { getSession } from "@/modules/identity/session";
 const links = [
@@ -21,13 +22,7 @@ export async function SiteHeader() {
     <header className="masthead">
       <div className="public-wrap nav-inner">
         <Wordmark />
-        <nav className="top-links" aria-label="Principal">
-          {links.map((l) => (
-            <Link key={l.href} href={l.href}>
-              {l.label}
-            </Link>
-          ))}
-        </nav>
+        <PrimaryNav links={links} />
         <div className="nav-actions">
           <Link className="publish-link" href="/panel/inmuebles/nuevo">
             Publicar vivienda <ArrowUpRight size={16} />

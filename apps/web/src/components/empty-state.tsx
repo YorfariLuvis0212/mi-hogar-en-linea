@@ -20,17 +20,20 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "bg-muted/30 flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed px-6 py-12 text-center",
+        "empty-panel flex flex-col items-center justify-center gap-3 rounded-xl border px-6 py-12 text-center",
         className,
       )}
     >
       {icon ? (
-        <span className="bg-muted text-muted-foreground flex size-10 items-center justify-center rounded-full">
+        <span
+          className="empty-panel-icon flex size-11 items-center justify-center rounded-xl"
+          aria-hidden="true"
+        >
           {icon}
         </span>
       ) : null}
       <div className="space-y-1">
-        <p className="font-medium">{title}</p>
+        <p className="font-bold">{title}</p>
         {description ? (
           <p className="text-muted-foreground mx-auto max-w-md text-sm">
             {description}

@@ -1,5 +1,5 @@
 "use client";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import {
   Sheet,
   SheetTrigger,
@@ -7,12 +7,13 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { SlidersHorizontal } from "lucide-react";
+import { AnimatedActionIcon } from "@/components/ui/animated-action-icon";
 export function MobileFilters({ children }: { children: ReactNode }) {
+  const [open, setOpen] = useState(false);
   return (
-    <Sheet>
+    <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger className="secondary-action">
-        <SlidersHorizontal size={17} />
+        <AnimatedActionIcon icon="filter" animate={open} />
         Filtros y orden
       </SheetTrigger>
       <SheetContent side="bottom" className="max-h-[85dvh] overflow-y-auto p-5">

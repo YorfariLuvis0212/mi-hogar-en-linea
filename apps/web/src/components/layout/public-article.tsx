@@ -2,8 +2,6 @@ import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, Search } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { cn } from "@/lib/utils";
-
 const usefulLinks = [
   { href: "/como-funciona", label: "Cómo funciona" },
   { href: "/ayuda", label: "Ayuda" },
@@ -15,7 +13,7 @@ function ArticleAside() {
   return (
     <>
       <div className="aside-card aside-cta">
-        <p className="kicker">Explora Quibdó</p>
+        <p className="kicker aside-kicker">Explora Quibdó</p>
         <h2>Encuentra tu próximo hogar</h2>
         <p>Filtra por barrio, presupuesto y habitaciones.</p>
         <Link className="action" href="/inmuebles">
@@ -44,24 +42,15 @@ export function PublicArticle({
   children,
   back = "/",
   backLabel = "Volver al inicio",
-  aside,
-  variant = "content",
 }: {
   title: string;
   intro?: string;
   children: ReactNode;
   back?: string;
   backLabel?: string;
-  aside?: ReactNode;
-  variant?: "content" | "auth";
 }) {
   return (
-    <article
-      className={cn(
-        "public-wrap article-page",
-        variant === "auth" && "auth-layout",
-      )}
-    >
+    <article className="public-wrap article-page">
       <div className="article-main">
         <Link className="back-link" href={back}>
           <ArrowLeft size={17} />
@@ -71,7 +60,9 @@ export function PublicArticle({
         {intro && <p className="article-intro">{intro}</p>}
         {children}
       </div>
-      <aside className="article-aside">{aside ?? <ArticleAside />}</aside>
+      <aside className="article-aside">
+        <ArticleAside />
+      </aside>
     </article>
   );
 }

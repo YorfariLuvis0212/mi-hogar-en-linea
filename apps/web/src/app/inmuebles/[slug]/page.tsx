@@ -71,9 +71,16 @@ export default async function Detail({
         <div>
           <div className="gallery">
             {photos.length ? (
-              photos.map((i) => <PropertyPhoto large url={i.url} key={i.url} />)
+              photos.map((i) => (
+                <PropertyPhoto
+                  large
+                  url={i.url}
+                  alt={i.altText ?? p.title}
+                  key={i.url}
+                />
+              ))
             ) : (
-              <PropertyPhoto large url={null} />
+              <PropertyPhoto large url={null} alt={p.title} />
             )}
           </div>
           <h2>Características</h2>

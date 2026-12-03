@@ -1,5 +1,12 @@
 import Link from "next/link";
-import { ArrowUpRight, MapPin, ShieldCheck } from "lucide-react";
+import {
+  ArrowUpRight,
+  Heart,
+  MessageCircle,
+  Search,
+  ShieldCheck,
+} from "lucide-react";
+
 import { SearchFields } from "@/components/search/search-fields";
 import { InventoryState } from "@/components/feedback/inventory-state";
 import { PublicCards } from "@/modules/properties/public-cards";
@@ -9,17 +16,38 @@ import {
 } from "@/modules/properties/service";
 import { getSession } from "@/modules/identity/session";
 import { publicMetadata } from "@/lib/public-metadata";
+
 export const metadata = publicMetadata(
   "/",
   "Viviendas en arriendo en Quibdó",
   "Busca por barrio y presupuesto y contacta con quien publica la vivienda.",
 );
+
+const steps = [
+  {
+    icon: Search,
+    title: "Busca por barrio",
+    text: "Filtra por sector, presupuesto y número de habitaciones.",
+  },
+  {
+    icon: Heart,
+    title: "Guarda y compara",
+    text: "Revisa fotos, características y guarda las viviendas que te interesen.",
+  },
+  {
+    icon: MessageCircle,
+    title: "Contacta directo",
+    text: "Escribe al anunciante y acuerda la visita sin intermediarios.",
+  },
+];
+
 export default async function Home() {
   const [items, sectors, session] = await Promise.all([
-    getFeaturedProperties(6).catch(() => null),
+    getFeaturedProperties(5).catch(() => null),
     listNeighborhoods(5).catch(() => []),
     getSession(),
   ]);
+
   return (
     <>
       <script
@@ -34,27 +62,21 @@ export default async function Home() {
           }).replace(/</g, "\\u003c"),
         }}
       />
+
       <section className="search-hero">
         <div className="public-wrap">
-          <p className="location">
-            <MapPin size={16} /> Quibdó, Chocó
-          </p>
-          <h1>
-            Viviendas en arriendo en Quibdó<span aria-hidden="true">.</span>
-          </h1>
-          <p className="hero-description">
-            Busca por barrio y presupuesto. Habla directamente con quien
-            publica.
-          </p>
+          <div className="hero-copy">
+            <h1>Viviendas en arriendo en Quibdó</h1>
+            <p className="hero-description">
+              Busca por barrio y presupuesto. Habla directamente con quien
+              publica.
+            </p>
+          </div>
+
           <div className="search-box">
-            <div className="operation">
-              <strong>Arriendo</strong>
-              <button disabled>
-                Compra <small>Próximamente</small>
-              </button>
-            </div>
             <SearchFields sectors={sectors} />
           </div>
+
           <div className="sectors">
             <strong>Sectores</strong>
             {(sectors.length ? sectors : ["La Yesquita", "Centro"]).map((s) => (
@@ -65,9 +87,12 @@ export default async function Home() {
           </div>
         </div>
       </section>
+
       <section className="public-wrap inventory-section">
         <div className="section-heading">
-          <h2>Viviendas recientes</h2>
+          <div>
+            <h2>Viviendas recientes</h2>
+          </div>
           <Link className="text-link" href="/inmuebles">
             Ver catálogo <ArrowUpRight size={16} />
           </Link>
@@ -86,6 +111,54 @@ export default async function Home() {
           <ShieldCheck size={17} /> Mostramos el barrio. La dirección exacta se
           acuerda en privado.
         </p>
+      </section>
+
+      <section className="public-wrap home-steps">
+        <div className="section-heading">
+          <div>
+            <h2>Encontrar hogar, sin vueltas</h2>
+          </div>
+          <Link className="text-link" href="/como-funciona">
+            Ver la guía completa <ArrowUpRight size={16} />
+          </Link>
+        </div>
+        <ol className="step-grid">
+          {steps.map((step) => {
+            const Icon = step.icon;
+            return (
+              <li key={step.title}>
+                <div className="step-top">
+                  <span className="step-icon">
+                    <Icon size={21} aria-hidden="true" />
+                  </span>
+                </div>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+
+      <section className="public-wrap home-cta-wrap">
+        <div className="home-cta">
+          <div>
+            <p className="section-kicker">Para propietarios</p>
+            <h2>¿Tienes una vivienda para arrendar?</h2>
+            <p>
+              Publica gratis, recibe mensajes y organiza las visitas desde tu
+              panel. La dirección exacta solo se comparte en privado.
+            </p>
+          </div>
+          <div className="home-cta-actions">
+            <Link className="action" href="/panel/inmuebles/nuevo">
+              Publicar vivienda <ArrowUpRight size={17} />
+            </Link>
+            <Link className="text-link" href="/como-funciona">
+              Cómo funciona
+            </Link>
+          </div>
+        </div>
       </section>
     </>
   );

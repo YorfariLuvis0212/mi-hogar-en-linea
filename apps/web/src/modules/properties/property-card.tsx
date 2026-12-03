@@ -1,9 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import {
   BathIcon,
   BedDoubleIcon,
-  ImageOffIcon,
   MapPinIcon,
   RulerIcon,
 } from "lucide-react";
@@ -11,26 +9,16 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { formatCurrency } from "@/lib/format";
 import { PROPERTY_TYPE_LABELS } from "@mh/contracts";
+import { propertyPath } from "@/modules/properties/public-search";
 import type { PropertyListItem } from "@/modules/properties/service";
+import { PropertyPhoto } from "@/modules/properties/verified-photo";
 
 export function PropertyCard({ property }: { property: PropertyListItem }) {
   return (
     <article className="group bg-card text-card-foreground ring-foreground/10 overflow-hidden rounded-xl ring-1 transition-shadow hover:shadow-md">
-      <Link href={`/propiedades/${property.id}`} className="block">
-        <div className="bg-muted relative aspect-4/3 w-full">
-          {property.coverUrl ? (
-            <Image
-              src={property.coverUrl}
-              alt={property.title}
-              fill
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-              className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-            />
-          ) : (
-            <div className="text-muted-foreground flex h-full items-center justify-center">
-              <ImageOffIcon className="size-6" />
-            </div>
-          )}
+      <Link href={propertyPath(property)} className="block">
+        <div className="relative">
+          <PropertyPhoto url={property.coverUrl} alt={property.title} />
           <Badge variant="secondary" className="absolute top-2 left-2">
             {PROPERTY_TYPE_LABELS[property.type]}
           </Badge>
@@ -56,7 +44,7 @@ export function PropertyCard({ property }: { property: PropertyListItem }) {
             </span>
             <span className="inline-flex items-center gap-1">
               <BathIcon className="size-3.5" />
-              {property.bathrooms} baños
+              {property.bathrooms} {property.bathrooms === 1 ? "baño" : "baños"}
             </span>
             {property.areaM2 ? (
               <span className="inline-flex items-center gap-1">
