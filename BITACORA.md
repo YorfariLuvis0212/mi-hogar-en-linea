@@ -548,9 +548,99 @@ backend.
 
 Amplía el alcance registrado en `INIT-012`. El diseño en Figma cubre el frontend completo.
 
+### 2026-12-02 - FRONT-001 Rediseño integral del frontend público y paneles
+
+- Tipo: `feat`, `refactor`.
+- Dominio: Frontend (`apps/web`), identidad visual y experiencia.
+- Responsable: Erick Manuel Moreno Palacios (D3).
+- Referencia: rama `feat/frontend-navegacion-acceso`.
+- Estado: Implementado y validado localmente; pendiente de PR.
+
+#### Objetivo
+
+Reconstruir la experiencia completa de `apps/web` (sitio público, acceso, panel y
+administración) con una identidad propia y coherente, sin modificar el backend ni el
+modelo de datos.
+
+#### Cambios realizados
+
+- Identidad visual: lockup de la casita sonriente con el wordmark «Mi Hogar en Línea»,
+  tipografía única Nunito, paleta cálida con verdes apagados (`#2e6c4f`, `#faf7f1`,
+  `#e9f1e6`, `#f2ede3`) y radios unificados (`--radius-card`, `--radius-control`,
+  `--radius-chip`). Se eliminaron gradientes, blobs, orbes, chips flotantes, la bandera
+  del Chocó y los puntos amarillos parpadeantes.
+- Marca e iconos: favicon, `icon.png`, `apple-icon.png`, manifest PWA e imagen Open Graph
+  corregidos y verificados en 32/512/180 px y 192/512/maskable.
+- Navegación pública: header de tres columnas con navegación centrada, sin «Quibdó,
+  Chocó», menú móvil a partir de 60rem y botón «Publicar vivienda» sin saltos de línea.
+  `SiteChrome` oculta header y footer en `/ingresar`, `/registro`,
+  `/recuperar-contrasena`, `/panel` y `/admin`.
+- Portada y catálogo: hero editorial sin elementos flotantes, buscador con controles
+  personalizados, filtros por sector, cinco viviendas recientes en una fila desde 75rem,
+  tarjetas compactas y ficha con galería coherente para una o dos fotos.
+- Acceso: pantallas de login y registro sin chrome público, con `auth-box` de altura
+  estable (misma geometría en 390 y 1440), inputs personalizados (incluido el selector de
+  contraseña), «Volver al inicio» con contenedor redondeado y sin saltos entre formularios.
+- Panel: `DashboardShell` propio con sidebar, topbar y drawer móvil; panel, administración
+  y páginas de gestión sin aside ni footer públicos. Métricas reales de publicaciones,
+  mensajes, visitas y favoritos, y navegación de administración separada.
+- Publicación de inmuebles: carga de fotos por arrastrar y soltar o selector (sin campos
+  de URL), compresión en el navegador a WebP/JPEG, límite de 12 fotos, selección de
+  portada y previsualización; `bodySizeLimit` de server actions a 12 MB. El seed usa
+  fotografías de Unsplash con atribución y la allowlist de `verifiedPhoto` acepta data
+  URLs.
+- Precios: `CurrencyInput` con separador de miles y dos decimales; `formatCurrency`
+  muestra COP con decimales y se cubrió con pruebas.
+- Componentes y accesibilidad: todos los controles dejan de usar el aspecto nativo del
+  navegador; los enlaces con apariencia de botón usan `buttonClasses()` (en lugar de
+  anidar un `<button>` dentro de un `<Link>`), se corrigió la etiqueta del menú de cuenta
+  y se respetan `prefers-reduced-motion` y los estados de foco.
+- Documentación: se aplicaron las guías de Modern Web Guidance `css-layout`,
+  `responsive-design`, `motion`, `branded-select-styling` y `forms`.
+
+#### Impacto técnico y funcional
+
+El sitio público y los paneles quedan separados visual y estructuralmente: el chrome
+público no se renderiza en las rutas de acceso ni de gestión, y el panel usa su propio
+shell responsivo. La publicación de inmuebles ya no depende de URLs externas y funciona
+de extremo a extremo en el entorno local.
+
+La identidad y los componentes son reutilizables por el resto de `apps/web`; no se
+modificaron contratos de API, servicios del backend ni el esquema de Prisma.
+
+#### Validación
+
+| Verificación                      | Resultado | Evidencia                                                                                       |
+| --------------------------------- | --------- | ----------------------------------------------------------------------------------------------- |
+| `pnpm --filter @mh/web lint`      | PASS      | Sin errores de ESLint                                                                           |
+| `pnpm --filter @mh/web typecheck` | PASS      | `tsc --noEmit` sin errores                                                                      |
+| `pnpm --filter @mh/web test:run`  | PASS      | 4 archivos, 13 pruebas                                                                          |
+| `pnpm --filter @mh/web build`     | PASS      | 32 rutas generadas                                                                              |
+| QA visual 390/912/1440/1920       | PASS      | Sin desbordamiento horizontal en portada, catálogo, ficha, acceso, panel y páginas informativas |
+| Carga de fotos                    | PASS      | 2 fotos comprimidas a WebP, data URLs persistidas y visibles al editar                          |
+| Panel y administración            | PASS      | Sin chrome público, drawer móvil de 304 px y menú de cuenta operativo                           |
+| `pnpm db:seed`                    | PASS      | 5 viviendas aprobadas visibles                                                                  |
+
+#### Decisiones y documentación
+
+- Las fotos se guardan como data URLs en `PropertyMedia.url` mientras no exista un
+  endpoint de subida; el límite de 12 MB cubre el caso de demostración. Cuando el backend
+  exponga almacenamiento, el componente solo debe cambiar el destino de la carga.
+- Se retiró la dependencia `border-beam`: el aviso de «Mensaje enviado» usa check y texto,
+  coherente con la prohibición de efectos decorativos tipo IA.
+- Los enlaces de navegación se renderizan como `<a>` reales con estilos de botón para
+  conservar semántica y accesibilidad.
+
+#### Limitaciones
+
+- QA ejecutado con Chrome headless en Windows; no se probaron Safari, Firefox ni lectores
+  de pantalla reales.
+- No hay E2E automatizado; la validación de flujos se hizo con scripts de Puppeteer
+  temporales.
+
 ## 5. Pendientes conocidos (sin registrar como terminados)
 
-- Panel de administración y moderación, reportes y bloqueos.
+- Acciones de moderación (aprobar/rechazar), gestión de reportes y bloqueos.
 - Rate limiting, cabeceras de seguridad y antiabuso.
 - Analítica operativa, monetización y arrendamientos/contratos.
 - PWA, optimizaciones de SEO/rendimiento y E2E automatizados.
