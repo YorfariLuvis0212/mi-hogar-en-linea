@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useActionState } from "react";
+import { CheckIcon } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { FormField } from "@/components/forms/form-field";
@@ -10,14 +11,14 @@ import { SubmitButton } from "@/components/forms/submit-button";
 import { Input } from "@/components/ui/input";
 import { initialFormState } from "@/lib/form";
 import { loginAction } from "@/modules/identity/actions";
+import { PasswordInput } from "@/modules/identity/password-input";
 
 export function LoginForm({ redirectTo }: { redirectTo: string }) {
   const [state, action] = useActionState(loginAction, initialFormState);
 
-  const [visible, setVisible] = React.useState(false);
   const [email, setEmail] = React.useState("");
   return (
-    <form action={action} className="space-y-4">
+    <form action={action} className="access-form">
       <input type="hidden" name="redirect" value={redirectTo} />
 
       {state.message ? (
@@ -47,45 +48,42 @@ export function LoginForm({ redirectTo }: { redirectTo: string }) {
         label="Contraseña"
         error={state.fieldErrors?.password?.[0]}
       >
-        <Input
+        <PasswordInput
           id="password"
           name="password"
-          type={visible ? "text" : "password"}
           autoComplete="current-password"
           required
         />
       </FormField>
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <label className="flex min-h-11 items-center gap-2">
-          <input type="checkbox" name="rememberMe" defaultChecked />
+      <div className="access-form-options">
+        <label className="remember-session flex min-h-11 items-center gap-2">
+          <input
+            className="sr-only"
+            type="checkbox"
+            name="rememberMe"
+            defaultChecked
+          />
+          <span aria-hidden="true">
+            <CheckIcon size={14} />
+          </span>
           Recordar sesión
         </label>
-        <button
-          type="button"
+        <Link
+          href={
+            redirectTo === "/panel"
+              ? "/recuperar-contrasena"
+              : "/recuperar-contrasena?redirect=" +
+                encodeURIComponent(redirectTo)
+          }
           className="text-link"
-          aria-pressed={visible}
-          onClick={() => setVisible(!visible)}
         >
-          {visible ? "Ocultar contraseña" : "Mostrar contraseña"}
-        </button>
+          Olvidé mi contraseña
+        </Link>
       </div>
-      <Link href="/recuperar-contrasena" className="text-link">
-        Recuperar contraseña
-      </Link>
-      <SubmitButton className="w-full" pendingLabel="Ingresando…">
+      <SubmitButton className="access-submit w-full" pendingLabel="Ingresando…">
         Iniciar sesión
       </SubmitButton>
-
-      <p className="text-muted-foreground text-center text-sm">
-        ¿No tienes cuenta?{" "}
-        <Link
-          href={"/registro?redirect=" + encodeURIComponent(redirectTo)}
-          className="text-primary font-medium hover:underline"
-        >
-          Crear una cuenta
-        </Link>
-      </p>
     </form>
   );
 }

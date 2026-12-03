@@ -19,7 +19,9 @@ export function FormField({
 }: FormFieldProps) {
   return (
     <div className="space-y-1.5">
-      <Label htmlFor={id}>{label}</Label>
+      <Label htmlFor={id} id={id + "-label"}>
+        {label}
+      </Label>
       {React.isValidElement<{
         "aria-invalid"?: boolean;
         "aria-describedby"?: string;

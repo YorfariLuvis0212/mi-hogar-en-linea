@@ -8,7 +8,7 @@ import {
   MessageSquareIcon,
 } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { buttonClasses } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -31,11 +31,14 @@ export function UserMenu({ name, email, seed, photo }: UserMenuProps) {
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button
-            variant="ghost"
-            size="icon"
+          <button
+            type="button"
             aria-label="Menú de cuenta"
-            className="size-11"
+            className={buttonClasses({
+              variant: "ghost",
+              size: "icon",
+              className: "size-11",
+            })}
           />
         }
       >

@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
-import { AuthAside } from "@/components/layout/auth-aside";
-import { PublicArticle } from "@/components/layout/public-article";
+import { AccessScreen } from "@/components/layout/access-screen";
 import { RegisterForm } from "@/modules/identity/register-form";
 import { getSession } from "@/modules/identity/session";
 import { publicMetadata } from "@/lib/public-metadata";
@@ -15,18 +14,15 @@ export default async function Register({
 }: PageProps<"/registro">) {
   const { redirect: target } = await searchParams;
   if (await getSession()) redirect("/panel");
+  const redirectTo = typeof target === "string" ? target : "/panel";
   return (
-    <PublicArticle
+    <AccessScreen
       title="Crear cuenta"
-      intro="Completa tus datos para guardar viviendas o contactar a un anunciante."
-      variant="auth"
-      aside={<AuthAside />}
+      intro="Completa tus datos para empezar."
+      mode="register"
+      redirectTo={redirectTo}
     >
-      <div className="auth-box">
-        <RegisterForm
-          redirectTo={typeof target === "string" ? target : "/panel"}
-        />
-      </div>
-    </PublicArticle>
+      <RegisterForm redirectTo={redirectTo} />
+    </AccessScreen>
   );
 }

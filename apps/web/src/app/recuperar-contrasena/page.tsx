@@ -1,36 +1,49 @@
 import Link from "next/link";
-import { PublicArticle } from "@/components/layout/public-article";
+
+import { AccessScreen } from "@/components/layout/access-screen";
 import { publicMetadata } from "@/lib/public-metadata";
+
 export const metadata = publicMetadata(
   "/recuperar-contrasena",
   "Recuperar contraseña",
-  "El envío de enlaces de recuperación por correo aún no está habilitado.",
+  "Consulta cómo recuperar el acceso a tu cuenta.",
   false,
 );
-export default function Page() {
+
+export default async function Page({
+  searchParams,
+}: PageProps<"/recuperar-contrasena">) {
+  const { redirect: target } = await searchParams;
+  const redirectTo = typeof target === "string" ? target : "/panel";
+  const login =
+    redirectTo === "/panel"
+      ? "/ingresar"
+      : "/ingresar?redirect=" + encodeURIComponent(redirectTo);
+
   return (
-    <PublicArticle
+    <AccessScreen
       title="Recuperar contraseña"
-      intro="El envío de enlaces de recuperación por correo aún no está habilitado."
+      intro="El envío de enlaces por correo aún no está habilitado."
+      mode="recover"
+      redirectTo={redirectTo}
     >
-      <h2>Si tienes la contraseña guardada</h2>
-      <p>
-        Revisa el gestor de contraseñas de tu navegador y vuelve a la página de
-        ingreso.
-      </p>
-      <h2>Si necesitas asistencia</h2>
-      <p>
-        Consulta los canales disponibles en Contacto. Nunca compartas tu
-        contraseña por mensaje.
-      </p>
-      <div className="button-row">
-        <Link className="action" href="/ingresar">
-          Volver a ingresar
-        </Link>
-        <Link className="text-link" href="/contacto">
-          Contacto
-        </Link>
+      <div className="access-recovery">
+        <p>
+          Si guardaste tu contraseña, revísala en el gestor de tu navegador.
+        </p>
+        <p>
+          Si necesitas ayuda para recuperar el acceso, contacta a soporte.
+          Mantén tu contraseña en privado.
+        </p>
+        <div className="button-row">
+          <Link className="action" href={login}>
+            Volver a ingresar
+          </Link>
+          <Link className="text-link" href="/contacto">
+            Contactar a soporte
+          </Link>
+        </div>
       </div>
-    </PublicArticle>
+    </AccessScreen>
   );
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import { useActionState } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -10,6 +9,7 @@ import { SubmitButton } from "@/components/forms/submit-button";
 import { Input } from "@/components/ui/input";
 import { initialFormState } from "@/lib/form";
 import { registerAction } from "@/modules/identity/actions";
+import { PasswordInput } from "@/modules/identity/password-input";
 
 export function RegisterForm({ redirectTo }: { redirectTo: string }) {
   const [state, action] = useActionState(registerAction, initialFormState);
@@ -25,7 +25,7 @@ export function RegisterForm({ redirectTo }: { redirectTo: string }) {
       setValues({ ...values, [key]: e.target.value }),
   });
   return (
-    <form action={action} className="space-y-4">
+    <form action={action} className="access-form">
       <input type="hidden" name="redirect" value={redirectTo} />
 
       {state.message ? (
@@ -85,29 +85,21 @@ export function RegisterForm({ redirectTo }: { redirectTo: string }) {
         hint="Mínimo 8 caracteres."
         error={state.fieldErrors?.password?.[0]}
       >
-        <Input
+        <PasswordInput
           id="password"
           name="password"
-          type="password"
           autoComplete="new-password"
           minLength={8}
           required
         />
       </FormField>
 
-      <SubmitButton className="w-full" pendingLabel="Creando cuenta…">
+      <SubmitButton
+        className="access-submit w-full"
+        pendingLabel="Creando cuenta…"
+      >
         Crear cuenta
       </SubmitButton>
-
-      <p className="text-muted-foreground text-center text-sm">
-        ¿Ya tienes cuenta?{" "}
-        <Link
-          href={"/ingresar?redirect=" + encodeURIComponent(redirectTo)}
-          className="text-primary font-medium hover:underline"
-        >
-          Iniciar sesión
-        </Link>
-      </p>
     </form>
   );
 }

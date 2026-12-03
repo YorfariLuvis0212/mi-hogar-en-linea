@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LockIcon } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { buttonClasses } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -32,9 +32,13 @@ export default function NoAccessPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Button render={<Link href="/panel" />} className="w-full">
+          <Link
+            href="/panel"
+            data-slot="button"
+            className={buttonClasses({ className: "w-full" })}
+          >
             Ir a mi panel
-          </Button>
+          </Link>
         </CardContent>
       </Card>
     </div>
