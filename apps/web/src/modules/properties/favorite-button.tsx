@@ -46,7 +46,11 @@ export function FavoriteButton({
         disabled={isPending}
         aria-pressed={isFavorite}
       >
-        <AnimatedActionIcon icon="heart" label="Favorito" active={isFavorite} />
+        <AnimatedActionIcon
+          icon="heart"
+          active={isFavorite}
+          animate={isPending}
+        />
         {isFavorite ? "Guardado" : "Guardar"}
       </Button>
     );
@@ -63,7 +67,11 @@ export function FavoriteButton({
       aria-pressed={isFavorite}
       aria-label={isFavorite ? "Quitar de favoritos" : "Guardar en favoritos"}
     >
-      <AnimatedActionIcon icon="heart" label="Favorito" active={isFavorite} />
+      <AnimatedActionIcon
+        icon="heart"
+        active={isFavorite}
+        animate={isPending}
+      />
     </Button>
   );
 }

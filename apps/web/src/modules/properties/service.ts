@@ -1,13 +1,23 @@
 import { prisma, type Prisma } from "@mh/database";
 import { PROPERTY_TYPES, type PropertyTypeValue } from "@mh/contracts";
 
-/** Solo las publicaciones aprobadas y disponibles son visibles al público. */
+/**
+ * Solo las publicaciones aprobadas y disponibles son visibles al público.
+ *
+ * En desarrollo se muestran los inmuebles del seed para poder revisar el
+ * catálogo; en producción los usuarios de demostración quedan excluidos.
+ */
+const demoOwnerFilter: Prisma.UserWhereInput =
+  process.env.NODE_ENV === "production"
+    ? { NOT: { email: { endsWith: "@demo.mihogar.co", mode: "insensitive" } } }
+    : {};
+
 const PUBLIC_WHERE = {
   moderationStatus: "APPROVED",
   availability: "AVAILABLE",
   owner: {
     status: "ACTIVE",
-    NOT: { email: { endsWith: "@demo.mihogar.co", mode: "insensitive" } },
+    ...demoOwnerFilter,
   },
 } satisfies Prisma.PropertyWhereInput;
 

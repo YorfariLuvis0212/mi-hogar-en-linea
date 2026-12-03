@@ -2,40 +2,95 @@
 
 import * as React from "react";
 import { ArchiveIcon } from "lucide-react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { archivePropertyAction } from "@/modules/properties/actions";
 
-/** Archiva una publicación; pide confirmación por ser una acción destructiva. */
 export function ArchivePropertyButton({ propertyId }: { propertyId: string }) {
+  const cancelButton = React.useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = React.useState(false);
   const [isPending, startTransition] = React.useTransition();
 
   function handleArchive() {
-    if (
-      !window.confirm(
-        "¿Archivar esta publicación? Dejará de mostrarse en el catálogo.",
-      )
-    )
-      return;
-
     const formData = new FormData();
     formData.set("propertyId", propertyId);
-    startTransition(() => {
-      void archivePropertyAction(formData);
+    startTransition(async () => {
+      try {
+        await archivePropertyAction(formData);
+        setOpen(false);
+      } catch {
+        toast.error("No pudimos archivar la publicación. Inténtalo de nuevo.");
+      }
     });
   }
 
   return (
-    <Button
-      type="button"
-      variant="ghost"
-      size="sm"
-      onClick={handleArchive}
-      disabled={isPending}
-      className="text-destructive hover:text-destructive"
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!isPending) setOpen(nextOpen);
+      }}
     >
-      <ArchiveIcon />
-      Archivar
-    </Button>
+      <DialogTrigger
+        render={
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="text-destructive hover:text-destructive"
+          />
+        }
+      >
+        <ArchiveIcon />
+        Archivar
+      </DialogTrigger>
+      <DialogContent
+        showCloseButton={false}
+        initialFocus={cancelButton}
+        className="archive-dialog"
+      >
+        <DialogHeader>
+          <span className="archive-dialog-icon" aria-hidden="true">
+            <ArchiveIcon size={20} />
+          </span>
+          <DialogTitle>¿Archivar esta publicación?</DialogTitle>
+          <DialogDescription>
+            La vivienda dejará de aparecer en el catálogo.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <DialogClose
+            render={
+              <Button
+                ref={cancelButton}
+                variant="outline"
+                disabled={isPending}
+              />
+            }
+          >
+            Cancelar
+          </DialogClose>
+          <Button
+            type="button"
+            variant="destructive"
+            disabled={isPending}
+            onClick={handleArchive}
+          >
+            {isPending ? "Archivando…" : "Archivar publicación"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

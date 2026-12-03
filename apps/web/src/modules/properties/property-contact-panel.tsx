@@ -1,7 +1,6 @@
 "use client";
 
-import * as React from "react";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { CalendarClockIcon, MessageSquareIcon } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -25,8 +24,17 @@ export function PropertyContactPanel({ propertyId }: { propertyId: string }) {
     startConversationAction,
     initialFormState,
   );
+  const [visitDate, setVisitDate] = useState("");
+  const [visitTime, setVisitTime] = useState("");
   const [visitState, visitAction] = useActionState(
-    requestVisitAction,
+    async (previous: typeof initialFormState, form: FormData) => {
+      const result = await requestVisitAction(previous, form);
+      if (result.status === "success") {
+        setVisitDate("");
+        setVisitTime("");
+      }
+      return result;
+    },
     initialFormState,
   );
 
@@ -94,13 +102,43 @@ export function PropertyContactPanel({ propertyId }: { propertyId: string }) {
                 <AlertDescription>{visitState.message}</AlertDescription>
               </Alert>
             ) : null}
-            <FormField
-              id="visit-date"
-              label="Fecha preferida"
-              error={visitState.fieldErrors?.scheduledAt?.[0]}
-            >
-              <Input id="visit-date" name="scheduledAt" type="datetime-local" />
-            </FormField>
+            <fieldset className="space-y-2">
+              <legend className="text-sm font-semibold">
+                Fecha y hora preferidas (opcional)
+              </legend>
+              <div className="grid grid-cols-2 gap-3">
+                <FormField
+                  id="visit-date"
+                  label="Fecha"
+                  error={visitState.fieldErrors?.visitDate?.[0]}
+                >
+                  <Input
+                    id="visit-date"
+                    name="visitDate"
+                    autoComplete="off"
+                    maxLength={10}
+                    placeholder="DD/MM/AAAA"
+                    value={visitDate}
+                    onChange={(event) => setVisitDate(event.target.value)}
+                  />
+                </FormField>
+                <FormField
+                  id="visit-time"
+                  label="Hora de Colombia"
+                  error={visitState.fieldErrors?.visitTime?.[0]}
+                >
+                  <Input
+                    id="visit-time"
+                    name="visitTime"
+                    autoComplete="off"
+                    maxLength={5}
+                    placeholder="HH:MM"
+                    value={visitTime}
+                    onChange={(event) => setVisitTime(event.target.value)}
+                  />
+                </FormField>
+              </div>
+            </fieldset>
             <FormField
               id="visit-notes"
               label="Notas (opcional)"

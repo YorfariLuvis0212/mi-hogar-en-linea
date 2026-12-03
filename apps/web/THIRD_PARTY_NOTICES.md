@@ -6,7 +6,7 @@ Las versiones corresponden al archivo de bloqueo de esta entrega.
 
 Control de favoritos. Licencia MIT. [Repositorio oficial](https://github.com/Avijit07x/animateicons).
 
-~~~text
+```text
 MIT License
 
 Copyright (c) 2025 Avijit Dey
@@ -28,9 +28,9 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-~~~
+```
 
-~~~text
+````text
 # Third-party notices
 
 AnimateIcons icons are based on icon shapes from the projects below. Their licenses say the copyright notice must stay with copies of the icons, so the notices are included here.
@@ -112,13 +112,13 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
-~~~
+````
 
 ## blobatar 2.7.0
 
 Generación determinista de avatares. Licencia MIT. [Repositorio oficial](https://github.com/Alain00/blobatar).
 
-~~~text
+```text
 MIT License
 
 Copyright (c) 2026 Alain
@@ -139,13 +139,13 @@ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
 AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR OTHER DEALINGS IN THE SOFTWARE.
-~~~
+```
 
 ## @blobatar/react 2.7.0
 
 Avatar de cuenta y anunciante. Licencia MIT. [Repositorio oficial](https://github.com/Alain00/blobatar).
 
-~~~text
+```text
 MIT License
 
 Copyright (c) 2026 Alain
@@ -166,13 +166,13 @@ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
 AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR OTHER DEALINGS IN THE SOFTWARE.
-~~~
+```
 
 ## lucide-react 1.78.0
 
 Iconos estáticos y alternativa de movimiento reducido. Licencia ISC. [Repositorio oficial](https://github.com/lucide-icons/lucide).
 
-~~~text
+```text
 ISC License
 
 Copyright (c) 2026 Lucide Icons and Contributors
@@ -216,13 +216,13 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-~~~
+```
 
 ## shadcn 4.23.0
 
 Componentes adaptados del proyecto. Licencia MIT. [Repositorio oficial](https://github.com/shadcn-ui/ui).
 
-~~~text
+```text
 MIT License
 
 Copyright (c) 2023 shadcn
@@ -244,13 +244,13 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-~~~
+```
 
 ## @base-ui/react 1.9.0
 
 Primitivas accesibles para menús y paneles. Licencia MIT. [Repositorio oficial](https://github.com/mui/base-ui).
 
-~~~text
+```text
 MIT License
 
 Copyright (c) 2019 Material-UI SAS
@@ -272,13 +272,14 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-~~~
+```
+
 ## DM Sans
 
 Interfaz, títulos y precios. Pesos 400, 500, 600 y 700.
 Distribución Google Fonts mediante next/font. [Fuente y licencia](https://github.com/google/fonts/tree/main/ofl/dmsans).
 
-~~~text
+```text
 Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -372,14 +373,14 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
-~~~
+```
 
 ## Newsreader
 
 Acento editorial del wordmark. Cursiva en pesos 500 y 600.
 Distribución Google Fonts mediante next/font. [Fuente y licencia](https://github.com/google/fonts/tree/main/ofl/newsreader).
 
-~~~text
+```text
 Copyright 2020 The Newsreader Project Authors (http://github.com/productiontype/Newsreader)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -473,4 +474,32 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
-~~~
+```
+
+## Border Beam 1.4.1
+
+Confirmación visual del envío de mensajes. Licencia MIT. [Repositorio oficial](https://github.com/Jakubantalik/Libraries.dev).
+
+```text
+MIT License
+
+Copyright (c) 2026 Jakub Antalik
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```

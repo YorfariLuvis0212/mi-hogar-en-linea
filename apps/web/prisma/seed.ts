@@ -3,6 +3,7 @@ import "dotenv/config";
 import { prisma } from "@mh/database";
 
 import { auth } from "../src/lib/auth";
+import { DEMO_PROPERTY_PHOTOS } from "../src/lib/demo-photos";
 
 /**
  * Datos de demostración para desarrollo. Idempotente: elimina los registros
@@ -12,11 +13,6 @@ import { auth } from "../src/lib/auth";
  */
 
 const DEMO_DOMAIN = "@demo.mihogar.co";
-
-const img = (prompt: string) =>
-  `https://coresg-normal.trae.ai/api/ide/v1/text_to_image?prompt=${encodeURIComponent(
-    prompt,
-  )}&image_size=landscape_4_3`;
 
 type DemoUser = {
   name: string;
@@ -68,7 +64,7 @@ type DemoProperty = {
   areaM2: number;
   neighborhood: string;
   addressLine: string;
-  imagePrompt: string;
+  photos: readonly string[];
   availability?: "AVAILABLE" | "RENTED" | "PAUSED";
   moderationStatus?:
     "DRAFT" | "PENDING_REVIEW" | "APPROVED" | "REJECTED" | "ARCHIVED";
@@ -88,8 +84,7 @@ const propertiesByOwner: Record<string, DemoProperty[]> = {
       areaM2: 78,
       neighborhood: "La Yesquita",
       addressLine: "Calle 25 # 4-35, Apto 502",
-      imagePrompt:
-        "modern apartment living room with balcony natural light in a tropical city",
+      photos: DEMO_PROPERTY_PHOTOS.apartmentMalecon,
       moderationStatus: "APPROVED",
     },
     {
@@ -104,8 +99,7 @@ const propertiesByOwner: Record<string, DemoProperty[]> = {
       areaM2: 140,
       neighborhood: "Kennedy",
       addressLine: "Carrera 12 # 30-18",
-      imagePrompt:
-        "tropical family house with courtyard and palm trees in Colombia",
+      photos: DEMO_PROPERTY_PHOTOS.familyHouse,
       moderationStatus: "APPROVED",
     },
     {
@@ -120,8 +114,7 @@ const propertiesByOwner: Record<string, DemoProperty[]> = {
       areaM2: 60,
       neighborhood: "Centro",
       addressLine: "Calle 26 # 3-10",
-      imagePrompt:
-        "empty commercial storefront on a busy street in a Colombian town",
+      photos: DEMO_PROPERTY_PHOTOS.commercial,
       moderationStatus: "APPROVED",
     },
   ],
@@ -138,7 +131,7 @@ const propertiesByOwner: Record<string, DemoProperty[]> = {
       areaM2: 34,
       neighborhood: "César Conto",
       addressLine: "Carrera 5 # 27-40, Apto 201",
-      imagePrompt: "small furnished studio apartment with bed and kitchenette",
+      photos: DEMO_PROPERTY_PHOTOS.studio,
       moderationStatus: "APPROVED",
     },
     {
@@ -153,8 +146,7 @@ const propertiesByOwner: Record<string, DemoProperty[]> = {
       areaM2: 20,
       neighborhood: "Cristo Rey",
       addressLine: "Calle 28 # 7-22",
-      imagePrompt:
-        "private bedroom with bathroom in a shared house, warm lighting",
+      photos: DEMO_PROPERTY_PHOTOS.room,
       moderationStatus: "PENDING_REVIEW",
     },
     {
@@ -169,8 +161,7 @@ const propertiesByOwner: Record<string, DemoProperty[]> = {
       areaM2: 52,
       neighborhood: "La Yesquita",
       addressLine: "Carrera 6 # 24-50",
-      imagePrompt:
-        "renovated one bedroom apartment interior with large windows",
+      photos: DEMO_PROPERTY_PHOTOS.apartmentYesquita,
       moderationStatus: "APPROVED",
     },
   ],
@@ -234,15 +225,13 @@ async function main() {
           availability: item.availability ?? "AVAILABLE",
           publishedAt: item.moderationStatus === "APPROVED" ? new Date() : null,
           media: {
-            create: [
-              {
-                type: "IMAGE",
-                url: img(item.imagePrompt),
-                altText: item.title,
-                position: 0,
-                isCover: true,
-              },
-            ],
+            create: item.photos.map((url, index) => ({
+              type: "IMAGE" as const,
+              url,
+              altText: `${item.title}, fotografía ${index + 1}`,
+              position: index,
+              isCover: index === 0,
+            })),
           },
         },
       });

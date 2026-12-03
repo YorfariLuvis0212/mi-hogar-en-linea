@@ -3,9 +3,11 @@ import { ImageIcon } from "lucide-react";
 import { verifiedPhoto } from "@/lib/verified-media";
 export function PropertyPhoto({
   url,
+  alt,
   large = false,
 }: {
   url: string | null;
+  alt?: string;
   large?: boolean;
 }) {
   const photo = verifiedPhoto(url);
@@ -14,7 +16,7 @@ export function PropertyPhoto({
       {photo ? (
         <Image
           src={photo.src}
-          alt={photo.alt}
+          alt={alt ?? photo.alt}
           fill
           sizes={
             large
@@ -25,7 +27,7 @@ export function PropertyPhoto({
       ) : (
         <span>
           <ImageIcon size={21} aria-hidden="true" />
-          Fotografía pendiente
+          Sin foto disponible
         </span>
       )}
     </div>
