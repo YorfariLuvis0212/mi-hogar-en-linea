@@ -4,12 +4,21 @@ import {
   BellIcon,
   Building2Icon,
   CalendarClockIcon,
+  ChevronRightIcon,
   HeartIcon,
   MessageSquareIcon,
+  PlusIcon,
+  UserIcon,
 } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button, buttonClasses } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { formatDateTime } from "@/lib/format";
 import { countFavoritesForUser } from "@/modules/favorites/service";
 import { requireSession } from "@/modules/identity/session";
 import { listConversationsForUser } from "@/modules/messaging/service";
@@ -18,7 +27,30 @@ import { markNotificationsReadAction } from "@/modules/notifications/actions";
 import { listNotificationsForUser } from "@/modules/notifications/service";
 import { countPendingVisitsForHost } from "@/modules/visits/service";
 
-export const metadata: Metadata = { title: "Panel" };
+export const metadata: Metadata = { title: "Resumen" };
+
+const quickLinks = [
+  {
+    href: "/panel/inmuebles/nuevo",
+    label: "Publicar una vivienda",
+    icon: Building2Icon,
+  },
+  {
+    href: "/panel/mensajes",
+    label: "Responder mensajes",
+    icon: MessageSquareIcon,
+  },
+  {
+    href: "/panel/visitas",
+    label: "Revisar visitas",
+    icon: CalendarClockIcon,
+  },
+  {
+    href: "/panel/perfil",
+    label: "Actualizar mi perfil",
+    icon: UserIcon,
+  },
+];
 
 export default async function PanelPage() {
   const session = await requireSession();
@@ -35,118 +67,156 @@ export default async function PanelPage() {
     listConversationsForUser(userId),
     countPendingVisitsForHost(userId),
     countFavoritesForUser(userId),
-    listNotificationsForUser(userId, 8),
+    listNotificationsForUser(userId, 6),
   ]);
 
   const unreadMessages = conversations.reduce(
     (total, item) => total + item.unreadCount,
     0,
   );
+  const firstName = session.user.name.trim().split(/\s+/)[0] || "de nuevo";
 
   const stats = [
     {
       label: "Inmuebles publicados",
       value: propertyCount,
+      note: "En tu cuenta",
       icon: Building2Icon,
       href: "/panel/inmuebles",
     },
     {
       label: "Mensajes sin leer",
       value: unreadMessages,
+      note: "Conversaciones activas",
       icon: MessageSquareIcon,
       href: "/panel/mensajes",
     },
     {
       label: "Visitas pendientes",
       value: pendingVisits,
+      note: "Por responder",
       icon: CalendarClockIcon,
       href: "/panel/visitas",
     },
     {
-      label: "Favoritos",
+      label: "Viviendas guardadas",
       value: favoriteCount,
+      note: "En favoritos",
       icon: HeartIcon,
       href: "/panel/favoritos",
     },
   ];
 
   return (
-    <div className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="dash-stack">
+      <header className="dash-page-head">
+        <div>
+          <p className="section-kicker">Tu cuenta</p>
+          <h1>Hola, {firstName}</h1>
+          <p>
+            Revisa tus publicaciones, mensajes y visitas desde un solo lugar.
+          </p>
+        </div>
+        <Link
+          href="/panel/inmuebles/nuevo"
+          data-slot="button"
+          className={buttonClasses()}
+        >
+          <PlusIcon />
+          Publicar vivienda
+        </Link>
+      </header>
+
+      <div className="dash-stat-grid">
         {stats.map((stat) => (
-          <Link
-            key={stat.label}
-            href={stat.href}
-            className="bg-card ring-foreground/10 rounded-xl p-4 ring-1 transition-shadow hover:shadow-md"
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-muted-foreground text-sm">
-                {stat.label}
+          <Link key={stat.label} href={stat.href} className="dash-stat">
+            <span className="dash-stat-top">
+              {stat.label}
+              <span className="dash-stat-icon">
+                <stat.icon className="size-4" aria-hidden="true" />
               </span>
-              <stat.icon className="text-primary size-4" />
-            </div>
-            <p className="mt-2 text-2xl font-semibold">{stat.value}</p>
+            </span>
+            <p className="dash-stat-value">{stat.value}</p>
+            <span className="dash-stat-note">{stat.note}</span>
           </Link>
         ))}
       </div>
 
-      <Card>
-        <CardHeader className="grid-cols-[1fr_auto] items-center">
-          <CardTitle className="flex items-center gap-2 text-base">
-            <BellIcon className="text-primary size-4" />
-            Notificaciones recientes
-          </CardTitle>
-          {notifications.some((item) => !item.readAt) ? (
-            <form action={markNotificationsReadAction}>
-              <Button type="submit" variant="ghost" size="sm">
-                Marcar como leídas
-              </Button>
-            </form>
-          ) : null}
-        </CardHeader>
-        <CardContent>
-          {notifications.length === 0 ? (
-            <p className="text-muted-foreground text-sm">
-              No tienes notificaciones por ahora.
-            </p>
-          ) : (
-            <ul className="divide-y">
-              {notifications.map((item) => (
-                <li
-                  key={item.id}
-                  className="flex items-start gap-3 py-3 first:pt-0 last:pb-0"
-                >
-                  <span
-                    className={
-                      item.readAt
-                        ? "bg-muted mt-1.5 size-2 shrink-0 rounded-full"
-                        : "bg-primary mt-1.5 size-2 shrink-0 rounded-full"
-                    }
-                    aria-hidden
-                  />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium">{item.title}</p>
-                    {item.body ? (
-                      <p className="text-muted-foreground text-sm">
-                        {item.body}
-                      </p>
+      <div className="dash-grid">
+        <Card>
+          <CardHeader className="grid-cols-[1fr_auto] items-center">
+            <CardTitle className="flex items-center gap-2 text-base">
+              <BellIcon className="text-primary size-4" aria-hidden="true" />
+              Actividad reciente
+            </CardTitle>
+            {notifications.some((item) => !item.readAt) ? (
+              <form action={markNotificationsReadAction}>
+                <Button type="submit" variant="ghost" size="sm">
+                  Marcar como leídas
+                </Button>
+              </form>
+            ) : null}
+          </CardHeader>
+          <CardContent>
+            {notifications.length === 0 ? (
+              <p className="text-muted-foreground text-sm">
+                No tienes notificaciones por ahora. Cuando alguien te escriba o
+                solicite una visita, lo verás aquí.
+              </p>
+            ) : (
+              <ul className="dash-notif-list">
+                {notifications.map((item) => (
+                  <li key={item.id} className="dash-notif">
+                    <span
+                      className="dash-notif-dot"
+                      data-unread={item.readAt ? undefined : "true"}
+                      aria-hidden="true"
+                    />
+                    <div className="dash-notif-body">
+                      <p>{item.title}</p>
+                      {item.body ? <span>{item.body}</span> : null}
+                      <time dateTime={item.createdAt}>
+                        {formatDateTime(item.createdAt)}
+                      </time>
+                    </div>
+                    {item.link ? (
+                      <Link
+                        className="dash-notif-link"
+                        href={item.link}
+                        aria-label={`Abrir: ${item.title}`}
+                      >
+                        Ver
+                        <ChevronRightIcon size={15} aria-hidden="true" />
+                      </Link>
                     ) : null}
-                  </div>
-                  {item.link ? (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      render={<Link href={item.link} />}
-                    >
-                      Ver
-                    </Button>
-                  ) : null}
-                </li>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Accesos rápidos</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <nav className="dash-quick-list" aria-label="Accesos rápidos">
+              {quickLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="dash-quick-link"
+                >
+                  <link.icon className="size-4" aria-hidden="true" />
+                  {link.label}
+                  <ChevronRightIcon className="ml-auto size-4" aria-hidden="true" />
+                </Link>
               ))}
-            </ul>
-          )}
-        </CardContent>
-      </Card>
+            </nav>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }

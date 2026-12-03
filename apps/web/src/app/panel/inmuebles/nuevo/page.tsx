@@ -2,31 +2,32 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeftIcon } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { buttonClasses } from "@/components/ui/button";
 import { PropertyForm } from "@/modules/properties/property-form";
 
 export const metadata: Metadata = { title: "Publicar inmueble" };
 
 export default function NewPropertyPage() {
   return (
-    <div className="space-y-4">
-      <div className="space-y-1">
-        <Button
-          variant="ghost"
-          size="sm"
-          render={<Link href="/panel/inmuebles" />}
+    <div className="dash-stack">
+      <header className="dash-page-head">
+        <div>
+          <p className="section-kicker">Publicaciones</p>
+          <h1>Publicar inmueble</h1>
+          <p>
+            Completa la información. Podrás editarla mientras la publicación esté
+            activa.
+          </p>
+        </div>
+        <Link
+          href="/panel/inmuebles"
+          data-slot="button"
+          className={buttonClasses({ variant: "outline" })}
         >
           <ArrowLeftIcon />
           Mis inmuebles
-        </Button>
-        <h2 className="text-xl font-semibold tracking-tight">
-          Publicar inmueble
-        </h2>
-        <p className="text-muted-foreground text-sm">
-          Completa la información. Podrás editarla mientras la publicación esté
-          activa.
-        </p>
-      </div>
+        </Link>
+      </header>
       <PropertyForm mode="create" />
     </div>
   );

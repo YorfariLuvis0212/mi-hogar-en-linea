@@ -1,9 +1,14 @@
 "use client";
 
-import * as React from "react";
-import { SendIcon } from "lucide-react";
+import {
+  useState,
+  useTransition,
+  type FormEvent,
+} from "react";
+import { CheckIcon } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { AnimatedActionIcon } from "@/components/ui/animated-action-icon";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { initialFormState } from "@/lib/form";
@@ -14,63 +19,81 @@ export function MessageComposer({
 }: {
   conversationId: string;
 }) {
-  const [body, setBody] = React.useState("");
-  const [error, setError] = React.useState<string | null>(null);
-  const [isPending, startTransition] = React.useTransition();
+  const [body, setBody] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [sent, setSent] = useState(false);
+  const [isPending, startTransition] = useTransition();
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!body.trim() || isPending) return;
 
+    setSent(false);
+    setError(null);
     const formData = new FormData();
     formData.set("conversationId", conversationId);
     formData.set("body", body);
 
     startTransition(async () => {
-      const result = await sendMessageAction(initialFormState, formData);
-      if (result.status === "success") {
+      try {
+        const result = await sendMessageAction(initialFormState, formData);
+        if (result.status !== "success") {
+          setError(
+            result.message ??
+              result.fieldErrors?.body?.[0] ??
+              "No se pudo enviar el mensaje.",
+          );
+          return;
+        }
         setBody("");
-        setError(null);
-      } else {
-        setError(
-          result.message ??
-            result.fieldErrors?.body?.[0] ??
-            "No se pudo enviar el mensaje.",
-        );
+        setSent(true);
+      } catch {
+        setError("No se pudo enviar el mensaje. Vuelve a intentarlo.");
       }
     });
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-2">
-      {error ? (
+    <form onSubmit={handleSubmit} className="message-composer">
+      {error && (
         <Alert variant="destructive">
           <AlertDescription>{error}</AlertDescription>
         </Alert>
-      ) : null}
-      <div className="flex items-end gap-2">
-        <Textarea
-          value={body}
-          onChange={(event) => setBody(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" && !event.shiftKey) {
-              event.preventDefault();
-              event.currentTarget.form?.requestSubmit();
-            }
-          }}
-          rows={2}
-          maxLength={2000}
-          placeholder="Escribe un mensaje…"
-          aria-label="Mensaje"
-          className="flex-1"
-        />
-        <Button
-          type="submit"
-          disabled={isPending || body.trim().length === 0}
-          aria-label="Enviar"
-        >
-          <SendIcon />
-          Enviar
+      )}
+      <label className="sr-only" htmlFor="reply">
+        Mensaje
+      </label>
+      <Textarea
+        id="reply"
+        value={body}
+        onChange={(event) => setBody(event.target.value)}
+        onKeyDown={(event) => {
+          if (
+            event.key === "Enter" &&
+            !event.shiftKey &&
+            !event.nativeEvent.isComposing
+          ) {
+            event.preventDefault();
+            event.currentTarget.form?.requestSubmit();
+          }
+        }}
+        readOnly={isPending}
+        rows={2}
+        maxLength={2000}
+        placeholder="Escribe un mensaje…"
+      />
+      <div className="message-composer-footer">
+        <div className="message-feedback" role="status">
+          {sent && (
+            <div className="message-confirmation">
+              <CheckIcon size={16} aria-hidden="true" />
+              Mensaje enviado
+            </div>
+          )}
+        </div>
+        <Button type="submit" disabled={isPending || !body.trim()}>
+          <AnimatedActionIcon icon="send" animate={isPending} />
+          {isPending ? "Enviando…" : "Enviar"}
         </Button>
       </div>
     </form>

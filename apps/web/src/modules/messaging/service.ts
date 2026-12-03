@@ -4,8 +4,7 @@ export type ConversationSummary = {
   id: string;
   propertyId: string;
   propertyTitle: string;
-  coverUrl: string | null;
-  otherParticipantName: string;
+  otherParticipant: { id: string; name: string; image: string | null } | null;
   lastMessage: string | null;
   lastMessageAt: string | null;
   unreadCount: number;
@@ -26,7 +25,7 @@ export type ConversationView = {
   propertyTitle: string;
   neighborhood: string;
   city: string;
-  participants: { id: string; name: string }[];
+  participants: { id: string; name: string; image: string | null }[];
   messages: ConversationMessage[];
 };
 
@@ -53,10 +52,11 @@ export async function listConversationsForUser(
         select: {
           id: true,
           title: true,
-          media: { take: 1, select: { url: true } },
         },
       },
-      participants: { include: { user: { select: { id: true, name: true } } } },
+      participants: {
+        include: { user: { select: { id: true, name: true, image: true } } },
+      },
       messages: { orderBy: { createdAt: "desc" }, take: 1 },
     },
   });
@@ -74,8 +74,7 @@ export async function listConversationsForUser(
       id: row.id,
       propertyId: row.propertyId,
       propertyTitle: row.property.title,
-      coverUrl: row.property.media[0]?.url ?? null,
-      otherParticipantName: other?.user.name ?? "Participante",
+      otherParticipant: other?.user ?? null,
       lastMessage: row.messages[0]?.body ?? null,
       lastMessageAt: row.messages[0]?.createdAt.toISOString() ?? null,
       unreadCount: lastReadAt
@@ -98,7 +97,9 @@ export async function getConversationView(
       property: {
         select: { id: true, title: true, neighborhood: true, city: true },
       },
-      participants: { include: { user: { select: { id: true, name: true } } } },
+      participants: {
+        include: { user: { select: { id: true, name: true, image: true } } },
+      },
       messages: {
         orderBy: { createdAt: "asc" },
         include: { sender: { select: { id: true, name: true } } },
@@ -117,6 +118,7 @@ export async function getConversationView(
     participants: row.participants.map((participant) => ({
       id: participant.user.id,
       name: participant.user.name,
+      image: participant.user.image,
     })),
     messages: row.messages.map((message) => ({
       id: message.id,

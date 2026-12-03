@@ -13,24 +13,44 @@ export default async function FavoritesPage() {
   const session = await requireSession();
   const favorites = await listFavoritesForUser(session.user.id);
 
+  const header = (
+    <header className="dash-page-head">
+      <div>
+        <p className="section-kicker">Guardadas</p>
+        <h1>Favoritos</h1>
+        <p>Las viviendas que guardaste para comparar y contactar después.</p>
+      </div>
+    </header>
+  );
+
   if (favorites.length === 0) {
     return (
-      <EmptyState
-        icon={<HeartIcon className="size-5" />}
-        title="No tienes inmuebles guardados"
-        description="Guarda los inmuebles que te interesen para compararlos y contactar después."
-      />
+      <div className="dash-stack">
+        {header}
+        <EmptyState
+          icon={<HeartIcon className="size-5" />}
+          title="No tienes inmuebles guardados"
+          description="Guarda los inmuebles que te interesen para compararlos y contactar después."
+        />
+      </div>
     );
   }
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3">
-      {favorites.map((item) => (
-        <div key={item.id} className="space-y-2">
-          <PropertyCard property={item} />
-          <FavoriteButton propertyId={item.id} initialFavorite variant="full" />
-        </div>
-      ))}
+    <div className="dash-stack">
+      {header}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3">
+        {favorites.map((item) => (
+          <div key={item.id} className="space-y-2">
+            <PropertyCard property={item} />
+            <FavoriteButton
+              propertyId={item.id}
+              initialFavorite
+              variant="full"
+            />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

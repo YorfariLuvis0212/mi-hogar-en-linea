@@ -1,0 +1,53 @@
+"use client";
+
+import Link from "next/link";
+import { ArrowUpRight, MenuIcon } from "lucide-react";
+import { useState } from "react";
+
+import { PanelNav } from "@/components/layout/panel-nav";
+import { Wordmark } from "@/components/layout/wordmark";
+import { Button } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { SignOutButton } from "@/modules/identity/sign-out-button";
+
+export function DashboardMobileNav({ isAdmin }: { isAdmin: boolean }) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon"
+            className="dash-menu-button"
+            aria-label="Abrir menú del panel"
+          />
+        }
+      >
+        <MenuIcon />
+      </SheetTrigger>
+      <SheetContent side="left" className="dash-drawer">
+        <SheetHeader>
+          <SheetTitle className="sr-only">Navegación del panel</SheetTitle>
+        </SheetHeader>
+        <div className="dash-drawer-brand">
+          <Wordmark />
+        </div>
+        <PanelNav isAdmin={isAdmin} onNavigate={() => setOpen(false)} />
+        <div className="dash-drawer-foot">
+          <Link className="dash-exit" href="/" onNavigate={() => setOpen(false)}>
+            Ver sitio público <ArrowUpRight size={16} aria-hidden="true" />
+          </Link>
+          <SignOutButton className="dash-signout" />
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}

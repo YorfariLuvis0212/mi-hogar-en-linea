@@ -12,7 +12,7 @@ import {
 
 import { EmptyState } from "@/components/empty-state";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClasses } from "@/components/ui/button";
 import { formatCurrency } from "@/lib/format";
 import { requireSession } from "@/modules/identity/session";
 import { ArchivePropertyButton } from "@/modules/properties/archive-button";
@@ -48,7 +48,24 @@ export default async function PanelPropertiesPage({
   const updated = params.actualizado === "1";
 
   return (
-    <div className="space-y-4">
+    <div className="dash-stack">
+      <header className="dash-page-head">
+        <div>
+          <p className="section-kicker">Publicaciones</p>
+          <h1>Mis inmuebles</h1>
+          <p>
+            Revisa el estado de cada publicación y administra su disponibilidad.
+          </p>
+        </div>
+        <Link
+          href="/panel/inmuebles/nuevo"
+          data-slot="button"
+          className={buttonClasses()}
+        >
+          Publicar inmueble
+        </Link>
+      </header>
+
       {created || updated ? (
         <div className="border-primary/20 bg-primary/5 text-foreground rounded-lg border px-4 py-3 text-sm">
           {created
@@ -63,9 +80,13 @@ export default async function PanelPropertiesPage({
           title="Aún no has publicado inmuebles"
           description="Publica tu primer inmueble en arriendo y empieza a recibir mensajes de interesados."
           action={
-            <Button render={<Link href="/panel/inmuebles/nuevo" />}>
+            <Link
+              href="/panel/inmuebles/nuevo"
+              data-slot="button"
+              className={buttonClasses()}
+            >
               Publicar inmueble
-            </Button>
+            </Link>
           }
         />
       ) : (
@@ -129,24 +150,22 @@ export default async function PanelPropertiesPage({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-1 sm:justify-end">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    render={<Link href={`/propiedades/${property.id}`} />}
+                  <Link
+                    href={`/propiedades/${property.id}`}
+                    data-slot="button"
+                    className={buttonClasses({ variant: "ghost", size: "sm" })}
                   >
                     <EyeIcon />
                     Ver
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    render={
-                      <Link href={`/panel/inmuebles/${property.id}/editar`} />
-                    }
+                  </Link>
+                  <Link
+                    href={`/panel/inmuebles/${property.id}/editar`}
+                    data-slot="button"
+                    className={buttonClasses({ variant: "ghost", size: "sm" })}
                   >
                     <PencilIcon />
                     Editar
-                  </Button>
+                  </Link>
 
                   {!isArchived && property.moderationStatus === "APPROVED" ? (
                     <form action={setPropertyAvailabilityAction}>

@@ -3,9 +3,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArrowLeftIcon } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { buttonClasses } from "@/components/ui/button";
+import { AppAvatar } from "@/components/ui/app-avatar";
 import { cn } from "@/lib/utils";
 import { formatDateTime } from "@/lib/format";
+import { verifiedPhoto } from "@/lib/verified-media";
 import { requireSession } from "@/modules/identity/session";
 import { MessageComposer } from "@/modules/messaging/message-composer";
 import {
@@ -29,34 +31,47 @@ export default async function ConversationPage({
   const others = conversation.participants.filter(
     (participant) => participant.id !== session.user.id,
   );
+  const contact = others[0];
   const title =
     others.map((participant) => participant.name).join(", ") || "Conversación";
 
   return (
-    <div className="space-y-4">
-      <div className="space-y-1">
-        <Button
-          variant="ghost"
-          size="sm"
-          render={<Link href="/panel/mensajes" />}
+    <section className="message-panel" aria-labelledby="conversation-title">
+      <header className="conversation-header">
+        <Link
+          href="/panel/mensajes"
+          data-slot="button"
+          className={buttonClasses({ variant: "ghost", size: "sm" })}
         >
           <ArrowLeftIcon />
           Mensajes
-        </Button>
-        <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
-        <p className="text-muted-foreground text-sm">
-          Sobre{" "}
-          <Link
-            href={`/propiedades/${conversation.propertyId}`}
-            className="text-primary hover:underline"
-          >
-            {conversation.propertyTitle}
-          </Link>{" "}
-          · {conversation.neighborhood}, {conversation.city}
-        </p>
-      </div>
+        </Link>
+        <div className="profile-heading">
+          {contact && (
+            <AppAvatar
+              seed={contact.id}
+              label=""
+              size={44}
+              photo={verifiedPhoto(contact.image)?.src}
+            />
+          )}
+          <div>
+            <h2 id="conversation-title">{title}</h2>
+            <p className="message-property">
+              Sobre{" "}
+              <Link
+                href={`/propiedades/${conversation.propertyId}`}
+                className="text-primary hover:underline"
+              >
+                {conversation.propertyTitle}
+              </Link>{" "}
+              · {conversation.neighborhood}, {conversation.city}
+            </p>
+          </div>
+        </div>
+      </header>
 
-      <div className="bg-card ring-foreground/10 space-y-3 rounded-xl p-4 ring-1">
+      <div className="message-thread">
         {conversation.messages.length === 0 ? (
           <p className="text-muted-foreground py-6 text-center text-sm">
             Aún no hay mensajes en esta conversación.
@@ -83,9 +98,12 @@ export default async function ConversationPage({
                     {message.body}
                   </p>
                 </div>
-                <span className="text-muted-foreground mt-1 text-[0.7rem]">
+                <time
+                  dateTime={message.createdAt}
+                  className="text-muted-foreground mt-1 text-xs"
+                >
                   {formatDateTime(message.createdAt)}
-                </span>
+                </time>
               </li>
             ))}
           </ul>
@@ -93,6 +111,6 @@ export default async function ConversationPage({
       </div>
 
       <MessageComposer conversationId={conversation.id} />
-    </div>
+    </section>
   );
 }

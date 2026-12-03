@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeftIcon } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { buttonClasses } from "@/components/ui/button";
 import { requireSession } from "@/modules/identity/session";
 import { PropertyForm } from "@/modules/properties/property-form";
 import { getEditableProperty } from "@/modules/properties/service";
@@ -29,24 +29,25 @@ export default async function EditPropertyPage({
     .join("\n");
 
   return (
-    <div className="space-y-4">
-      <div className="space-y-1">
-        <Button
-          variant="ghost"
-          size="sm"
-          render={<Link href="/panel/inmuebles" />}
+    <div className="dash-stack">
+      <header className="dash-page-head">
+        <div>
+          <p className="section-kicker">Publicaciones</p>
+          <h1>Editar inmueble</h1>
+          <p>
+            Los cambios devuelven la publicación a revisión antes de volver al
+            catálogo.
+          </p>
+        </div>
+        <Link
+          href="/panel/inmuebles"
+          data-slot="button"
+          className={buttonClasses({ variant: "outline" })}
         >
           <ArrowLeftIcon />
           Mis inmuebles
-        </Button>
-        <h2 className="text-xl font-semibold tracking-tight">
-          Editar inmueble
-        </h2>
-        <p className="text-muted-foreground text-sm">
-          Los cambios devuelven la publicación a revisión antes de volver al
-          catálogo.
-        </p>
-      </div>
+        </Link>
+      </header>
 
       <PropertyForm
         mode="edit"

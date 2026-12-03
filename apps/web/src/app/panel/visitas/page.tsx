@@ -35,19 +35,37 @@ export default async function VisitsPage() {
   const session = await requireSession();
   const visits = await listVisitsForUser(session.user.id);
 
+  const header = (
+    <header className="dash-page-head">
+      <div>
+        <p className="section-kicker">Agenda</p>
+        <h1>Visitas</h1>
+        <p>
+          Solicitudes de visita que enviaste o recibiste. Acuerda siempre en
+          privado la dirección exacta.
+        </p>
+      </div>
+    </header>
+  );
+
   if (visits.length === 0) {
     return (
-      <EmptyState
-        icon={<CalendarClockIcon className="size-5" />}
-        title="No hay visitas registradas"
-        description="Las solicitudes de visita que envíes o recibas aparecerán en esta sección."
-      />
+      <div className="dash-stack">
+        {header}
+        <EmptyState
+          icon={<CalendarClockIcon className="size-5" />}
+          title="No hay visitas registradas"
+          description="Las solicitudes de visita que envíes o recibas aparecerán en esta sección."
+        />
+      </div>
     );
   }
 
   return (
-    <ul className="space-y-3">
-      {visits.map((visit) => {
+    <div className="dash-stack">
+      {header}
+      <ul className="space-y-3">
+        {visits.map((visit) => {
         const isReceived = visit.direction === "received";
         const canRespond = isReceived && visit.status === "REQUESTED";
         const canComplete = isReceived && visit.status === "ACCEPTED";
@@ -133,6 +151,7 @@ export default async function VisitsPage() {
           </li>
         );
       })}
-    </ul>
+      </ul>
+    </div>
   );
 }
