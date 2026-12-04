@@ -43,19 +43,21 @@ Implementado y verificado:
 - Visitas: solicitud y respuesta (aceptar, rechazar, cancelar, completar).
 - Favoritos y notificaciones.
 - Paneles: resumen, mis inmuebles, mensajes, visitas, favoritos y perfil.
+- Administración: moderación de publicaciones, reportes, historial de decisiones y
+  analítica por periodos.
 - Calidad: lint, tipos, pruebas, build y CI.
 - Monorepo: `apps/web` (Next.js) reutilizado sin cambios de lógica, `apps/api`
   (NestJS) como esqueleto y paquetes compartidos `@mh/contracts`, `@mh/database`
   y `@mh/config`.
 
-El **frontend completo** (`apps/web`: público y paneles) se rediseñará y reconstruirá; la
-implementación actual sirve de base técnica. El diseño se define primero en Figma y el PHP
-anterior se usa únicamente como referencia funcional, no como plantilla visual.
+El **frontend completo** (`apps/web`: público y paneles) se rediseñó con la identidad
+vigente; el PHP anterior se usó únicamente como referencia funcional, no como plantilla
+visual. El detalle de las dos fases está en `BITACORA.md` (FRONT-001 y FRONT-002).
 
 Pendiente (backlog de equipo, no iniciado):
 
-- Panel de administración y moderación, reportes, bloqueos y suspensión de cuentas.
-- Analítica operativa, métricas del marketplace y monetización sin publicidad externa.
+- Bloqueos y suspensión de cuentas.
+- Analítica avanzada y monetización sin publicidad externa.
 - Arrendamientos y contratos (alcance y requisitos legales diferenciados).
 - PWA y optimizaciones avanzadas de rendimiento/SEO.
 - Modelo de datos del sistema anterior migrado (si se aprueba traer datos reales).
