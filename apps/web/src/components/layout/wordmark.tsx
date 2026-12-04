@@ -20,10 +20,10 @@ export function Wordmark({ className }: { className?: string }) {
       <Image
         src="/brand/logo-full.webp"
         alt="Mi Hogar en Línea"
-        width={1568}
-        height={676}
+        width={640}
+        height={276}
         priority
-        sizes="(max-width: 640px) 132px, 158px"
+        sizes="185px"
         className="wordmark-logo"
       />
     </Link>

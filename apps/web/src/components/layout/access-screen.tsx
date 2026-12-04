@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowUpRight, KeyRound, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -33,19 +33,19 @@ export function AccessScreen({
       </div>
       <div className="access-grid">
         <aside className="access-context">
-          <div>
-            <span className="access-context-icon">
-              <KeyRound size={25} aria-hidden="true" />
-            </span>
-            <p className="access-context-title">
-              Tus arriendos en un solo lugar
-            </p>
-            <p>
-              Guarda las viviendas que te interesan, conversa con anunciantes y
-              organiza tus visitas desde tu cuenta.
-            </p>
+          <h2 className="access-context-title">
+            Tus arriendos en un solo lugar
+          </h2>
+          <p>
+            Guarda las viviendas que te interesan, conversa con anunciantes y
+            organiza tus visitas desde tu cuenta.
+          </p>
+          <div className="access-context-links">
             <Link href="/inmuebles" className="text-link">
               Explorar viviendas <ArrowUpRight size={15} aria-hidden="true" />
+            </Link>
+            <Link href="/como-funciona" className="text-link">
+              Cómo funciona
             </Link>
           </div>
           <p className="access-privacy">
