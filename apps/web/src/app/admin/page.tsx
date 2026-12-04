@@ -1,169 +1,134 @@
-import { prisma, type Prisma, type ReportTargetType } from "@mh/database";
-import {
-  Building2Icon,
-  ChevronDownIcon,
-  FlagIcon,
-  ShieldCheckIcon,
-} from "lucide-react";
-import type { Metadata } from "next";
+import { ArrowRight, Building2, Eye, Flag } from "lucide-react";
 import Link from "next/link";
 
-import { EmptyState } from "@/components/empty-state";
-import { buttonClasses } from "@/components/ui/button";
-import { formatDate } from "@/lib/format";
+import {
+  AdminActivity,
+  AdminNeighborhoods,
+  AdminPeriodMetrics,
+} from "@/modules/admin/analytics-view";
+import { adminPeriods, loadAdminAnalytics } from "@/modules/admin/analytics";
+import { QueueSummary } from "@/modules/admin/queue-view";
+import { loadAdminOverview } from "@/modules/admin/queues";
 import { requireRole } from "@/modules/identity/session";
+import { first } from "@/modules/properties/public-search";
 
-export const metadata: Metadata = {
-  title: "Administración",
-  robots: { index: false, follow: false },
-};
+const number = new Intl.NumberFormat("es-CO");
 
-const targetLabel: Record<ReportTargetType, string> = {
-  PROPERTY: "Vivienda",
-  USER: "Cuenta",
-  MESSAGE: "Mensaje",
-};
-
-export default async function AdminPage() {
+export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
   await requireRole("ADMIN");
-
-  const propertyFilter = { moderationStatus: "PENDING_REVIEW" } as const;
-  const reportFilter: Prisma.ReportWhereInput = {
-    status: { in: ["OPEN", "REVIEWING"] },
-  };
-  const [propertyCount, reportCount, properties, reports] = await Promise.all([
-    prisma.property.count({ where: propertyFilter }),
-    prisma.report.count({ where: reportFilter }),
-    prisma.property.findMany({
-      where: propertyFilter,
-      orderBy: [{ updatedAt: "desc" }, { id: "asc" }],
-      take: 12,
-      select: {
-        id: true,
-        title: true,
-        neighborhood: true,
-        updatedAt: true,
-        owner: { select: { name: true } },
-      },
-    }),
-    prisma.report.findMany({
-      where: reportFilter,
-      orderBy: [{ createdAt: "desc" }, { id: "asc" }],
-      take: 12,
-      select: {
-        id: true,
-        reason: true,
-        details: true,
-        status: true,
-        targetType: true,
-        createdAt: true,
-      },
-    }),
+  const requested = first(await searchParams, "periodo");
+  const days =
+    adminPeriods.find((period) => String(period) === requested) ?? 30;
+  const [data, analytics] = await Promise.all([
+    loadAdminOverview(),
+    loadAdminAnalytics(days),
   ]);
+  const metrics = [
+    {
+      label: "Publicaciones pendientes",
+      total: data.pendingCount,
+      href: "/admin/publicaciones",
+      icon: Building2,
+    },
+    {
+      label: "Reportes por resolver",
+      total: data.reportCount,
+      href: "/admin/reportes",
+      icon: Flag,
+    },
+    {
+      label: "Viviendas visibles",
+      total: analytics.visible,
+      href: "/inmuebles",
+      icon: Eye,
+    },
+  ];
 
   return (
-    <div className="dash-stack">
-      <header className="dash-page-head">
+    <div className="admin-workspace">
+      <header className="dash-page-head admin-page-head">
         <div>
-          <p className="section-kicker">
-            <ShieldCheckIcon size={16} aria-hidden="true" /> Equipo de
-            moderación
-          </p>
-          <h1>Administración</h1>
-          <p>
-            Consulta publicaciones pendientes y reportes abiertos.
-          </p>
+          <h1>Resumen de administración</h1>
+          <p>Abre un caso pendiente y revisa la actividad de la plataforma.</p>
         </div>
-        <Link
-          href="/panel"
-          data-slot="button"
-          className={buttonClasses({ variant: "outline" })}
-        >
-          Volver a mi panel
-        </Link>
       </header>
 
-      <div className="workspace-columns">
-        <section
-          className="workspace-surface"
-          aria-labelledby="pending-properties"
-        >
-          <header className="workspace-heading">
-            <Building2Icon size={21} aria-hidden="true" />
-            <h2 id="pending-properties">Publicaciones pendientes</h2>
-            <span className="workspace-count">{propertyCount}</span>
-          </header>
-          {properties.length === 0 ? (
-            <EmptyState title="La cola de publicaciones está al día" />
-          ) : (
-            <>
-              {propertyCount > properties.length ? (
-                <p className="workspace-caption">
-                  Últimas {properties.length} actualizadas
-                </p>
-              ) : null}
-              <ul className="workspace-list">
-                {properties.map((property) => (
-                  <li key={property.id} className="workspace-item">
-                    <h3>{property.title}</h3>
-                    <p>
-                      {property.neighborhood} · {property.owner.name}
-                    </p>
-                    <time dateTime={property.updatedAt.toISOString()}>
-                      {formatDate(property.updatedAt)}
-                    </time>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-        </section>
-
-        <section className="workspace-surface" aria-labelledby="open-reports">
-          <header className="workspace-heading">
-            <FlagIcon size={20} aria-hidden="true" />
-            <h2 id="open-reports">Reportes abiertos</h2>
-            <span className="workspace-count">{reportCount}</span>
-          </header>
-          {reports.length === 0 ? (
-            <EmptyState title="No hay reportes abiertos" />
-          ) : (
-            <>
-              {reportCount > reports.length ? (
-                <p className="workspace-caption">
-                  Últimos {reports.length} recibidos
-                </p>
-              ) : null}
-              <ul className="workspace-list">
-                {reports.map((report) => (
-                  <li key={report.id}>
-                    <details className="workspace-disclosure">
-                      <summary>
-                        <span className="workspace-summary-text">
-                          <strong>{report.reason}</strong>
-                          <span>
-                            {targetLabel[report.targetType]} ·{" "}
-                            {report.status === "REVIEWING"
-                              ? "En revisión"
-                              : "Abierto"}
-                          </span>
-                        </span>
-                        <ChevronDownIcon size={18} aria-hidden="true" />
-                      </summary>
-                      <div className="workspace-details">
-                        <p>{report.details || "Sin información adicional."}</p>
-                        <time dateTime={report.createdAt.toISOString()}>
-                          {formatDate(report.createdAt)}
-                        </time>
-                      </div>
-                    </details>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-        </section>
+      <section
+        className="admin-metric-section"
+        aria-labelledby="admin-operational-title"
+      >
+        <header className="admin-section-heading">
+          <h2 id="admin-operational-title">Bandejas de trabajo</h2>
+        </header>
+        <div className="admin-metrics">
+          {metrics.map(({ label, total, href, icon: Icon }) => (
+            <Link key={href} href={href} className="admin-metric">
+              <span className="admin-metric-icon">
+                <Icon size={18} aria-hidden="true" />
+              </span>
+              <span>
+                <span className="admin-metric-label">{label}</span>
+                <strong>{number.format(total)}</strong>
+              </span>
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          ))}
+        </div>
+      </section>
+      <div className="admin-overview">
+        <QueueSummary
+          title="Publicaciones por revisar"
+          href="/admin/publicaciones"
+          rows={data.publications}
+          subject="Publicación"
+          date="En cola desde"
+          empty="La bandeja de publicaciones está al día."
+        />
+        <QueueSummary
+          title="Reportes por atender"
+          href="/admin/reportes"
+          rows={data.reports}
+          subject="Elemento reportado"
+          date="Recibido"
+          empty="No hay reportes por resolver."
+        />
       </div>
+      <section
+        className="admin-workspace"
+        aria-labelledby="admin-analytics-title"
+      >
+        <header className="dash-page-head admin-page-head">
+          <div>
+            <h2 id="admin-analytics-title">Actividad de la plataforma</h2>
+          </div>
+          <nav
+            className="admin-period-control"
+            aria-label="Periodo de actividad"
+          >
+            {adminPeriods.map((period) => (
+              <Link
+                key={period}
+                scroll={false}
+                href={`/admin?periodo=${period}`}
+                aria-current={period === days ? "page" : undefined}
+              >
+                {period} días
+              </Link>
+            ))}
+          </nav>
+        </header>
+        <AdminPeriodMetrics metrics={analytics.metrics} />
+        <div className="admin-analysis">
+          <AdminActivity
+            metrics={analytics.metrics}
+            buckets={analytics.buckets}
+          />
+          <AdminNeighborhoods
+            neighborhoods={analytics.neighborhoods}
+            visible={analytics.visible}
+          />
+        </div>
+      </section>
     </div>
   );
 }

@@ -1,18 +1,15 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { CalendarClockIcon, MessageSquareIcon } from "lucide-react";
+import {
+  CalendarClockIcon,
+  ChevronDownIcon,
+  MessageSquareIcon,
+} from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { FormField } from "@/components/forms/form-field";
 import { SubmitButton } from "@/components/forms/submit-button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { initialFormState } from "@/lib/form";
@@ -39,18 +36,15 @@ export function PropertyContactPanel({ propertyId }: { propertyId: string }) {
   );
 
   return (
-    <div className="space-y-4">
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <MessageSquareIcon className="text-primary size-4" />
-            Enviar mensaje
-          </CardTitle>
-          <CardDescription>
-            La conversación es privada entre tú y el anunciante.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+    <div className="detail-contact-options">
+      <details name="contactar-vivienda" className="detail-contact-option">
+        <summary>
+          <MessageSquareIcon size={17} aria-hidden="true" />
+          Enviar mensaje
+          <ChevronDownIcon size={16} aria-hidden="true" />
+        </summary>
+        <div className="detail-option-body">
+          <p>La conversación es privada entre tú y el anunciante.</p>
           <form action={messageAction} className="space-y-3">
             <input type="hidden" name="propertyId" value={propertyId} />
             {messageState.message ? (
@@ -76,21 +70,19 @@ export function PropertyContactPanel({ propertyId }: { propertyId: string }) {
               Enviar mensaje
             </SubmitButton>
           </form>
-        </CardContent>
-      </Card>
+        </div>
+      </details>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <CalendarClockIcon className="text-primary size-4" />
-            Solicitar visita
-          </CardTitle>
-          <CardDescription>
-            Acuerda una fecha tentativa. Nunca compartas datos bancarios ni
-            realices pagos antes de ver el inmueble.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+      <details name="contactar-vivienda" className="detail-contact-option">
+        <summary>
+          <CalendarClockIcon size={17} aria-hidden="true" />
+          Solicitar visita
+          <ChevronDownIcon size={16} aria-hidden="true" />
+        </summary>
+        <div className="detail-option-body">
+          <p>
+            Propón un horario. Puedes confirmarlo por mensaje con el anunciante.
+          </p>
           <form action={visitAction} className="space-y-3">
             <input type="hidden" name="propertyId" value={propertyId} />
             {visitState.message ? (
@@ -160,8 +152,8 @@ export function PropertyContactPanel({ propertyId }: { propertyId: string }) {
               Solicitar visita
             </SubmitButton>
           </form>
-        </CardContent>
-      </Card>
+        </div>
+      </details>
     </div>
   );
 }
