@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { DashboardMobileNav } from "@/components/layout/dashboard-mobile-nav";
@@ -21,16 +21,26 @@ export function DashboardShell({
   mode: "panel" | "admin";
   children: ReactNode;
 }) {
+  const adminMode = mode === "admin";
+
   return (
-    <div className="dash-shell">
+    <div className="dash-shell" data-mode={mode}>
       <aside className="dash-sidebar">
         <div className="dash-sidebar-head">
           <Wordmark />
         </div>
-        <PanelNav isAdmin={isAdmin} />
+        <PanelNav isAdmin={isAdmin} mode={mode} />
         <div className="dash-sidebar-foot">
-          <Link className="dash-exit" href="/">
-            Ver sitio público <ArrowUpRight size={16} aria-hidden="true" />
+          <Link className="dash-exit" href={adminMode ? "/panel" : "/"}>
+            {adminMode ? (
+              <>
+                <ArrowLeft size={16} aria-hidden="true" /> Mi panel
+              </>
+            ) : (
+              <>
+                Ver sitio público <ArrowUpRight size={16} aria-hidden="true" />
+              </>
+            )}
           </Link>
           <SignOutButton className="dash-signout" />
         </div>
@@ -39,19 +49,21 @@ export function DashboardShell({
       <div className="dash-main">
         <header className="dash-topbar">
           <div className="dash-topbar-start">
-            <DashboardMobileNav isAdmin={isAdmin} />
+            <DashboardMobileNav isAdmin={isAdmin} mode={mode} />
             <div className="dash-topbar-brand">
               <Wordmark />
             </div>
             <p className="dash-topbar-context">
-              {mode === "admin" ? "Administración" : "Mi panel"}
+              {adminMode ? "Administración" : "Mi panel"}
             </p>
           </div>
           <div className="dash-topbar-actions">
-            <Link className="dash-topbar-site" href="/">
-              Ir al sitio
-              <ArrowUpRight size={15} aria-hidden="true" />
-            </Link>
+            {!adminMode && (
+              <Link className="dash-topbar-site" href="/">
+                Ir al sitio
+                <ArrowUpRight size={15} aria-hidden="true" />
+              </Link>
+            )}
             <UserMenu
               name={user.name}
               email={user.email}
@@ -61,7 +73,9 @@ export function DashboardShell({
           </div>
         </header>
 
-        <div className="dash-content panel-page">{children}</div>
+        <div id="contenido" tabIndex={-1} className="dash-content panel-page">
+          {children}
+        </div>
       </div>
     </div>
   );

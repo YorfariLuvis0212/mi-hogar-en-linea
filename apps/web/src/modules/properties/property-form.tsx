@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { FormField } from "@/components/forms/form-field";
@@ -67,12 +67,19 @@ export function PropertyForm({
   const action =
     mode === "create" ? createPropertyAction : updatePropertyAction;
   const [state, formAction] = useActionState(action, initialFormState);
+  const [processingPhotos, setProcessingPhotos] = useState(false);
 
   const errorFor = (field: keyof PropertyFormValues) =>
     state.fieldErrors?.[field]?.[0];
 
   return (
-    <form action={formAction} className="space-y-6">
+    <form
+      action={formAction}
+      className="property-editor"
+      onSubmit={(event) => {
+        if (processingPhotos) event.preventDefault();
+      }}
+    >
       {propertyId ? (
         <input type="hidden" name="propertyId" value={propertyId} />
       ) : null}
@@ -119,7 +126,7 @@ export function PropertyForm({
             />
           </FormField>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="property-editor-pair">
             <FormField
               id="type"
               label="Tipo de inmueble"
@@ -159,7 +166,7 @@ export function PropertyForm({
         <CardHeader>
           <CardTitle className="text-base">Características</CardTitle>
         </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <CardContent className="property-editor-facts">
           <FormField
             id="bedrooms"
             label="Habitaciones"
@@ -216,7 +223,7 @@ export function PropertyForm({
           <CardTitle className="text-base">Ubicación</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="property-editor-pair">
             <FormField id="city" label="Ciudad" error={errorFor("city")}>
               <Input
                 id="city"
@@ -265,23 +272,29 @@ export function PropertyForm({
           <FormField
             id="imageUrls"
             label="Fotografías de la vivienda"
-            hint="Arrastra o selecciona las fotos desde tu equipo."
             error={errorFor("imageUrls")}
           >
             <PhotoUploader
               id="imageUrls"
               name="imageUrls"
+              aria-labelledby="imageUrls-label"
               defaultValue={values.imageUrls}
+              onBusyChange={setProcessingPhotos}
             />
           </FormField>
         </CardContent>
       </Card>
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="property-editor-submit">
         <SubmitButton
+          disabled={processingPhotos}
           pendingLabel={mode === "create" ? "Publicando…" : "Guardando…"}
         >
-          {mode === "create" ? "Publicar inmueble" : "Guardar cambios"}
+          {processingPhotos
+            ? "Procesando fotografías…"
+            : mode === "create"
+              ? "Publicar inmueble"
+              : "Guardar cambios"}
         </SubmitButton>
         <p className="text-muted-foreground text-xs">
           Toda publicación pasa por revisión antes de ser visible al público.

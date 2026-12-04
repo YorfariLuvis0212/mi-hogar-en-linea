@@ -16,6 +16,10 @@ function matchesPrefix(pathname: string, base: string) {
   return pathname === base || pathname.startsWith(`${base}/`);
 }
 
+export function isDashboardPath(pathname: string) {
+  return dashboardPaths.some((base) => matchesPrefix(pathname, base));
+}
+
 export function SiteChrome({
   children,
   header,
@@ -26,9 +30,7 @@ export function SiteChrome({
   footer: ReactNode;
 }) {
   const pathname = usePathname();
-  const focused =
-    focusedPaths.includes(pathname) ||
-    dashboardPaths.some((base) => matchesPrefix(pathname, base));
+  const focused = focusedPaths.includes(pathname) || isDashboardPath(pathname);
 
   return (
     <>

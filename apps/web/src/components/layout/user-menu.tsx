@@ -6,6 +6,7 @@ import {
   HeartIcon,
   LayoutDashboardIcon,
   MessageSquareIcon,
+  UserRoundIcon,
 } from "lucide-react";
 
 import { buttonClasses } from "@/components/ui/button";
@@ -52,6 +53,10 @@ export function UserMenu({ name, email, seed, photo }: UserMenuProps) {
           </span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        <DropdownMenuItem render={<Link href="/panel/perfil" />}>
+          <UserRoundIcon />
+          Mi perfil
+        </DropdownMenuItem>
         <DropdownMenuItem render={<Link href="/panel" />}>
           <LayoutDashboardIcon />
           Mi panel

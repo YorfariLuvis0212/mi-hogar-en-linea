@@ -90,17 +90,14 @@ export default async function PanelPropertiesPage({
           }
         />
       ) : (
-        <ul className="space-y-3">
+        <ul className="property-manage-list">
           {properties.map((property) => {
             const isPaused = property.availability === "PAUSED";
             const isArchived = property.moderationStatus === "ARCHIVED";
 
             return (
-              <li
-                key={property.id}
-                className="bg-card ring-foreground/10 flex flex-col gap-3 rounded-xl p-3 ring-1 sm:flex-row sm:items-center"
-              >
-                <div className="bg-muted relative aspect-4/3 w-full shrink-0 overflow-hidden rounded-lg sm:aspect-auto sm:size-24">
+              <li key={property.id} className="property-manage-item">
+                <div className="property-manage-photo">
                   {property.coverUrl ? (
                     <Image
                       src={property.coverUrl}
@@ -116,7 +113,7 @@ export default async function PanelPropertiesPage({
                   )}
                 </div>
 
-                <div className="min-w-0 flex-1 space-y-1">
+                <div className="property-manage-details">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <Badge
                       variant={
@@ -136,7 +133,7 @@ export default async function PanelPropertiesPage({
                         : PROPERTY_TYPE_LABELS[property.type]}
                     </Badge>
                   </div>
-                  <h3 className="line-clamp-1 font-medium">{property.title}</h3>
+                  <h3 className="font-semibold">{property.title}</h3>
                   <p className="text-muted-foreground text-sm">
                     {formatCurrency(property.price)} /mes ·{" "}
                     {property.neighborhood}, {property.city}
@@ -144,12 +141,12 @@ export default async function PanelPropertiesPage({
                   {property.moderationStatus === "REJECTED" &&
                   property.rejectionReason ? (
                     <p className="text-destructive text-xs">
-                      Motivo del rechazo: {property.rejectionReason}
+                      Observación de moderación: {property.rejectionReason}
                     </p>
                   ) : null}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-1 sm:justify-end">
+                <div className="property-manage-actions">
                   <Link
                     href={`/propiedades/${property.id}`}
                     data-slot="button"

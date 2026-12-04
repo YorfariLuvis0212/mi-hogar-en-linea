@@ -53,3 +53,20 @@ export const VISIT_STATUS_LABELS: Record<string, string> = {
   CANCELLED: "Cancelada",
   COMPLETED: "Realizada",
 };
+
+export function listUpcomingConfirmedVisits(userId: string, limit = 4) {
+  return prisma.visit.findMany({
+    where: {
+      OR: [{ requesterId: userId }, { hostId: userId }],
+      status: "ACCEPTED",
+      scheduledAt: { gte: new Date() },
+    },
+    orderBy: [{ scheduledAt: "asc" }, { id: "asc" }],
+    take: limit,
+    select: {
+      id: true,
+      scheduledAt: true,
+      property: { select: { title: true } },
+    },
+  });
+}

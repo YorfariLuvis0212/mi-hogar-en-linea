@@ -41,35 +41,36 @@ export async function isParticipant(
   return Boolean(row);
 }
 
-export async function listConversationsForUser(
-  userId: string,
-): Promise<ConversationSummary[]> {
-  const rows = await prisma.conversation.findMany({
-    where: { participants: { some: { userId } } },
-    orderBy: { updatedAt: "desc" },
-    include: {
-      property: {
-        select: {
-          id: true,
-          title: true,
+export async function loadInbox(userId: string, limit?: number) {
+  const [rows, unread] = await Promise.all([
+    prisma.conversation.findMany({
+      where: { participants: { some: { userId } } },
+      orderBy: [{ updatedAt: "desc" }, { id: "asc" }],
+      take: limit,
+      include: {
+        property: { select: { id: true, title: true } },
+        participants: {
+          include: { user: { select: { id: true, name: true, image: true } } },
         },
+        messages: { orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: 1 },
       },
-      participants: {
-        include: { user: { select: { id: true, name: true, image: true } } },
-      },
-      messages: { orderBy: { createdAt: "desc" }, take: 1 },
-    },
-  });
-
-  return rows.map((row) => {
-    const me = row.participants.find(
-      (participant) => participant.userId === userId,
-    );
+    }),
+    prisma.$queryRaw<{ conversationId: string; total: number }[]>`
+      SELECT m."conversationId", count(*)::int AS total
+      FROM conversation_participants p
+      JOIN messages m ON m."conversationId" = p."conversationId"
+      WHERE p."userId" = ${userId} AND m."senderId" <> p."userId"
+        AND (p."lastReadAt" IS NULL OR m."createdAt" > p."lastReadAt")
+      GROUP BY m."conversationId"
+    `,
+  ]);
+  const totals = new Map(
+    unread.map(({ conversationId, total }) => [conversationId, total]),
+  );
+  const conversations: ConversationSummary[] = rows.map((row) => {
     const other = row.participants.find(
       (participant) => participant.userId !== userId,
     );
-    const lastReadAt = me?.lastReadAt ?? null;
-
     return {
       id: row.id,
       propertyId: row.propertyId,
@@ -77,14 +78,19 @@ export async function listConversationsForUser(
       otherParticipant: other?.user ?? null,
       lastMessage: row.messages[0]?.body ?? null,
       lastMessageAt: row.messages[0]?.createdAt.toISOString() ?? null,
-      unreadCount: lastReadAt
-        ? row.messages.filter(
-            (message) =>
-              message.createdAt > lastReadAt && message.senderId !== userId,
-          ).length
-        : 0,
+      unreadCount: totals.get(row.id) ?? 0,
     };
   });
+  return {
+    conversations,
+    unreadMessages: unread.reduce((sum, { total }) => sum + total, 0),
+  };
+}
+
+export async function listConversationsForUser(
+  userId: string,
+): Promise<ConversationSummary[]> {
+  return (await loadInbox(userId)).conversations;
 }
 
 export async function getConversationView(

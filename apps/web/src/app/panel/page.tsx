@@ -12,20 +12,18 @@ import {
 } from "lucide-react";
 
 import { Button, buttonClasses } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDateTime } from "@/lib/format";
 import { countFavoritesForUser } from "@/modules/favorites/service";
 import { requireSession } from "@/modules/identity/session";
-import { listConversationsForUser } from "@/modules/messaging/service";
+import { loadInbox } from "@/modules/messaging/service";
 import { countPropertiesByOwner } from "@/modules/properties/service";
 import { markNotificationsReadAction } from "@/modules/notifications/actions";
 import { listNotificationsForUser } from "@/modules/notifications/service";
-import { countPendingVisitsForHost } from "@/modules/visits/service";
+import {
+  countPendingVisitsForHost,
+  listUpcomingConfirmedVisits,
+} from "@/modules/visits/service";
 
 export const metadata: Metadata = { title: "Resumen" };
 
@@ -58,27 +56,25 @@ export default async function PanelPage() {
 
   const [
     propertyCount,
-    conversations,
+    inbox,
     pendingVisits,
     favoriteCount,
     notifications,
+    upcoming,
   ] = await Promise.all([
     countPropertiesByOwner(userId),
-    listConversationsForUser(userId),
+    loadInbox(userId, 4),
     countPendingVisitsForHost(userId),
     countFavoritesForUser(userId),
     listNotificationsForUser(userId, 6),
+    listUpcomingConfirmedVisits(userId),
   ]);
 
-  const unreadMessages = conversations.reduce(
-    (total, item) => total + item.unreadCount,
-    0,
-  );
   const firstName = session.user.name.trim().split(/\s+/)[0] || "de nuevo";
 
   const stats = [
     {
-      label: "Inmuebles publicados",
+      label: "Mis inmuebles",
       value: propertyCount,
       note: "En tu cuenta",
       icon: Building2Icon,
@@ -86,8 +82,8 @@ export default async function PanelPage() {
     },
     {
       label: "Mensajes sin leer",
-      value: unreadMessages,
-      note: "Conversaciones activas",
+      value: inbox.unreadMessages,
+      note: "Por leer en tu bandeja",
       icon: MessageSquareIcon,
       href: "/panel/mensajes",
     },
@@ -140,6 +136,81 @@ export default async function PanelPage() {
             <span className="dash-stat-note">{stat.note}</span>
           </Link>
         ))}
+      </div>
+
+      <div className="dash-grid dash-overview-grid">
+        <section
+          className="dash-overview-card"
+          aria-labelledby="dashboard-inbox"
+        >
+          <header>
+            <h2 id="dashboard-inbox">
+              <MessageSquareIcon size={17} aria-hidden="true" /> Conversaciones
+              recientes
+            </h2>
+            <Link href="/panel/mensajes" className="text-link">
+              Ver mensajes
+            </Link>
+          </header>
+          {inbox.conversations.length ? (
+            <ul>
+              {inbox.conversations.map((item) => (
+                <li key={item.id}>
+                  <Link href={`/panel/mensajes/${item.id}`}>
+                    <span>
+                      <strong>
+                        {item.otherParticipant?.name ?? item.propertyTitle}
+                      </strong>
+                      <small>{item.lastMessage ?? item.propertyTitle}</small>
+                    </span>
+                    {item.unreadCount > 0 && (
+                      <span className="dash-overview-unread">
+                        {item.unreadCount} sin leer
+                      </span>
+                    )}
+                    <ChevronRightIcon size={16} aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>Aquí verás las conversaciones que inicies o recibas.</p>
+          )}
+        </section>
+        <section
+          className="dash-overview-card"
+          aria-labelledby="dashboard-visits"
+        >
+          <header>
+            <h2 id="dashboard-visits">
+              <CalendarClockIcon size={17} aria-hidden="true" /> Próximas
+              visitas
+            </h2>
+            <Link href="/panel/visitas" className="text-link">
+              Ver agenda
+            </Link>
+          </header>
+          {upcoming.length ? (
+            <ul>
+              {upcoming.map((visit) => (
+                <li key={visit.id}>
+                  <div>
+                    <span>
+                      <strong>{visit.property.title}</strong>
+                      {visit.scheduledAt && (
+                        <time dateTime={visit.scheduledAt.toISOString()}>
+                          {formatDateTime(visit.scheduledAt)}
+                        </time>
+                      )}
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>Las visitas confirmadas con fecha aparecerán aquí.</p>
+          )}
+        </section>
       </div>
 
       <div className="dash-grid">
@@ -210,7 +281,10 @@ export default async function PanelPage() {
                 >
                   <link.icon className="size-4" aria-hidden="true" />
                   {link.label}
-                  <ChevronRightIcon className="ml-auto size-4" aria-hidden="true" />
+                  <ChevronRightIcon
+                    className="ml-auto size-4"
+                    aria-hidden="true"
+                  />
                 </Link>
               ))}
             </nav>

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { toast } from "sonner";
 import { AnimatedActionIcon } from "@/components/ui/animated-action-icon";
 
 import { Button } from "@/components/ui/button";
@@ -10,6 +11,7 @@ import { toggleFavoriteAction } from "@/modules/favorites/actions";
 type FavoriteButtonProps = {
   propertyId: string;
   initialFavorite?: boolean;
+  propertyTitle?: string;
   /** Variante visual: `icon` para tarjetas, `full` para la ficha. */
   variant?: "icon" | "full";
 };
@@ -17,6 +19,7 @@ type FavoriteButtonProps = {
 export function FavoriteButton({
   propertyId,
   initialFavorite = false,
+  propertyTitle,
   variant = "icon",
 }: FavoriteButtonProps) {
   const [isFavorite, setIsFavorite] = React.useState(initialFavorite);
@@ -32,6 +35,7 @@ export function FavoriteButton({
         setIsFavorite(result.status === "added");
       } catch {
         setIsFavorite(!next); // revierte si falla
+        toast.error("No pudimos actualizar el favorito. Inténtalo de nuevo.");
       }
     });
   }
@@ -65,7 +69,8 @@ export function FavoriteButton({
       onClick={handleClick}
       disabled={isPending}
       aria-pressed={isFavorite}
-      aria-label={isFavorite ? "Quitar de favoritos" : "Guardar en favoritos"}
+      aria-label={propertyTitle ? `Favorito: ${propertyTitle}` : "Favorito"}
+      title={isFavorite ? "Quitar de favoritos" : "Guardar en favoritos"}
     >
       <AnimatedActionIcon
         icon="heart"

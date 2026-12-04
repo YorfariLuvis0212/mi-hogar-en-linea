@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight, MenuIcon } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, MenuIcon } from "lucide-react";
 import { useState } from "react";
 
 import { PanelNav } from "@/components/layout/panel-nav";
@@ -16,8 +16,15 @@ import {
 } from "@/components/ui/sheet";
 import { SignOutButton } from "@/modules/identity/sign-out-button";
 
-export function DashboardMobileNav({ isAdmin }: { isAdmin: boolean }) {
+export function DashboardMobileNav({
+  isAdmin,
+  mode,
+}: {
+  isAdmin: boolean;
+  mode: "panel" | "admin";
+}) {
   const [open, setOpen] = useState(false);
+  const adminMode = mode === "admin";
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -27,23 +34,47 @@ export function DashboardMobileNav({ isAdmin }: { isAdmin: boolean }) {
             variant="ghost"
             size="icon"
             className="dash-menu-button"
-            aria-label="Abrir menú del panel"
+            aria-label={
+              adminMode
+                ? "Abrir menú de administración"
+                : "Abrir menú del panel"
+            }
           />
         }
       >
         <MenuIcon />
       </SheetTrigger>
-      <SheetContent side="left" className="dash-drawer">
+      <SheetContent side="left" className="dash-drawer" data-mode={mode}>
         <SheetHeader>
-          <SheetTitle className="sr-only">Navegación del panel</SheetTitle>
+          <SheetTitle className="sr-only">
+            {adminMode
+              ? "Navegación de administración"
+              : "Navegación del panel"}
+          </SheetTitle>
         </SheetHeader>
         <div className="dash-drawer-brand">
           <Wordmark />
         </div>
-        <PanelNav isAdmin={isAdmin} onNavigate={() => setOpen(false)} />
+        <PanelNav
+          isAdmin={isAdmin}
+          mode={mode}
+          onNavigate={() => setOpen(false)}
+        />
         <div className="dash-drawer-foot">
-          <Link className="dash-exit" href="/" onNavigate={() => setOpen(false)}>
-            Ver sitio público <ArrowUpRight size={16} aria-hidden="true" />
+          <Link
+            className="dash-exit"
+            href={adminMode ? "/panel" : "/"}
+            onNavigate={() => setOpen(false)}
+          >
+            {adminMode ? (
+              <>
+                <ArrowLeft size={16} aria-hidden="true" /> Mi panel
+              </>
+            ) : (
+              <>
+                Ver sitio público <ArrowUpRight size={16} aria-hidden="true" />
+              </>
+            )}
           </Link>
           <SignOutButton className="dash-signout" />
         </div>

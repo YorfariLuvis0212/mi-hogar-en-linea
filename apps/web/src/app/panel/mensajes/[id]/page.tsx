@@ -56,7 +56,7 @@ export default async function ConversationPage({
             />
           )}
           <div>
-            <h2 id="conversation-title">{title}</h2>
+            <h1 id="conversation-title">{title}</h1>
             <p className="message-property">
               Sobre{" "}
               <Link

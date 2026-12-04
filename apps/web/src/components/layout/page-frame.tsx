@@ -3,10 +3,13 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
 
+import { isDashboardPath } from "./site-chrome";
+
 export function PageFrame({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const previousPath = useRef(pathname);
   const main = useRef<HTMLElement>(null);
+  const dashboard = isDashboardPath(pathname);
 
   useEffect(() => {
     if (previousPath.current === pathname) return;
@@ -35,9 +38,9 @@ export function PageFrame({ children }: { children: ReactNode }) {
 
   return (
     <main
-      id="contenido"
+      id={dashboard ? undefined : "contenido"}
       ref={main}
-      tabIndex={-1}
+      tabIndex={dashboard ? undefined : -1}
       className="flex flex-1 flex-col"
     >
       {children}

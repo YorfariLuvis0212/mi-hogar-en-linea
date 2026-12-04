@@ -7,14 +7,10 @@ import {
   Trash2Icon,
   UploadCloudIcon,
 } from "lucide-react";
-import {
-  useRef,
-  useState,
-  type ChangeEvent,
-  type DragEvent,
-} from "react";
+import { useRef, useState, type ChangeEvent, type DragEvent } from "react";
 
 import { parseImageUrls } from "@mh/contracts";
+import { compressImage } from "@/lib/browser-image";
 
 const MAX_PHOTOS = 12;
 const MAX_FILE_BYTES = 12 * 1024 * 1024;
@@ -27,6 +23,8 @@ type PhotoUploaderProps = {
   id: string;
   name: string;
   defaultValue?: string;
+  onBusyChange: (busy: boolean) => void;
+  "aria-labelledby"?: string;
   "aria-invalid"?: boolean;
   "aria-describedby"?: string;
 };
@@ -38,83 +36,15 @@ function nextId() {
 }
 
 function initialPhotos(raw?: string): Photo[] {
-  return parseImageUrls(raw)
-    .slice(0, MAX_PHOTOS)
-    .map((src) => ({ id: nextId(), src }));
-}
-
-function loadBitmap(file: File): Promise<ImageBitmap | HTMLImageElement> {
-  if (typeof createImageBitmap === "function") {
-    return createImageBitmap(file);
-  }
-
-  return new Promise((resolve, reject) => {
-    const image = new window.Image();
-    const url = URL.createObjectURL(file);
-    image.onload = () => {
-      URL.revokeObjectURL(url);
-      resolve(image);
-    };
-    image.onerror = () => {
-      URL.revokeObjectURL(url);
-      reject(new Error("No se pudo leer la imagen."));
-    };
-    image.src = url;
-  });
-}
-
-function canvasDataUrl(canvas: HTMLCanvasElement, quality: number) {
-  const webp = canvas.toDataURL("image/webp", quality);
-  if (webp.startsWith("data:image/webp")) return webp;
-  return canvas.toDataURL("image/jpeg", quality);
-}
-
-/**
- * Redimensiona y comprime en el navegador antes de enviar.
- *
- * Así el formulario no depende de un servicio de subida y las fotos pierden
- * metadatos como la ubicación GPS. El resultado se guarda como data URL.
- */
-async function compressPhoto(file: File): Promise<string> {
-  const source = await loadBitmap(file);
-  const sourceWidth = "width" in source ? source.width : 0;
-  const sourceHeight = "height" in source ? source.height : 0;
-
-  const canvas = document.createElement("canvas");
-  const context = canvas.getContext("2d");
-  if (!context || sourceWidth === 0 || sourceHeight === 0) {
-    throw new Error("No se pudo procesar la imagen.");
-  }
-  context.imageSmoothingQuality = "high";
-
-  let longestSide = 1600;
-  let quality = 0.72;
-  let data = "";
-
-  for (let attempt = 0; attempt < 4; attempt += 1) {
-    const scale = Math.min(1, longestSide / Math.max(sourceWidth, sourceHeight));
-    canvas.width = Math.max(1, Math.round(sourceWidth * scale));
-    canvas.height = Math.max(1, Math.round(sourceHeight * scale));
-    context.drawImage(source, 0, 0, canvas.width, canvas.height);
-    data = canvasDataUrl(canvas, quality);
-
-    if (data.length <= MAX_DATA_URL_LENGTH) break;
-    longestSide = Math.round(longestSide * 0.78);
-    quality = Math.max(0.55, quality - 0.06);
-  }
-
-  if ("close" in source) source.close();
-  if (data.length > 1_200_000) {
-    throw new Error("La fotografía sigue siendo muy pesada.");
-  }
-
-  return data;
+  return parseImageUrls(raw).map((src) => ({ id: nextId(), src }));
 }
 
 export function PhotoUploader({
   id,
   name,
   defaultValue,
+  onBusyChange,
+  "aria-labelledby": ariaLabelledBy,
   "aria-invalid": ariaInvalid,
   "aria-describedby": ariaDescribedBy,
 }: PhotoUploaderProps) {
@@ -123,17 +53,26 @@ export function PhotoUploader({
   );
   const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<{
+    text: string;
+    error?: boolean;
+  } | null>(null);
+  const processing = useRef(false);
   const input = useRef<HTMLInputElement>(null);
+  const grid = useRef<HTMLUListElement>(null);
+  const full = photos.length >= MAX_PHOTOS;
 
   async function addFiles(list: FileList | File[]) {
     const files = Array.from(list);
-    if (files.length === 0 || busy) return;
+    if (files.length === 0 || processing.current) return;
 
     setMessage(null);
     const room = MAX_PHOTOS - photos.length;
     if (room <= 0) {
-      setMessage(`Puedes guardar hasta ${MAX_PHOTOS} fotografías.`);
+      setMessage({
+        text: `Puedes guardar hasta ${MAX_PHOTOS} fotografías.`,
+        error: true,
+      });
       return;
     }
 
@@ -142,25 +81,57 @@ export function PhotoUploader({
       return file.size <= MAX_FILE_BYTES;
     });
     if (valid.length === 0) {
-      setMessage("Usa imágenes JPG, PNG o WebP de máximo 12 MB.");
+      setMessage({
+        text: "Usa imágenes JPG, PNG o WebP de máximo 12 MB.",
+        error: true,
+      });
       return;
     }
 
-    if (valid.length > room) {
-      setMessage(`Solo se agregaron ${room} fotografías; el límite es ${MAX_PHOTOS}.`);
-    }
-
+    const selected = valid.slice(0, room);
+    const omittedByLimit = valid.length - selected.length;
+    const invalid = files.length - valid.length;
+    processing.current = true;
     setBusy(true);
+    onBusyChange(true);
+    setMessage({ text: "Procesando fotografías…" });
     const added: Photo[] = [];
-    for (const file of valid.slice(0, room)) {
-      try {
-        added.push({ id: nextId(), src: await compressPhoto(file) });
-      } catch {
-        setMessage(`No pudimos procesar ${file.name}. Prueba con otra imagen.`);
+    try {
+      for (const file of selected) {
+        try {
+          added.push({
+            id: nextId(),
+            src: await compressImage(file, {
+              longestSide: 1600,
+              maxLength: MAX_DATA_URL_LENGTH,
+            }),
+          });
+        } catch {
+          // Una imagen ilegible no impide que se agreguen las demás.
+        }
       }
+      setPhotos((current) => [...current, ...added]);
+      const failed = selected.length - added.length;
+      const warnings = [
+        invalid > 0 && "Se omitieron archivos por su formato o tamaño.",
+        failed > 0 && "Algunas imágenes no se pudieron procesar.",
+        omittedByLimit > 0 && `Puedes guardar hasta ${MAX_PHOTOS} fotos.`,
+      ].filter(Boolean);
+      const summary =
+        added.length === 1
+          ? "Se agregó 1 foto."
+          : `Se agregaron ${added.length} fotos.`;
+      setMessage({
+        text: [added.length > 0 && summary, ...warnings]
+          .filter(Boolean)
+          .join(" "),
+        error: warnings.length > 0,
+      });
+    } finally {
+      processing.current = false;
+      setBusy(false);
+      onBusyChange(false);
     }
-    setPhotos((current) => [...current, ...added]);
-    setBusy(false);
   }
 
   function selectFiles(event: ChangeEvent<HTMLInputElement>) {
@@ -189,9 +160,20 @@ export function PhotoUploader({
     }
   }
 
-  function removePhoto(photoId: string) {
+  function removePhoto(photoId: string, index: number) {
     setPhotos((current) => current.filter((photo) => photo.id !== photoId));
-    setMessage(null);
+    setMessage({
+      text:
+        index === 0 && photos.length > 1
+          ? "Foto eliminada. La siguiente foto quedó como portada."
+          : "Foto eliminada.",
+    });
+    requestAnimationFrame(() => {
+      const buttons =
+        grid.current?.querySelectorAll<HTMLButtonElement>(".photo-remove");
+      const next = buttons?.[index] ?? buttons?.[index - 1] ?? input.current;
+      next?.focus();
+    });
   }
 
   function makeCover(photoId: string) {
@@ -199,6 +181,10 @@ export function PhotoUploader({
       const selected = current.find((photo) => photo.id === photoId);
       if (!selected) return current;
       return [selected, ...current.filter((photo) => photo.id !== photoId)];
+    });
+    setMessage({ text: "Portada actualizada." });
+    requestAnimationFrame(() => {
+      grid.current?.querySelector<HTMLButtonElement>(".photo-remove")?.focus();
     });
   }
 
@@ -208,6 +194,7 @@ export function PhotoUploader({
         className="photo-dropzone"
         data-dragging={dragging || undefined}
         data-busy={busy || undefined}
+        data-full={full || undefined}
         onDragEnter={onDragOver}
         onDragOver={onDragOver}
         onDragLeave={onDragLeave}
@@ -222,31 +209,48 @@ export function PhotoUploader({
           className="photo-input"
           onChange={selectFiles}
           aria-invalid={ariaInvalid}
-          aria-describedby={ariaDescribedBy}
-          disabled={busy}
+          aria-labelledby={ariaLabelledBy}
+          aria-describedby={[ariaDescribedBy, id + "-file-hint"]
+            .filter(Boolean)
+            .join(" ")}
+          disabled={busy || full}
         />
         <label htmlFor={id} className="photo-dropzone-label">
           <span className="photo-dropzone-icon" aria-hidden="true">
             <UploadCloudIcon size={22} />
           </span>
           <strong>
-            {busy ? "Procesando fotografías…" : "Arrastra tus fotos aquí"}
+            {busy
+              ? "Procesando fotografías…"
+              : full
+                ? "Límite de fotos alcanzado"
+                : "Arrastra tus fotos aquí"}
           </strong>
-          <span>o haz clic para seleccionarlas</span>
-          <small>
+          {full ? (
+            <span>
+              Deja menos de {MAX_PHOTOS} fotos para poder agregar otras.
+            </span>
+          ) : (
+            !busy && (
+              <span className="photo-picker-action">Seleccionar fotos</span>
+            )
+          )}
+          <small id={id + "-file-hint"}>
             JPG, PNG o WebP · hasta {MAX_PHOTOS} fotos · 12 MB cada una
           </small>
         </label>
       </div>
 
-      {message ? (
-        <p className="photo-message" role="alert">
-          {message}
-        </p>
-      ) : null}
+      <p
+        className={message ? "photo-message" : "sr-only"}
+        data-error={message?.error || undefined}
+        role="status"
+      >
+        {message?.text}
+      </p>
 
       {photos.length > 0 ? (
-        <ul className="photo-grid">
+        <ul ref={grid} className="photo-grid">
           {photos.map((photo, index) => (
             <li key={photo.id} className="photo-item">
               <Image
@@ -275,7 +279,7 @@ export function PhotoUploader({
               <button
                 type="button"
                 className="photo-remove"
-                onClick={() => removePhoto(photo.id)}
+                onClick={() => removePhoto(photo.id, index)}
                 disabled={busy}
                 aria-label={`Quitar la fotografía ${index + 1}`}
               >
@@ -291,7 +295,11 @@ export function PhotoUploader({
         </p>
       )}
 
-      <input type="hidden" name={name} value={photos.map((p) => p.src).join("\n")} />
+      <input
+        type="hidden"
+        name={name}
+        value={photos.map((p) => p.src).join("\n")}
+      />
     </div>
   );
 }
