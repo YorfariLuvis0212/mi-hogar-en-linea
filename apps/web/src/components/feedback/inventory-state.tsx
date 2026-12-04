@@ -3,9 +3,13 @@ import { SearchX, CloudOff } from "lucide-react";
 export function InventoryState({
   error = false,
   filtered = false,
+  currentHref,
+  clearHref = "/inmuebles",
 }: {
   error?: boolean;
   filtered?: boolean;
+  currentHref?: string;
+  clearHref?: string;
 }) {
   const Icon = error ? CloudOff : SearchX;
   return (
@@ -27,16 +31,18 @@ export function InventoryState({
               : "Las viviendas aparecerán aquí cuando se aprueben para publicación."}
         </p>
       </div>
-      <Link
-        className="text-link"
-        href={error || filtered ? "/inmuebles" : "/panel/inmuebles/nuevo"}
-      >
-        {error
-          ? "Volver a consultar"
-          : filtered
-            ? "Limpiar filtros"
-            : "Publicar vivienda"}
-      </Link>
+      {error ? (
+        <a className="text-link" href={currentHref ?? "/inmuebles"}>
+          Volver a consultar
+        </a>
+      ) : (
+        <Link
+          className="text-link"
+          href={filtered ? clearHref : "/panel/inmuebles/nuevo"}
+        >
+          {filtered ? "Limpiar filtros" : "Publicar vivienda"}
+        </Link>
+      )}
     </div>
   );
 }

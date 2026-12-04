@@ -1,7 +1,20 @@
 import { PROPERTY_TYPES, PROPERTY_TYPE_LABELS } from "@mh/contracts";
+import { formatCurrency } from "@/lib/format";
 import type { PropertySearchFilters } from "./service";
 
 export type SearchParams = Record<string, string | string[] | undefined>;
+const propertyOrderOptions = [
+  { value: "recientes", label: "Más recientes" },
+  { value: "menor-precio", label: "Menor precio" },
+  { value: "mayor-precio", label: "Mayor precio" },
+];
+
+export function propertyOrders(query: string) {
+  return query
+    ? [{ value: "", label: "Relevancia" }, ...propertyOrderOptions]
+    : [{ value: "", label: "Más recientes" }, ...propertyOrderOptions.slice(1)];
+}
+
 export const slugify = (text: string) =>
   text
     .normalize("NFD")
@@ -19,6 +32,11 @@ function integer(value: string, max: number) {
   if (!/^\d+$/.test(value)) return undefined;
   return Math.min(Number(value), max);
 }
+
+function price(value: string) {
+  if (!/^\d+(?:\.\d{1,2})?$/.test(value)) return undefined;
+  return Math.min(Number(value), 1e9);
+}
 export function readFilters(params: SearchParams): PropertySearchFilters {
   const type = PROPERTY_TYPES.find(
     (type) => slugify(PROPERTY_TYPE_LABELS[type]) === first(params, "tipo"),
@@ -28,14 +46,52 @@ export function readFilters(params: SearchParams): PropertySearchFilters {
     q: first(params, "q"),
     neighborhood: sector,
     type,
-    minPrice: integer(first(params, "precioMin"), 1e9),
-    maxPrice: integer(first(params, "precioMax"), 1e9),
+    minPrice: price(first(params, "precioMin")),
+    maxPrice: price(first(params, "precioMax")),
     bedrooms: integer(first(params, "habitaciones"), 30),
     bathrooms: integer(first(params, "banos"), 30),
     parking: first(params, "caracteristica") === "parqueadero",
-    sort: first(params, "orden"),
+    sort:
+      propertyOrderOptions.find(({ value }) => value === first(params, "orden"))
+        ?.value ?? "",
     page: Math.max(1, integer(first(params, "pagina"), 100000) ?? 1),
   };
+}
+
+export function appliedPropertyFilters(
+  params: SearchParams,
+  filters = readFilters(params),
+) {
+  const type = PROPERTY_TYPES.find((entry) => entry === filters.type);
+  const labels = [
+    ["q", filters.q && `Búsqueda · ${filters.q}`],
+    ["sector", filters.neighborhood],
+    ["tipo", type && PROPERTY_TYPE_LABELS[type]],
+    [
+      "precioMin",
+      filters.minPrice == null
+        ? ""
+        : `Desde ${formatCurrency(filters.minPrice)}`,
+    ],
+    [
+      "precioMax",
+      filters.maxPrice == null
+        ? ""
+        : `Hasta ${formatCurrency(filters.maxPrice)}`,
+    ],
+    [
+      "habitaciones",
+      filters.bedrooms ? `${filters.bedrooms}+ habitaciones` : "",
+    ],
+    ["banos", filters.bathrooms ? `${filters.bathrooms}+ baños` : ""],
+    ["caracteristica", filters.parking ? "Con parqueadero" : ""],
+  ] as const;
+
+  return labels.flatMap(([key, label]) =>
+    label
+      ? [{ key, label, href: pageLink({ ...params, [key]: undefined }, 1) }]
+      : [],
+  );
 }
 export function pageLink(params: SearchParams, page: number) {
   const query = new URLSearchParams();

@@ -2,13 +2,22 @@ import { cache } from "react";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { PROPERTY_TYPE_LABELS } from "@mh/contracts";
-import { ArrowLeft, MapPin } from "lucide-react";
+import {
+  ArrowLeft,
+  Bath,
+  BedDouble,
+  CarFront,
+  Flag,
+  MapPin,
+  Ruler,
+  ShieldCheck,
+} from "lucide-react";
 import {
   getPropertyDetail,
   incrementPropertyViews,
 } from "@/modules/properties/service";
 import { propertyPath } from "@/modules/properties/public-search";
-import { PropertyPhoto } from "@/modules/properties/verified-photo";
+import { PropertyGallery } from "@/modules/properties/property-gallery";
 import { verifiedPhoto } from "@/lib/verified-media";
 import { PropertyContactPanel } from "@/modules/properties/property-contact-panel";
 import { FavoriteButton } from "@/modules/properties/favorite-button";
@@ -53,80 +62,52 @@ export default async function Detail({
   )
     await incrementPropertyViews(p.id);
   const login = "/ingresar?redirect=" + encodeURIComponent(path);
-  const photos = p.images.filter((i) => verifiedPhoto(i.url));
+  const photos = p.images.flatMap(({ url, altText }, index) => {
+    const photo = verifiedPhoto(url);
+    return photo
+      ? [{ src: photo.src, alt: altText || `Foto ${index + 1} de ${p.title}` }]
+      : [];
+  });
   const saved = user ? await isFavorite(user.id, p.id) : false;
+  const facts = [
+    { label: "Habitaciones", value: p.bedrooms, icon: BedDouble },
+    { label: "Baños", value: p.bathrooms, icon: Bath },
+    {
+      label: "Superficie",
+      value: p.areaM2 ? p.areaM2 + " m²" : "Sin especificar",
+      icon: Ruler,
+    },
+    { label: "Parqueaderos", value: p.parkingSpaces, icon: CarFront },
+  ];
   return (
-    <article className="public-wrap public-page">
-      <Link className="back-link" href="/inmuebles">
-        <ArrowLeft size={17} />
-        Volver al catálogo
+    <article className="public-wrap detail-page">
+      <Link className="text-link detail-back" href="/inmuebles">
+        <ArrowLeft size={15} aria-hidden="true" /> Volver al catálogo
       </Link>
-      <p className="kicker">{PROPERTY_TYPE_LABELS[p.type]} · Disponible</p>
-      <h1>{p.title}</h1>
-      <p className="location">
-        <MapPin size={17} />
-        {p.neighborhood}, {p.city}
-      </p>
       <div className="detail-layout">
-        <div>
-          <div className="gallery">
-            {photos.length ? (
-              photos.map((i) => (
-                <PropertyPhoto
-                  large
-                  url={i.url}
-                  alt={i.altText ?? p.title}
-                  key={i.url}
-                />
-              ))
-            ) : (
-              <PropertyPhoto large url={null} alt={p.title} />
-            )}
-          </div>
-          <h2>Características</h2>
-          <dl className="facts">
-            {[
-              ["Habitaciones", p.bedrooms],
-              ["Baños", p.bathrooms],
-              ["Superficie", p.areaM2 ? p.areaM2 + " m²" : "Sin especificar"],
-              ["Parqueaderos", p.parkingSpaces],
-            ].map(([k, v]) => (
-              <div key={k}>
-                <dt>{k}</dt>
-                <dd>{v}</dd>
-              </div>
-            ))}
-          </dl>
-          <h2>Descripción</h2>
-          <p className="whitespace-pre-line">{p.description}</p>
-          <h2>Servicios y condiciones</h2>
-          <p>
-            Consulta con el anunciante qué servicios incluye el canon y qué
-            requisitos tiene el arriendo.
+        <header className="detail-heading">
+          <h1>{p.title}</h1>
+          <p className="detail-meta">
+            <span>
+              <MapPin size={15} aria-hidden="true" /> {p.neighborhood}, {p.city}
+            </span>
+            <span className="detail-type">{PROPERTY_TYPE_LABELS[p.type]}</span>
           </p>
-          <h2>Antes de visitar</h2>
-          <p>
-            Acuerda la dirección por mensaje privado. Visita la vivienda antes
-            de realizar pagos.
-          </p>
-          <Link
-            className="text-link"
-            href={
-              "/contacto?motivo=reporte&inmueble=" + encodeURIComponent(p.id)
-            }
-          >
-            Reportar esta publicación
-          </Link>
-        </div>
-        <aside>
+        </header>
+        <PropertyGallery key={p.id} photos={photos} />
+        <aside className="detail-offer" aria-label="Precio y contacto">
           <div className="detail-contact">
-            <p>Canon mensual</p>
+            <div className="detail-price-label">
+              <span>Canon mensual</span>
+              <span className="availability">Disponible</span>
+            </div>
             <strong className="rent">{formatCurrency(p.price)}</strong>
             <div className="owner">
               <AppAvatar
                 seed={p.owner.id}
                 photo={verifiedPhoto(p.owner.image)?.src}
                 label={"Avatar de " + p.owner.name}
+                size={34}
               />
               <div>
                 <small>Anunciante</small>
@@ -147,26 +128,78 @@ export default async function Detail({
               )}
               <Share />
             </div>
-          </div>
-          {user?.id === p.owner.id ? (
-            <Link
-              className="action"
-              href={"/panel/inmuebles/" + p.id + "/editar"}
-            >
-              Editar publicación
-            </Link>
-          ) : user ? (
-            <PropertyContactPanel propertyId={p.id} />
-          ) : (
-            <div className="detail-contact">
-              <h2>Contactar al anunciante</h2>
-              <p>Ingresa para enviar un mensaje o solicitar una visita.</p>
-              <Link className="action" href={login}>
-                Ingresar para contactar
+            {user?.id === p.owner.id ? (
+              <Link
+                className="action detail-primary"
+                href={"/panel/inmuebles/" + p.id + "/editar"}
+              >
+                Editar publicación
               </Link>
-            </div>
-          )}
+            ) : user ? (
+              <PropertyContactPanel propertyId={p.id} />
+            ) : (
+              <div className="detail-guest">
+                <Link className="action detail-primary" href={login}>
+                  Ingresar para contactar
+                </Link>
+                <p>
+                  Desde tu cuenta puedes enviar un mensaje o solicitar una
+                  visita.
+                </p>
+              </div>
+            )}
+          </div>
         </aside>
+        <div className="detail-content">
+          <section className="detail-section" aria-labelledby="features-title">
+            <h2 id="features-title">Características</h2>
+            <dl className="facts">
+              {facts.map(({ label, value, icon: Icon }) => (
+                <div key={label}>
+                  <dt>
+                    <Icon size={17} aria-hidden="true" /> {label}
+                  </dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+          <section
+            className="detail-section detail-about"
+            aria-labelledby="description-title"
+          >
+            <h2 id="description-title">Descripción</h2>
+            <p className="whitespace-pre-line">{p.description}</p>
+            <div className="detail-terms">
+              <h3>Servicios y condiciones</h3>
+              <p>
+                Pregunta al anunciante qué servicios incluye el canon y cuáles
+                son los requisitos de arriendo.
+              </p>
+            </div>
+          </section>
+          <section
+            className="detail-safety"
+            aria-labelledby="before-visit-title"
+          >
+            <ShieldCheck size={20} aria-hidden="true" />
+            <div>
+              <h2 id="before-visit-title">Antes de visitar</h2>
+              <p>
+                Acuerda la dirección por mensaje privado y visita la vivienda
+                antes de hacer pagos.
+              </p>
+            </div>
+            <Link
+              className="text-link"
+              href={
+                "/contacto?motivo=reporte&inmueble=" + encodeURIComponent(p.id)
+              }
+            >
+              <Flag size={15} aria-hidden="true" /> Reportar publicación
+            </Link>
+          </section>
+        </div>
       </div>
     </article>
   );

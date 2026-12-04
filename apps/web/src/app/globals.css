@@ -150,3 +150,32 @@
     @apply font-sans;
   }
 }
+
+.pagination-controls {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.4rem;
+  text-align: center;
+  font-size: 0.84rem;
+}
+
+.pagination-controls > [data-slot="button"] {
+  min-height: 2.75rem;
+}
+
+@media (max-width: 23rem) {
+  .pagination-controls > [data-slot="button"] {
+    min-width: 2.75rem;
+  }
+
+  .pagination-button-label {
+    display: none;
+  }
+}
+
+@media (max-width: 49rem) {
+  body :is([data-slot="input"], [data-slot="textarea"]) {
+    font-size: 1rem;
+  }
+}

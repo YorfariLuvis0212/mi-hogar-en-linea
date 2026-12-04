@@ -6,6 +6,7 @@ import { FieldSelect } from "@/components/forms/field-select";
 import { SectorInput } from "@/components/search/sector-input";
 import {
   first,
+  propertyOrders,
   slugify,
   type SearchParams,
 } from "@/modules/properties/public-search";
@@ -34,34 +35,37 @@ const featureOptions = [
   { value: "", label: "Todas" },
   { value: "parqueadero", label: "Con parqueadero" },
 ];
-const sortOptions = [
-  { value: "", label: "Más recientes" },
-  { value: "menor-precio", label: "Menor precio" },
-  { value: "mayor-precio", label: "Mayor precio" },
-];
 
 export function SearchFields({
   params = {},
   full = false,
+  showOrder = full,
   sectors = [],
   prefix = "search",
+  externalSubmitId,
 }: {
   params?: SearchParams;
   full?: boolean;
+  showOrder?: boolean;
   sectors?: string[];
   prefix?: string;
+  externalSubmitId?: string;
 }) {
   const value = (key: string) => first(params, key);
   const fieldId = (key: string) => prefix + "-" + key;
 
   return (
     <form
+      id={externalSubmitId}
       action="/inmuebles"
       method="get"
       aria-label="Buscar viviendas en arriendo"
       className={full ? "filters-form" : "home-search"}
     >
       {value("q") && <input type="hidden" name="q" value={value("q")} />}
+      {!showOrder && value("orden") && (
+        <input type="hidden" name="orden" value={value("orden")} />
+      )}
       <div className="search-field">
         <label htmlFor={fieldId("sector")}>Barrio o sector</label>
         <SectorInput
@@ -144,23 +148,34 @@ export function SearchFields({
               options={featureOptions}
             />
           </div>
-          <div className="search-field">
-            <label htmlFor={fieldId("orden")} id={fieldId("orden") + "-label"}>
-              Ordenar por
-            </label>
-            <FieldSelect
-              id={fieldId("orden")}
-              name="orden"
-              defaultValue={value("orden")}
-              options={sortOptions}
-            />
-          </div>
+          {showOrder && (
+            <div className="search-field">
+              <label
+                htmlFor={fieldId("orden")}
+                id={fieldId("orden") + "-label"}
+              >
+                Ordenar por
+              </label>
+              <FieldSelect
+                id={fieldId("orden")}
+                name="orden"
+                defaultValue={
+                  value("q") || value("orden") !== "recientes"
+                    ? value("orden")
+                    : ""
+                }
+                options={propertyOrders(value("q"))}
+              />
+            </div>
+          )}
         </>
       )}
-      <button className="action" type="submit">
-        <Search aria-hidden="true" size={18} />
-        {full ? "Aplicar filtros" : "Buscar"}
-      </button>
+      {!externalSubmitId && (
+        <button className="action" type="submit">
+          <Search aria-hidden="true" size={18} />
+          {full ? "Aplicar filtros" : "Buscar"}
+        </button>
+      )}
     </form>
   );
 }

@@ -1,6 +1,12 @@
 "use client";
 
-import { useState, type ChangeEvent, type FocusEvent } from "react";
+import {
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type ClipboardEvent,
+} from "react";
 
 import { Input } from "@/components/ui/input";
 
@@ -15,38 +21,40 @@ type CurrencyInputProps = {
 };
 
 function splitRaw(raw: string) {
-  const clean = raw.replace(/\./g, "").replace(/[^\d,]/g, "");
+  const clean = raw.replace(/[^\d,]/g, "");
   const [integer = "", decimals = ""] = clean.split(",");
   return {
-    integer: integer.replace(/^0+(?=\d)/, "").slice(0, 9),
+    integer: integer.replace(/^0+(?=\d)/, ""),
     decimals: decimals.slice(0, 2),
   };
 }
 
 /**
- * Los valores iniciales llegan de la base de datos como `950000.00` (punto
- * decimal), mientras que lo que escribe la persona usa punto de miles y coma
- * decimal. Se distinguen aquí para no convertir 950.000 en 95.000.000.
+ * Los valores de base de datos y algunos importes copiados usan punto decimal.
+ * Una terminación de tres cifras se mantiene como separador de miles.
  */
-function splitInitial(raw: string) {
-  const decimal = raw.trim().match(/^(\d+)\.(\d{1,2})$/);
-  if (decimal) {
-    return {
-      integer: decimal[1].replace(/^0+(?=\d)/, "").slice(0, 9),
-      decimals: decimal[2].padEnd(2, "0"),
-    };
-  }
-  return splitRaw(raw);
+function localizeCanonical(raw: string) {
+  const trimmed = raw.trim();
+  return /^\d+\.\d{1,2}$/.test(trimmed) ? trimmed.replace(".", ",") : trimmed;
 }
 
 function group(integer: string) {
   return integer.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 }
 
-function withDecimals(integer: string, decimals: string, force: boolean) {
-  if (!integer) return "";
-  if (!force && !decimals) return group(integer);
-  return `${group(integer)},${decimals.padEnd(2, "0").slice(0, 2)}`;
+function editValue(raw: string) {
+  const { integer, decimals } = splitRaw(raw);
+  const display = integer ? `${group(integer)},${decimals.padEnd(2, "0")}` : "";
+  return { integer, decimals, display };
+}
+
+function caretInFormattedValue(raw: string, cursor: number, formatted: string) {
+  let remaining = raw.slice(0, cursor).replace(/[^\d,]/g, "").length;
+  let position = 0;
+  for (; position < formatted.length && remaining > 0; position += 1) {
+    if (formatted[position] !== ".") remaining -= 1;
+  }
+  return position;
 }
 
 /**
@@ -64,31 +72,57 @@ export function CurrencyInput({
   required,
   ...accessibility
 }: CurrencyInputProps) {
-  const initial = splitInitial(defaultValue);
-  const [integer, setInteger] = useState(initial.integer);
-  const [decimals, setDecimals] = useState(initial.decimals);
-  const [display, setDisplay] = useState(
-    withDecimals(initial.integer, initial.decimals, true),
+  const [amount, setAmount] = useState(() =>
+    editValue(localizeCanonical(defaultValue)),
   );
+  const input = useRef<HTMLInputElement>(null);
+  const caret = useRef<number | null>(null);
 
-  function handleChange(event: ChangeEvent<HTMLInputElement>) {
-    const next = event.target.value;
-    const parsed = splitRaw(next);
-    setInteger(parsed.integer);
-    setDecimals(parsed.decimals);
-    setDisplay(
-      parsed.integer
-        ? group(parsed.integer) + (next.includes(",") ? "," + parsed.decimals : "")
-        : "",
-    );
+  useLayoutEffect(() => {
+    if (caret.current !== null && input.current === document.activeElement) {
+      input.current?.setSelectionRange(caret.current, caret.current);
+    }
+    caret.current = null;
+  }, [amount]);
+
+  function update(raw: string, position: number) {
+    const next = editValue(raw);
+    caret.current = caretInFormattedValue(raw, position, next.display);
+    setAmount(next);
   }
 
-  function handleBlur(event: FocusEvent<HTMLInputElement>) {
-    setDisplay(withDecimals(integer, decimals, true));
-    event.currentTarget.setSelectionRange?.(
-      withDecimals(integer, decimals, true).length,
-      withDecimals(integer, decimals, true).length,
-    );
+  function handleChange(event: ChangeEvent<HTMLInputElement>) {
+    const field = event.currentTarget;
+    const separator = amount.display.indexOf(",");
+    const inputType =
+      "inputType" in event.nativeEvent ? event.nativeEvent.inputType : "";
+    if (separator !== -1) {
+      const typedSeparator =
+        field.value === amount.display.replace(",", ",,") ||
+        field.value === amount.display.replace(",", ".,");
+      const removedSeparator =
+        typeof inputType === "string" &&
+        inputType.startsWith("delete") &&
+        field.value === amount.display.replace(",", "");
+      if (typedSeparator || removedSeparator) {
+        caret.current =
+          separator + (inputType === "deleteContentBackward" ? 0 : 1);
+        setAmount({ ...amount });
+        return;
+      }
+    }
+    update(field.value, field.selectionStart ?? field.value.length);
+  }
+
+  function handlePaste(event: ClipboardEvent<HTMLInputElement>) {
+    const field = event.currentTarget;
+    if (field.selectionStart !== 0 || field.selectionEnd !== field.value.length)
+      return;
+    const pasted = event.clipboardData.getData("text").trim();
+    const localized = localizeCanonical(pasted);
+    if (localized === pasted) return;
+    event.preventDefault();
+    update(localized, localized.length);
   }
 
   return (
@@ -96,16 +130,22 @@ export function CurrencyInput({
       <input
         type="hidden"
         name={name}
-        value={integer ? `${integer}.${decimals.padEnd(2, "0")}` : ""}
+        value={
+          amount.integer
+            ? `${amount.integer}.${amount.decimals.padEnd(2, "0")}`
+            : ""
+        }
       />
       <Input
+        ref={input}
         id={id}
         type="text"
         inputMode="decimal"
         autoComplete="off"
-        value={display}
+        value={amount.display}
+        maxLength={28}
         onChange={handleChange}
-        onBlur={handleBlur}
+        onPaste={handlePaste}
         placeholder={placeholder}
         required={required}
         aria-required={required || undefined}

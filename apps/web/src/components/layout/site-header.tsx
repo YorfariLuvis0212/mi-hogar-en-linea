@@ -2,6 +2,8 @@ import { Wordmark } from "./wordmark";
 import { verifiedPhoto } from "@/lib/verified-media";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { Suspense } from "react";
+import { NavbarSearch } from "@/components/search/navbar-search";
 import { MobileNav } from "./mobile-nav";
 import { PrimaryNav } from "./primary-nav";
 import { UserMenu } from "./user-menu";
@@ -12,6 +14,7 @@ const links = [
   { href: "/ayuda", label: "Ayuda" },
 ];
 const account = [
+  { href: "/panel/perfil", label: "Mi perfil" },
   { href: "/panel", label: "Mi panel" },
   { href: "/panel/favoritos", label: "Favoritos" },
   { href: "/panel/mensajes", label: "Mensajes" },
@@ -23,6 +26,9 @@ export async function SiteHeader() {
       <div className="public-wrap nav-inner">
         <Wordmark />
         <PrimaryNav links={links} />
+        <Suspense>
+          <NavbarSearch />
+        </Suspense>
         <div className="nav-actions">
           <Link className="publish-link" href="/panel/inmuebles/nuevo">
             Publicar vivienda <ArrowUpRight size={16} />
