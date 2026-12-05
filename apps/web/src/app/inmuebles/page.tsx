@@ -119,6 +119,7 @@ export default async function Catalog({
           {result?.items.length ? (
             <PublicCards
               items={result.items}
+              eagerFirst
               userId={
                 session?.user.status === "ACTIVE" ? session.user.id : undefined
               }

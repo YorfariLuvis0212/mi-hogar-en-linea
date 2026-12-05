@@ -37,6 +37,7 @@ export function PropertyGallery({ photos }: { photos: GalleryPhoto[] }) {
           src={active.src}
           alt={active.alt}
           fill
+          priority
           sizes="(min-width: 64rem) 65vw, 100vw"
           unoptimized={active.src.startsWith("data:")}
         />

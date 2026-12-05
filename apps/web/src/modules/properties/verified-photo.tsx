@@ -5,10 +5,12 @@ export function PropertyPhoto({
   url,
   alt,
   large = false,
+  priority = false,
 }: {
   url: string | null;
   alt?: string;
   large?: boolean;
+  priority?: boolean;
 }) {
   const photo = verifiedPhoto(url);
   return (
@@ -18,6 +20,7 @@ export function PropertyPhoto({
           src={photo.src}
           alt={alt ?? photo.alt}
           fill
+          priority={priority}
           sizes={
             large
               ? "(min-width: 800px) 65vw, 100vw"

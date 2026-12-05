@@ -27,6 +27,8 @@ import { AppAvatar } from "@/components/ui/app-avatar";
 import { Share } from "@/components/feedback/share";
 import { formatCurrency } from "@/lib/format";
 import { publicMetadata } from "@/lib/public-metadata";
+import { JsonLd } from "@/lib/structured-data";
+import { absoluteUrl, siteName, siteUrl } from "@/lib/site";
 const lookup = cache(async (slug: string) =>
   getPropertyDetail(slug.split("--").at(-1) ?? ""),
 );
@@ -69,6 +71,99 @@ export default async function Detail({
       : [];
   });
   const saved = user ? await isFavorite(user.id, p.id) : false;
+  const schemaType =
+    p.type === "HOUSE"
+      ? "House"
+      : p.type === "APARTMENT" || p.type === "STUDIO"
+        ? "Apartment"
+        : p.type === "ROOM"
+          ? "Room"
+          : "Place";
+  const isAccommodation = schemaType !== "Place";
+  const listingUrl = absoluteUrl(path);
+  const imageUrls = photos
+    .map((photo) => photo.src)
+    .filter((src) => /^https?:\/\//i.test(src));
+  const structuredData = [
+    {
+      "@context": "https://schema.org",
+      "@type": "RealEstateListing",
+      name: p.title,
+      description: p.description,
+      url: listingUrl,
+      ...(p.publishedAt ? { datePosted: p.publishedAt } : {}),
+      image: imageUrls.length
+        ? imageUrls.slice(0, 8)
+        : [absoluteUrl("/brand/logo-full.webp")],
+      about: {
+        "@type": schemaType,
+        name: p.title,
+        ...(isAccommodation
+          ? {
+              numberOfRooms: p.bedrooms,
+              numberOfBathroomsTotal: p.bathrooms,
+            }
+          : {}),
+        ...(p.areaM2
+          ? {
+              floorSize: {
+                "@type": "QuantitativeValue",
+                value: p.areaM2,
+                unitCode: "MTK",
+              },
+            }
+          : {}),
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: p.city,
+          addressRegion: "Chocó",
+          addressCountry: "CO",
+        },
+        additionalProperty: {
+          "@type": "PropertyValue",
+          name: "Barrio",
+          value: p.neighborhood,
+        },
+      },
+      offers: {
+        "@type": "Offer",
+        price: p.price,
+        priceCurrency: "COP",
+        availability: "https://schema.org/InStock",
+        businessFunction: "http://purl.org/goodrelations/v1#LeaseOut",
+        url: listingUrl,
+        seller: {
+          "@type": "Organization",
+          name: siteName,
+          url: siteUrl,
+        },
+      },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Inicio",
+          item: absoluteUrl("/"),
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Viviendas en arriendo",
+          item: absoluteUrl("/inmuebles"),
+        },
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: p.title,
+          item: listingUrl,
+        },
+      ],
+    },
+  ];
   const facts = [
     { label: "Habitaciones", value: p.bedrooms, icon: BedDouble },
     { label: "Baños", value: p.bathrooms, icon: Bath },
@@ -81,6 +176,7 @@ export default async function Detail({
   ];
   return (
     <article className="public-wrap detail-page">
+      <JsonLd data={structuredData} />
       <Link className="text-link detail-back" href="/inmuebles">
         <ArrowLeft size={15} aria-hidden="true" /> Volver al catálogo
       </Link>

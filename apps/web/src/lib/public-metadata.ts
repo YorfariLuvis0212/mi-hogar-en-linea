@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+
+import { siteName } from "@/lib/site";
+
 export function publicMetadata(
   path: string,
   title: string,
@@ -12,11 +15,20 @@ export function publicMetadata(
     openGraph: {
       type: "website",
       locale: "es_CO",
-      siteName: "Mi Hogar en Línea",
+      siteName,
       url: path,
       title,
       description,
     },
-    robots: { index, follow: true },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+    },
+    robots: {
+      index,
+      follow: true,
+      "max-image-preview": "large",
+    },
   };
 }

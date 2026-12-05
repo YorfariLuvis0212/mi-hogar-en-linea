@@ -9,6 +9,8 @@ import {
 
 import { SearchFields } from "@/components/search/search-fields";
 import { InventoryState } from "@/components/feedback/inventory-state";
+import { JsonLd } from "@/lib/structured-data";
+import { absoluteUrl, siteDescription, siteName, siteUrl } from "@/lib/site";
 import { PublicCards } from "@/modules/properties/public-cards";
 import {
   getFeaturedProperties,
@@ -41,6 +43,47 @@ const steps = [
   },
 ];
 
+const structuredData = [
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": siteUrl + "/#organization",
+    name: siteName,
+    url: siteUrl,
+    logo: absoluteUrl("/brand/logo-full.webp"),
+    description: siteDescription,
+    areaServed: {
+      "@type": "City",
+      name: "Quibdó",
+      containedInPlace: { "@type": "AdministrativeArea", name: "Chocó" },
+    },
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "atención al usuario",
+      url: absoluteUrl("/contacto"),
+      availableLanguage: ["es-CO"],
+    },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": siteUrl + "/#website",
+    name: siteName,
+    url: siteUrl,
+    inLanguage: "es-CO",
+    description: siteDescription,
+    publisher: { "@id": siteUrl + "/#organization" },
+    potentialAction: {
+      "@type": "SearchAction",
+      target: {
+        "@type": "EntryPoint",
+        urlTemplate: absoluteUrl("/inmuebles") + "?q={search_term_string}",
+      },
+      "query-input": "required name=search_term_string",
+    },
+  },
+];
+
 export default async function Home() {
   const [items, sectors, session] = await Promise.all([
     getFeaturedProperties(5).catch(() => null),
@@ -50,18 +93,7 @@ export default async function Home() {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "WebSite",
-            name: "Mi Hogar en Línea",
-            inLanguage: "es-CO",
-            url: process.env.NEXT_PUBLIC_APP_URL,
-          }).replace(/</g, "\\u003c"),
-        }}
-      />
+      <JsonLd data={structuredData} />
 
       <section className="search-hero">
         <div className="public-wrap">
