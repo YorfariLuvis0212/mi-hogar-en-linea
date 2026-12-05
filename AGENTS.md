@@ -45,21 +45,25 @@ Implementado y verificado:
 - Paneles: resumen, mis inmuebles, mensajes, visitas, favoritos y perfil.
 - Administración: moderación de publicaciones, reportes, historial de decisiones y
   analítica por periodos.
-- Calidad: lint, tipos, pruebas, build y CI.
+- Calidad: lint, tipos, pruebas unitarias, build, E2E y CI.
+- PWA: manifest instalable, service worker, página offline y atajos.
+- SEO técnico: metadata canónica, sitemap, robots, JSON-LD y Open Graph.
+- Accesibilidad: axe con WCAG 2.2 AA sin violaciones automatizadas.
 - Monorepo: `apps/web` (Next.js) reutilizado sin cambios de lógica, `apps/api`
   (NestJS) como esqueleto y paquetes compartidos `@mh/contracts`, `@mh/database`
   y `@mh/config`.
 
 El **frontend completo** (`apps/web`: público y paneles) se rediseñó con la identidad
 vigente; el PHP anterior se usó únicamente como referencia funcional, no como plantilla
-visual. El detalle de las dos fases está en `BITACORA.md` (FRONT-001 y FRONT-002).
+visual. El detalle de las tres fases está en `BITACORA.md` (FRONT-001, FRONT-002 y
+FRONT-003).
 
 Pendiente (backlog de equipo, no iniciado):
 
 - Bloqueos y suspensión de cuentas.
 - Analítica avanzada y monetización sin publicidad externa.
 - Arrendamientos y contratos (alcance y requisitos legales diferenciados).
-- PWA y optimizaciones avanzadas de rendimiento/SEO.
+- Rendimiento con datos de campo (RUM) y pruebas en dispositivos reales.
 - Modelo de datos del sistema anterior migrado (si se aprueba traer datos reales).
 
 ## 3. Stack y restricciones
@@ -75,7 +79,7 @@ Pendiente (backlog de equipo, no iniciado):
 | Base de datos      | PostgreSQL en Neon                                                                             |
 | ORM                | Prisma 7 con adaptadores (`@prisma/adapter-neon` en producción, `@prisma/adapter-pg` en local) |
 | Validación         | Zod                                                                                            |
-| Pruebas            | Vitest + Testing Library (jsdom)                                                               |
+| Pruebas            | Vitest + Testing Library (jsdom); Playwright + axe-core (E2E)                                  |
 | Calidad            | ESLint, Prettier (+ plugin Tailwind), CI en GitHub Actions                                     |
 | Despliegue         | Vercel                                                                                         |
 | Gestor de paquetes | **pnpm** (no usar npm)                                                                         |
@@ -93,7 +97,8 @@ Restricciones vigentes:
 mi-hogar-en-linea/
 ├── apps/
 │   ├── web/                # @mh/web — Next.js 16 (App Router)
-│   │   ├── prisma/         # seed de datos de demostración
+│   │   ├── e2e/            # Playwright: público, acceso, PWA y accesibilidad
+│   │   ├── prisma/         # seed de datos de demostración y fixture E2E
 │   │   └── src/
 │   │       ├── app/        # Rutas (App Router). Páginas y route handlers
 │   │       ├── components/ # Componentes compartidos (ui/, layout/, forms/)
@@ -152,6 +157,8 @@ ven el propietario y los moderadores.
 - Autenticación mantenida (better-auth) con sesiones seguras y revocables.
 - Autorización por rol, estado de cuenta y pertenencia; siempre en el servidor.
 - Conversaciones privadas con acceso exclusivo a participantes.
+- El service worker cachea solo estáticos e imágenes; las páginas se resuelven
+  primero contra la red y el HTML autenticado no se almacena.
 - Protección de datos personales y de direcciones exactas.
 - Validación y procesamiento seguro de entradas; mensajes antifraude en la interfaz.
 - Registro auditable (`AuditLog`) de operaciones sensibles.
@@ -197,19 +204,35 @@ pnpm db:studio     # Prisma Studio
 pnpm db:seed       # datos de ejemplo (no ejecuta en producción)
 ```
 
+E2E (desde `apps/web` o con `--filter @mh/web`):
+
+```bash
+pnpm --filter @mh/web db:seed:e2e       # fixture con anunciante no demo
+pnpm --filter @mh/web e2e               # desarrollo; omite la prueba del service worker
+E2E_PROD=1 pnpm --filter @mh/web e2e    # build de producción; incluye el service worker
+pnpm --filter @mh/web db:seed:e2e:clean # elimina el fixture
+```
+
+El fixture E2E es idempotente y no debe ejecutarse contra la base de producción.
+Playwright reutiliza un servidor ya activo en el puerto 3100 fuera de CI.
+
 Para una sola aplicación: `pnpm --filter @mh/web <script>` o
 `pnpm --filter @mh/api <script>`.
 
 ## 10. Calidad y Definition of Done
 
-Estrategia: pruebas unitarias de reglas de negocio, integración de servicios y, cuando
-esté disponible el entorno, E2E de flujos críticos.
+Estrategia: pruebas unitarias de reglas de negocio, integración de servicios y E2E
+de flujos críticos con Playwright. La suite cubre sitio público, acceso y paneles,
+PWA/SEO y accesibilidad con axe (WCAG 2.2 AA). En CI se ejecuta contra el build de
+producción con PostgreSQL y el fixture no demo; el service worker solo se registra
+en producción, así que su prueba se omite en desarrollo.
 
 Definition of Done:
 
 - [ ] Criterios de aceptación satisfechos.
 - [ ] Validación de entradas, permisos y privacidad.
 - [ ] `pnpm lint`, `pnpm typecheck`, `pnpm test:run` y `pnpm build` en verde.
+- [ ] E2E de los flujos afectados en verde (`E2E_PROD=1` si cambia PWA o SEO).
 - [ ] Migraciones versionadas y revisadas cuando aplique.
 - [ ] Sin secretos ni datos personales.
 - [ ] PR revisado y aprobado por otro desarrollador.
@@ -259,3 +282,7 @@ ruta y primeras tareas en [docs/team/roles.md](./docs/team/roles.md).
 | D-115 | Sin WebSocket en el primer sprint: las funciones serverless de Vercel no alojan conexiones persistentes.                                                                             |
 | D-116 | El frontend completo (`apps/web`: público y paneles) se rediseña y reconstruye; el diseño se define primero en Figma y el PHP anterior es referencia funcional, no plantilla visual. |
 | D-117 | Una rama por área de trabajo (D1–D5), además de las ramas cortas por issue.                                                                                                          |
+| D-118 | PWA con service worker propio: páginas red-first, estáticos e imágenes en caché y HTML autenticado fuera del caché; registro solo en producción.                                      |
+| D-119 | SEO técnico centralizado en `lib/site.ts` y `public-metadata.ts`, con sitemap/robots dinámicos, JSON-LD en portada y ficha, y Open Graph generada con la marca.                     |
+| D-120 | E2E con Playwright contra el build de producción en CI (PostgreSQL + fixture no demo) y accesibilidad automatizada con axe; el service worker se prueba solo en producción.           |
+| D-121 | Lighthouse guía, no bloquea: se corrigen hallazgos medidos (LCP con `priority`); el aviso de meta description en la ficha se documenta como falso negativo del auditor.               |
