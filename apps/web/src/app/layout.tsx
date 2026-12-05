@@ -5,7 +5,9 @@ import { PageFrame } from "@/components/layout/page-frame";
 import { SiteChrome } from "@/components/layout/site-chrome";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { ServiceWorkerRegistration } from "@/components/pwa/service-worker";
 import { Providers } from "@/components/providers";
+import { siteDescription, siteName, siteUrl } from "@/lib/site";
 
 import "./globals.css";
 import "./public.css";
@@ -21,17 +23,14 @@ const productFont = Nunito({
   display: "swap",
 });
 
-const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
-
 export const metadata: Metadata = {
-  metadataBase: new URL(appUrl),
+  metadataBase: new URL(siteUrl),
   title: {
     default: "Mi Hogar en Línea — Arriendos en Quibdó",
     template: "%s · Mi Hogar en Línea",
   },
-  description:
-    "Marketplace inmobiliario para arrendar casa, apartamento o habitación en Quibdó y el Chocó. Publica, explora y contacta de forma segura.",
-  applicationName: "Mi Hogar en Línea",
+  description: siteDescription,
+  applicationName: siteName,
   keywords: [
     "arriendo",
     "arrendamiento",
@@ -42,10 +41,39 @@ export const metadata: Metadata = {
     "habitaciones",
     "inmobiliaria",
   ],
+  icons: {
+    icon: [
+      {
+        url: "/brand/logo-face-tile-192.png",
+        sizes: "192x192",
+        type: "image/png",
+      },
+    ],
+    apple: [
+      {
+        url: "/brand/logo-face-tile-180.png",
+        sizes: "180x180",
+        type: "image/png",
+      },
+    ],
+    shortcut: "/brand/logo-face-tile-192.png",
+  },
+  appleWebApp: {
+    capable: true,
+    title: "Mi Hogar",
+    statusBarStyle: "default",
+  },
+  formatDetection: { telephone: false },
   openGraph: {
     type: "website",
     locale: "es_CO",
-    siteName: "Mi Hogar en Línea",
+    siteName,
+    title: "Mi Hogar en Línea — Arriendos en Quibdó",
+    description:
+      "Encuentra y publica inmuebles en arriendo en Quibdó y el Chocó por barrio y presupuesto.",
+  },
+  twitter: {
+    card: "summary_large_image",
     title: "Mi Hogar en Línea — Arriendos en Quibdó",
     description:
       "Encuentra y publica inmuebles en arriendo en Quibdó y el Chocó por barrio y presupuesto.",
@@ -73,6 +101,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <PageFrame>{children}</PageFrame>
           </SiteChrome>
         </Providers>
+        <ServiceWorkerRegistration />
       </body>
     </html>
   );

@@ -11,8 +11,13 @@ import {
 } from "@/modules/favorites/service";
 
 type CardsProps =
-  | { items: PropertyListItem[]; userId?: string; saved?: false }
-  | { items: FavoriteItem[]; userId: string; saved: true };
+  | {
+      items: PropertyListItem[];
+      userId?: string;
+      saved?: false;
+      eagerFirst?: boolean;
+    }
+  | { items: FavoriteItem[]; userId: string; saved: true; eagerFirst?: boolean };
 
 function availabilityLabel(property: PropertyListItem | FavoriteItem) {
   if (!("moderationStatus" in property)) return "Disponible";
@@ -22,7 +27,7 @@ function availabilityLabel(property: PropertyListItem | FavoriteItem) {
   ];
 }
 
-export async function PublicCards({ items, userId, saved }: CardsProps) {
+export async function PublicCards({ items, userId, saved, eagerFirst }: CardsProps) {
   const ids = saved
     ? null
     : await getSavedPropertyIds(
@@ -31,7 +36,7 @@ export async function PublicCards({ items, userId, saved }: CardsProps) {
       );
   return (
     <ul className={saved ? "inventory saved-inventory" : "inventory"}>
-      {items.map((p) => {
+      {items.map((p, index) => {
         const path = propertyPath(p);
         const status = availabilityLabel(p);
         const available = status === "Disponible";
@@ -43,7 +48,11 @@ export async function PublicCards({ items, userId, saved }: CardsProps) {
           >
             <div className="listing-media">
               {available ? (
-                <PropertyPhoto url={p.coverUrl} alt={p.title} />
+                <PropertyPhoto
+                  url={p.coverUrl}
+                  alt={p.title}
+                  priority={eagerFirst && index === 0}
+                />
               ) : (
                 <div
                   className="property-photo saved-unavailable"

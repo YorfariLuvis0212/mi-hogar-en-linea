@@ -13,7 +13,11 @@
     "format:check": "prettier --check .",
     "test": "vitest",
     "test:run": "vitest run",
-    "db:seed": "tsx prisma/seed.ts"
+    "e2e": "playwright test",
+    "e2e:report": "playwright show-report e2e/.report",
+    "db:seed": "tsx prisma/seed.ts",
+    "db:seed:e2e": "tsx prisma/seed-e2e.ts",
+    "db:seed:e2e:clean": "tsx prisma/seed-e2e.ts --clean"
   },
   "dependencies": {
     "@animateicons/react": "^0.13.0",
@@ -38,7 +42,9 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@mh/config": "workspace:*",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/turbopack": "4.3.3",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",

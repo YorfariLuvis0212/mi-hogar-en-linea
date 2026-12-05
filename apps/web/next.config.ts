@@ -12,6 +12,15 @@ const nextConfig: NextConfig = {
     // externas; se permiten hosts https arbitrarios.
     remotePatterns: [{ protocol: "https", hostname: "**" }],
   },
+  async headers() {
+    return [
+      {
+        // El navegador debe revalidar el worker para recibir actualizaciones.
+        source: "/sw.js",
+        headers: [{ key: "Cache-Control", value: "no-cache" }],
+      },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

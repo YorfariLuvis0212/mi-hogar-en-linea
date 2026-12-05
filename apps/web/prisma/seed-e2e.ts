@@ -1,0 +1,97 @@
+import "dotenv/config";
+
+import { prisma } from "@mh/database";
+
+import { auth } from "../src/lib/auth";
+import { DEMO_PROPERTY_PHOTOS } from "../src/lib/demo-photos";
+
+/**
+ * Publicación de apoyo para la suite E2E contra el build de producción.
+ * El catálogo real excluye a los anunciantes `@demo.mihogar.co`, así que las
+ * pruebas necesitan un anunciante y una vivienda que sí sean públicos.
+ *
+ * `--clean` elimina el fixture; sin argumentos lo recrea de forma idempotente.
+ * No debe ejecutarse contra la base de datos de producción.
+ */
+
+const E2E_DOMAIN = "@e2e.mihogar.co";
+const OWNER_EMAIL = "anunciante" + E2E_DOMAIN;
+
+async function removeFixture() {
+  const existing = await prisma.user.findMany({
+    where: { email: { endsWith: E2E_DOMAIN } },
+    select: { id: true },
+  });
+  if (!existing.length) return;
+
+  const ids = existing.map((row) => row.id);
+  await prisma.property.deleteMany({ where: { ownerId: { in: ids } } });
+  await prisma.user.deleteMany({ where: { id: { in: ids } } });
+}
+
+async function main() {
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("El fixture E2E no puede ejecutarse en producción.");
+  }
+
+  await removeFixture();
+  if (process.argv.includes("--clean")) {
+    console.log("Fixture E2E eliminado.");
+    return;
+  }
+
+  await auth.api.signUpEmail({
+    body: {
+      name: "Anunciante de prueba",
+      email: OWNER_EMAIL,
+      password: "E2eOwner1234",
+      phone: "+57 300 000 0001",
+    },
+  });
+  const owner = await prisma.user.update({
+    where: { email: OWNER_EMAIL },
+    data: { role: "USER", emailVerified: true },
+    select: { id: true },
+  });
+
+  await prisma.property.create({
+    data: {
+      ownerId: owner.id,
+      title: "Apartamento de prueba en el Malecón",
+      description:
+        "Apartamento de dos habitaciones con balcón y cocina integral, a pocos minutos del Malecón. Publicación creada para las pruebas automatizadas del sitio.",
+      type: "APARTMENT",
+      price: 1250000,
+      bedrooms: 2,
+      bathrooms: 2,
+      parkingSpaces: 1,
+      areaM2: 82,
+      city: "Quibdó",
+      neighborhood: "Malecón",
+      addressLine: "Calle 25 # 4-35, Apto 501",
+      moderationStatus: "APPROVED",
+      availability: "AVAILABLE",
+      publishedAt: new Date(),
+      media: {
+        create: DEMO_PROPERTY_PHOTOS.apartmentMalecon.map((url, index) => ({
+          type: "IMAGE" as const,
+          url,
+          altText: `Apartamento de prueba, fotografía ${index + 1}`,
+          position: index,
+          isCover: index === 0,
+        })),
+      },
+    },
+  });
+
+  console.log("Fixture E2E listo.");
+}
+
+main()
+  .catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+  });

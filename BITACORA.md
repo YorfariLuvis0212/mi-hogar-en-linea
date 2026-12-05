@@ -746,12 +746,127 @@ los cambios viven en `apps/web` y en las server actions del frontend.
 - La analítica usa los datos sintéticos del seed y no incluye exportación ni series
   históricas más allá de 90 días.
 
+### 2026-12-05 - FRONT-003 PWA, SEO técnico y calidad automatizada
+
+- Tipo: `feat`, `perf`, `test`, `docs`.
+- Dominio: Frontend (`apps/web`), sitio público, PWA y CI.
+- Responsable: Erick Manuel Moreno Palacios (D3).
+- Referencia: rama `feat/frontend-pwa-seo-calidad`.
+- Estado: Implementado y validado localmente; pendiente de PR.
+
+#### Objetivo
+
+Cerrar la tercera fase del frontend con una PWA instalable y con fallback sin
+conexión, SEO técnico verificable, accesibilidad medida y pruebas E2E de los
+flujos críticos, sin cambiar el backend ni el esquema de Prisma.
+
+#### Cambios realizados
+
+- PWA: manifest con `id`, `scope`, `lang`, `dir`, categorías, `launch_handler`,
+  iconos normales y maskable, y atajos a catálogo y publicación. `public/sw.js`
+  con versión `mh-v2`: navegación red-first con fallback a `/offline` precacheado
+  (sin cookies), estáticos cache-first, imágenes stale-while-revalidate con
+  límite de 60, sin cachear HTML autenticado ni `/api`. El worker se registra
+  solo en producción y `/sw.js` se sirve con `Cache-Control: no-cache`.
+- SEO: `lib/site.ts` centraliza URL, nombre y descripción; `publicMetadata`
+  genera canonical, Open Graph y Twitter; `sitemap.ts` publica las rutas
+  públicas y las viviendas aprobadas con revalidación de una hora; `robots.ts`
+  bloquea panel, admin, API, acceso y offline. JSON-LD `Organization`, `WebSite`
+  y `SearchAction` en portada; `RealEstateListing` y `BreadcrumbList` en ficha.
+  Nueva imagen OG 1200×630 con Nunito y el lockup, sin chip de ubicación ni
+  adornos.
+- Accesibilidad: prueba con `@axe-core/playwright` y etiquetas WCAG 2.2 A/AA
+  sobre portada, catálogo, ficha, ingreso, registro, panel y administración.
+  Resultado inicial: 0 violaciones; no fue necesario corregir contraste, foco ni
+  nombres accesibles.
+- Rendimiento: medición con Lighthouse en escritorio y móvil; se marcó como
+  prioritaria la primera foto del catálogo y la galería de la ficha para mejorar
+  el LCP. Se añadió un esqueleto de carga propio de la ficha porque la
+  navegación mostraba el esqueleto del catálogo («Cargando viviendas…»).
+- E2E: Playwright con 16 pruebas de sitio público, acceso y paneles, PWA/SEO y
+  accesibilidad, servidor propio en el puerto 3100 y modo `E2E_PROD=1` contra el
+  build de producción. Fixture `prisma/seed-e2e.ts` con un anunciante que no es
+  `@demo.mihogar.co`, porque el catálogo de producción excluye a los anunciantes
+  demo; comandos `db:seed:e2e` y `db:seed:e2e:clean`, idempotentes.
+- CI: `.github/workflows/e2e.yml` con PostgreSQL 16, `db:push`, build, seed demo
+  más fixture y Playwright; publica el reporte HTML cuando falla.
+
+#### Impacto técnico y funcional
+
+El sitio se puede instalar como aplicación, abre una página de reintento cuando
+no hay red y conserva el catálogo y las imágenes ya visitadas sin guardar HTML
+privado. Las páginas públicas exponen metadatos canónicos, sitemap, robots y
+datos estructurados coherentes con el contenido visible; la ficha deja de
+mostrar el esqueleto del catálogo durante la navegación. La suite E2E y la
+medición con axe convierten la calidad en una puerta repetible en cada PR.
+
+No se modificaron contratos de API, servicios externos ni el esquema de Prisma;
+los cambios viven en `apps/web` y en el CI.
+
+#### Validación
+
+| Verificación                              | Resultado | Evidencia                                                                 |
+| ----------------------------------------- | --------- | ------------------------------------------------------------------------- |
+| `pnpm lint`                               | PASS      | Sin errores de ESLint                                                     |
+| `pnpm typecheck`                          | PASS      | `tsc --noEmit` sin errores                                                |
+| `pnpm test:run`                           | PASS      | 4 archivos, 17 pruebas                                                    |
+| `pnpm build`                              | PASS      | 38 rutas con Next.js 16.4.6                                               |
+| E2E en desarrollo                         | PASS      | 15 pruebas; la del service worker se omite porque solo corre en producción |
+| E2E en producción                         | PASS      | 16/16; el worker sirve `/offline` sin red                                 |
+| Accesibilidad axe (WCAG 2.2 AA)           | PASS      | 0 violaciones en 7 pantallas                                              |
+| Lighthouse escritorio, portada            | PASS      | 100 rendimiento, 100 accesibilidad, 100 buenas prácticas, 100 SEO         |
+| Lighthouse móvil, portada                 | PASS      | 91/100/100/100; TBT 370 ms y TTI 4.8 s                                    |
+| Lighthouse móvil, catálogo                | PASS      | 86/100/100/100; LCP 3.3 s (antes 79 y LCP 3.6 s)                          |
+| Lighthouse móvil, ficha                   | PASS      | 88-89/100/100/92; LCP 2.9 s                                               |
+| QA visual 1920/1440/390                   | PASS      | Portada, catálogo, ficha, acceso, panel, mensajes y administración         |
+| Sitemap, robots, manifest, OG e iconos    | PASS      | 200 con el tipo correcto; OG 1200×630 generada                            |
+
+#### Decisiones y documentación
+
+- El service worker se escribe a mano en lugar de añadir `next-pwa`: son menos
+  dependencias y permite excluir explícitamente HTML autenticado y `/api`. Las
+  páginas van a red primero para no mostrar contenido viejo o de otra sesión.
+- La página offline se guarda con `credentials: "omit"` para que la copia sea
+  idéntica para cualquier persona que use el equipo.
+- El fixture E2E no usa datos demo porque producción los excluye; es la única
+  forma de probar el catálogo real sin alterar la regla de negocio. Nunca se
+  ejecuta contra producción y se elimina con `db:seed:e2e:clean`.
+- El `webServer` de Playwright usa `pnpm exec next dev/start`; pasar `pnpm dev --
+  -H …` a la configuración enviaba el `--` literal a Next y el servidor no
+  arrancaba.
+- Las esperas asíncronas usan `expect.poll`; `waitForFunction` con una función
+  async devolvía un Promise truthy y no esperaba.
+- Lighthouse marca 92 en SEO en la ficha porque su auditor solo busca
+  `<meta name="description">` en `<head>`. Next inserta los metadatos dinámicos
+  cuando resuelve `generateMetadata` y desactiva el streaming para los bots que
+  exigen metadatos en el head (crawlers de Google, Bingbot, Twitterbot y
+  Slackbot). Se verificó la etiqueta en el DOM y el JSON-LD; no se desactiva el
+  streaming porque bloquearía el render percibido sin un beneficio medido.
+- Se consultaron las guías de Next.js 16 (`progressive-web-apps`,
+  `offline-support`, `json-ld`, `sitemap`, `robots`, `testing/playwright` y
+  `metadata`) y de Modern Web Guidance (`install-web-app`, `performance` y
+  `accessibility`).
+
+#### Limitaciones
+
+- Lighthouse se ejecutó en local con Chromium headless; no son datos de campo y
+  los puntajes móviles varían entre corridas. No se probaron dispositivos reales.
+- La accesibilidad se midió con axe; no sustituye una revisión con lector de
+  pantalla ni pruebas en Safari y Firefox.
+- El service worker se verificó en `localhost`; requiere HTTPS en el despliegue.
+- El E2E corre solo en Chromium y contra PostgreSQL local con datos sintéticos.
+- `Block` y `User.status = SUSPENDED` siguen sin flujo de administración: existen
+  en el esquema, pero ninguna pantalla permite usarlos.
+
 ## 5. Pendientes conocidos (sin registrar como terminados)
+
 
 - Bloqueos y suspensión de cuentas.
 - Rate limiting, cabeceras de seguridad y antiabuso.
 - Analítica avanzada, monetización y arrendamientos/contratos.
-- PWA, optimizaciones de SEO/rendimiento y E2E automatizados.
+- PWA, SEO técnico y E2E automatizados ya implementados en FRONT-003; quedan
+  optimizaciones de rendimiento con datos de campo (RUM) y pruebas en dispositivos
+  reales.
 - Migración incremental del dominio del frontend hacia `apps/api` (NestJS).
 - Estrategia de tiempo real para la mensajería (servicio gestionado o alojamiento compatible).
 - Asignación nominal de responsables y `.github/CODEOWNERS`.
