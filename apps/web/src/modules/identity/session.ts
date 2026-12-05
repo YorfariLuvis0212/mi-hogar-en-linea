@@ -11,6 +11,7 @@ export type SessionUser = {
   email: string;
   role: string;
   status: string;
+  image?: string | null;
   phone?: string | null;
 };
 
@@ -30,6 +31,7 @@ export async function getSession(): Promise<AppSession | null> {
       id: result.user.id,
       name: result.user.name,
       email: result.user.email,
+      image: result.user.image,
       role: String(result.user.role ?? "USER"),
       status: String(result.user.status ?? "ACTIVE"),
       phone: (result.user.phone as string | null | undefined) ?? null,

@@ -20,7 +20,13 @@ function safeRedirect(
   fallback = "/panel",
 ): string {
   if (typeof value !== "string") return fallback;
-  if (!value.startsWith("/") || value.startsWith("//")) return fallback;
+  if (
+    !value.startsWith("/") ||
+    value.startsWith("//") ||
+    value.includes("\\") ||
+    /[\u0000-\u001f]/.test(value)
+  )
+    return fallback;
   return value;
 }
 
@@ -80,7 +86,9 @@ export async function loginAction(
   }
 
   try {
-    await auth.api.signInEmail({ body: parsed.data });
+    await auth.api.signInEmail({
+      body: { ...parsed.data, rememberMe: formData.get("rememberMe") === "on" },
+    });
   } catch (error) {
     return { status: "error", message: authErrorMessage(error) };
   }
@@ -103,13 +111,43 @@ export async function updateProfileAction(
     return { status: "error", fieldErrors: toFieldErrors(parsed.error.issues) };
   }
 
-  await prisma.user.update({
-    where: { id: session.user.id },
-    data: { name: parsed.data.name, phone: parsed.data.phone || null },
-  });
+  const photoAction = formData.get("photoAction") ?? "keep";
+  const photo = formData.get("photo");
+  let image: string | null | undefined;
+  if (photoAction === "remove") {
+    image = null;
+  } else if (photoAction === "replace") {
+    if (
+      typeof photo !== "string" ||
+      photo.length > 160_000 ||
+      !/^data:image\/(?:webp;base64,UklGR|jpeg;base64,\/9j\/)[a-z\d+/=]+$/i.test(
+        photo,
+      )
+    ) {
+      return {
+        status: "error",
+        fieldErrors: { photo: ["Selecciona una imagen válida."] },
+      };
+    }
+    image = photo;
+  } else if (photoAction !== "keep") {
+    return { status: "error", message: "La acción de la foto no es válida." };
+  }
 
-  revalidatePath("/panel");
-  revalidatePath("/panel/perfil");
+  try {
+    await prisma.user.update({
+      where: { id: session.user.id },
+      data: { name: parsed.data.name, phone: parsed.data.phone || null, image },
+    });
+  } catch {
+    return {
+      status: "error",
+      message: "No pudimos guardar el perfil. Inténtalo de nuevo.",
+    };
+  }
+
+  revalidatePath("/panel", "layout");
+  revalidatePath("/admin", "layout");
 
   return { status: "success", message: "Perfil actualizado correctamente." };
 }

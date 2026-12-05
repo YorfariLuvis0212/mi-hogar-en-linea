@@ -1,19 +1,15 @@
 "use client";
 
-import * as React from "react";
-import { useActionState } from "react";
-import { CalendarClockIcon, MessageSquareIcon } from "lucide-react";
+import { useActionState, useState } from "react";
+import {
+  CalendarClockIcon,
+  ChevronDownIcon,
+  MessageSquareIcon,
+} from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { FormField } from "@/components/forms/form-field";
 import { SubmitButton } from "@/components/forms/submit-button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { initialFormState } from "@/lib/form";
@@ -25,24 +21,30 @@ export function PropertyContactPanel({ propertyId }: { propertyId: string }) {
     startConversationAction,
     initialFormState,
   );
+  const [visitDate, setVisitDate] = useState("");
+  const [visitTime, setVisitTime] = useState("");
   const [visitState, visitAction] = useActionState(
-    requestVisitAction,
+    async (previous: typeof initialFormState, form: FormData) => {
+      const result = await requestVisitAction(previous, form);
+      if (result.status === "success") {
+        setVisitDate("");
+        setVisitTime("");
+      }
+      return result;
+    },
     initialFormState,
   );
 
   return (
-    <div className="space-y-4">
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <MessageSquareIcon className="text-primary size-4" />
-            Enviar mensaje
-          </CardTitle>
-          <CardDescription>
-            La conversación es privada entre tú y el anunciante.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+    <div className="detail-contact-options">
+      <details name="contactar-vivienda" className="detail-contact-option">
+        <summary>
+          <MessageSquareIcon size={17} aria-hidden="true" />
+          Enviar mensaje
+          <ChevronDownIcon size={16} aria-hidden="true" />
+        </summary>
+        <div className="detail-option-body">
+          <p>La conversación es privada entre tú y el anunciante.</p>
           <form action={messageAction} className="space-y-3">
             <input type="hidden" name="propertyId" value={propertyId} />
             {messageState.message ? (
@@ -68,21 +70,19 @@ export function PropertyContactPanel({ propertyId }: { propertyId: string }) {
               Enviar mensaje
             </SubmitButton>
           </form>
-        </CardContent>
-      </Card>
+        </div>
+      </details>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <CalendarClockIcon className="text-primary size-4" />
-            Solicitar visita
-          </CardTitle>
-          <CardDescription>
-            Acuerda una fecha tentativa. Nunca compartas datos bancarios ni
-            realices pagos antes de ver el inmueble.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+      <details name="contactar-vivienda" className="detail-contact-option">
+        <summary>
+          <CalendarClockIcon size={17} aria-hidden="true" />
+          Solicitar visita
+          <ChevronDownIcon size={16} aria-hidden="true" />
+        </summary>
+        <div className="detail-option-body">
+          <p>
+            Propón un horario. Puedes confirmarlo por mensaje con el anunciante.
+          </p>
           <form action={visitAction} className="space-y-3">
             <input type="hidden" name="propertyId" value={propertyId} />
             {visitState.message ? (
@@ -94,13 +94,43 @@ export function PropertyContactPanel({ propertyId }: { propertyId: string }) {
                 <AlertDescription>{visitState.message}</AlertDescription>
               </Alert>
             ) : null}
-            <FormField
-              id="visit-date"
-              label="Fecha preferida"
-              error={visitState.fieldErrors?.scheduledAt?.[0]}
-            >
-              <Input id="visit-date" name="scheduledAt" type="datetime-local" />
-            </FormField>
+            <fieldset className="space-y-2">
+              <legend className="text-sm font-semibold">
+                Fecha y hora preferidas (opcional)
+              </legend>
+              <div className="grid grid-cols-2 gap-3">
+                <FormField
+                  id="visit-date"
+                  label="Fecha"
+                  error={visitState.fieldErrors?.visitDate?.[0]}
+                >
+                  <Input
+                    id="visit-date"
+                    name="visitDate"
+                    autoComplete="off"
+                    maxLength={10}
+                    placeholder="DD/MM/AAAA"
+                    value={visitDate}
+                    onChange={(event) => setVisitDate(event.target.value)}
+                  />
+                </FormField>
+                <FormField
+                  id="visit-time"
+                  label="Hora de Colombia"
+                  error={visitState.fieldErrors?.visitTime?.[0]}
+                >
+                  <Input
+                    id="visit-time"
+                    name="visitTime"
+                    autoComplete="off"
+                    maxLength={5}
+                    placeholder="HH:MM"
+                    value={visitTime}
+                    onChange={(event) => setVisitTime(event.target.value)}
+                  />
+                </FormField>
+              </div>
+            </fieldset>
             <FormField
               id="visit-notes"
               label="Notas (opcional)"
@@ -122,8 +152,8 @@ export function PropertyContactPanel({ propertyId }: { propertyId: string }) {
               Solicitar visita
             </SubmitButton>
           </form>
-        </CardContent>
-      </Card>
+        </div>
+      </details>
     </div>
   );
 }

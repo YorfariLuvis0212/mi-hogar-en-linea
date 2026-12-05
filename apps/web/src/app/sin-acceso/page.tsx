@@ -2,13 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LockIcon } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { buttonClasses } from "@/components/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
 
 export const metadata: Metadata = {
@@ -23,18 +22,22 @@ export default function NoAccessPage() {
           <span className="bg-muted text-muted-foreground flex size-10 items-center justify-center rounded-full">
             <LockIcon className="size-5" />
           </span>
-          <CardTitle className="text-lg">
+          <h1 className="text-lg font-semibold">
             No tienes acceso a esta sección
-          </CardTitle>
+          </h1>
           <CardDescription>
             Esta área está reservada para el equipo de administración de la
             plataforma.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Button render={<Link href="/panel" />} className="w-full">
+          <Link
+            href="/panel"
+            data-slot="button"
+            className={buttonClasses({ className: "w-full" })}
+          >
             Ir a mi panel
-          </Button>
+          </Link>
         </CardContent>
       </Card>
     </div>

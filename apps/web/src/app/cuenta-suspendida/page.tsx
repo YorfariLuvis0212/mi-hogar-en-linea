@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ShieldAlertIcon } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { buttonClasses } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -31,9 +31,13 @@ export default function SuspendedAccountPage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
-          <Button render={<Link href="/" />} variant="outline">
+          <Link
+            href="/"
+            data-slot="button"
+            className={buttonClasses({ variant: "outline" })}
+          >
             Volver al inicio
-          </Button>
+          </Link>
           <SignOutButton className="justify-center" />
         </CardContent>
       </Card>

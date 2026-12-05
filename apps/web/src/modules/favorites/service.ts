@@ -1,11 +1,19 @@
-import { prisma } from "@mh/database";
+import {
+  prisma,
+  type AvailabilityStatus,
+  type ModerationStatus,
+} from "@mh/database";
 import {
   LIST_INCLUDE,
   toListItem,
   type PropertyListItem,
 } from "@/modules/properties/service";
 
-export type FavoriteItem = PropertyListItem & { favoritedAt: string };
+export type FavoriteItem = PropertyListItem & {
+  favoritedAt: string;
+  availability: AvailabilityStatus;
+  moderationStatus: ModerationStatus;
+};
 
 /** Inmuebles guardados por el usuario, más recientes primero. */
 export async function listFavoritesForUser(
@@ -20,6 +28,8 @@ export async function listFavoritesForUser(
   return rows.map((row) => ({
     ...toListItem(row.property),
     favoritedAt: row.createdAt.toISOString(),
+    availability: row.property.availability,
+    moderationStatus: row.property.moderationStatus,
   }));
 }
 
@@ -36,4 +46,16 @@ export async function isFavorite(
 
 export async function countFavoritesForUser(userId: string): Promise<number> {
   return prisma.favorite.count({ where: { userId } });
+}
+
+export async function getSavedPropertyIds(
+  userId: string | undefined,
+  propertyIds: string[],
+): Promise<Set<string>> {
+  if (!userId || !propertyIds.length) return new Set();
+  const rows = await prisma.favorite.findMany({
+    where: { userId, propertyId: { in: propertyIds } },
+    select: { propertyId: true },
+  });
+  return new Set(rows.map((row) => row.propertyId));
 }

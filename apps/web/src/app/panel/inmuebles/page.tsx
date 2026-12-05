@@ -12,7 +12,7 @@ import {
 
 import { EmptyState } from "@/components/empty-state";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClasses } from "@/components/ui/button";
 import { formatCurrency } from "@/lib/format";
 import { requireSession } from "@/modules/identity/session";
 import { ArchivePropertyButton } from "@/modules/properties/archive-button";
@@ -48,7 +48,24 @@ export default async function PanelPropertiesPage({
   const updated = params.actualizado === "1";
 
   return (
-    <div className="space-y-4">
+    <div className="dash-stack">
+      <header className="dash-page-head">
+        <div>
+          <p className="section-kicker">Publicaciones</p>
+          <h1>Mis inmuebles</h1>
+          <p>
+            Revisa el estado de cada publicación y administra su disponibilidad.
+          </p>
+        </div>
+        <Link
+          href="/panel/inmuebles/nuevo"
+          data-slot="button"
+          className={buttonClasses()}
+        >
+          Publicar inmueble
+        </Link>
+      </header>
+
       {created || updated ? (
         <div className="border-primary/20 bg-primary/5 text-foreground rounded-lg border px-4 py-3 text-sm">
           {created
@@ -63,23 +80,24 @@ export default async function PanelPropertiesPage({
           title="Aún no has publicado inmuebles"
           description="Publica tu primer inmueble en arriendo y empieza a recibir mensajes de interesados."
           action={
-            <Button render={<Link href="/panel/inmuebles/nuevo" />}>
+            <Link
+              href="/panel/inmuebles/nuevo"
+              data-slot="button"
+              className={buttonClasses()}
+            >
               Publicar inmueble
-            </Button>
+            </Link>
           }
         />
       ) : (
-        <ul className="space-y-3">
+        <ul className="property-manage-list">
           {properties.map((property) => {
             const isPaused = property.availability === "PAUSED";
             const isArchived = property.moderationStatus === "ARCHIVED";
 
             return (
-              <li
-                key={property.id}
-                className="bg-card ring-foreground/10 flex flex-col gap-3 rounded-xl p-3 ring-1 sm:flex-row sm:items-center"
-              >
-                <div className="bg-muted relative aspect-4/3 w-full shrink-0 overflow-hidden rounded-lg sm:aspect-auto sm:size-24">
+              <li key={property.id} className="property-manage-item">
+                <div className="property-manage-photo">
                   {property.coverUrl ? (
                     <Image
                       src={property.coverUrl}
@@ -95,7 +113,7 @@ export default async function PanelPropertiesPage({
                   )}
                 </div>
 
-                <div className="min-w-0 flex-1 space-y-1">
+                <div className="property-manage-details">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <Badge
                       variant={
@@ -115,7 +133,7 @@ export default async function PanelPropertiesPage({
                         : PROPERTY_TYPE_LABELS[property.type]}
                     </Badge>
                   </div>
-                  <h3 className="line-clamp-1 font-medium">{property.title}</h3>
+                  <h3 className="font-semibold">{property.title}</h3>
                   <p className="text-muted-foreground text-sm">
                     {formatCurrency(property.price)} /mes ·{" "}
                     {property.neighborhood}, {property.city}
@@ -123,30 +141,28 @@ export default async function PanelPropertiesPage({
                   {property.moderationStatus === "REJECTED" &&
                   property.rejectionReason ? (
                     <p className="text-destructive text-xs">
-                      Motivo del rechazo: {property.rejectionReason}
+                      Observación de moderación: {property.rejectionReason}
                     </p>
                   ) : null}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-1 sm:justify-end">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    render={<Link href={`/propiedades/${property.id}`} />}
+                <div className="property-manage-actions">
+                  <Link
+                    href={`/propiedades/${property.id}`}
+                    data-slot="button"
+                    className={buttonClasses({ variant: "ghost", size: "sm" })}
                   >
                     <EyeIcon />
                     Ver
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    render={
-                      <Link href={`/panel/inmuebles/${property.id}/editar`} />
-                    }
+                  </Link>
+                  <Link
+                    href={`/panel/inmuebles/${property.id}/editar`}
+                    data-slot="button"
+                    className={buttonClasses({ variant: "ghost", size: "sm" })}
                   >
                     <PencilIcon />
                     Editar
-                  </Button>
+                  </Link>
 
                   {!isArchived && property.moderationStatus === "APPROVED" ? (
                     <form action={setPropertyAvailabilityAction}>

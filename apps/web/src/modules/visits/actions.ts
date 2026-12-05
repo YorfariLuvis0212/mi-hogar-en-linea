@@ -10,6 +10,8 @@ import { requireSession } from "@/modules/identity/session";
 const visitSchema = z.object({
   propertyId: z.string().min(1),
   scheduledAt: z.string().optional(),
+  visitDate: z.string().trim().optional(),
+  visitTime: z.string().trim().optional(),
   notes: z.string().trim().max(500, "Máximo 500 caracteres").optional(),
 });
 
@@ -22,6 +24,8 @@ export async function requestVisitAction(
   const parsed = visitSchema.safeParse({
     propertyId: formData.get("propertyId"),
     scheduledAt: formData.get("scheduledAt") || undefined,
+    visitDate: formData.get("visitDate") ?? undefined,
+    visitTime: formData.get("visitTime") ?? undefined,
     notes: formData.get("notes") || undefined,
   });
   if (!parsed.success) {
@@ -42,7 +46,39 @@ export async function requestVisitAction(
   }
 
   let scheduledAt: Date | null = null;
-  if (parsed.data.scheduledAt) {
+  const { visitDate, visitTime } = parsed.data;
+  if (visitDate || visitTime) {
+    const dateParts = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(visitDate ?? "");
+    if (!dateParts) {
+      return {
+        status: "error",
+        fieldErrors: { visitDate: ["Escribe la fecha como DD/MM/AAAA."] },
+      };
+    }
+    const [, day, month, year] = dateParts;
+    const localDate = year + "-" + month + "-" + day;
+    const midnight = new Date(localDate + "T00:00:00Z");
+    if (
+      Number.isNaN(midnight.getTime()) ||
+      midnight.toISOString().slice(0, 10) !== localDate
+    ) {
+      return {
+        status: "error",
+        fieldErrors: { visitDate: ["Escribe una fecha válida."] },
+      };
+    }
+    if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(visitTime ?? "")) {
+      return {
+        status: "error",
+        fieldErrors: {
+          visitTime: [
+            "Escribe la hora en formato de 24 horas, por ejemplo 15:30.",
+          ],
+        },
+      };
+    }
+    scheduledAt = new Date(localDate + "T" + visitTime + ":00-05:00");
+  } else if (parsed.data.scheduledAt) {
     const candidate = new Date(parsed.data.scheduledAt);
     if (Number.isNaN(candidate.getTime())) {
       return {

@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import { useActionState } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -10,12 +9,23 @@ import { SubmitButton } from "@/components/forms/submit-button";
 import { Input } from "@/components/ui/input";
 import { initialFormState } from "@/lib/form";
 import { registerAction } from "@/modules/identity/actions";
+import { PasswordInput } from "@/modules/identity/password-input";
 
 export function RegisterForm({ redirectTo }: { redirectTo: string }) {
   const [state, action] = useActionState(registerAction, initialFormState);
 
+  const [values, setValues] = React.useState({
+    name: "",
+    email: "",
+    phone: "",
+  });
+  const field = (key: keyof typeof values) => ({
+    value: values[key],
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
+      setValues({ ...values, [key]: e.target.value }),
+  });
   return (
-    <form action={action} className="space-y-4">
+    <form action={action} className="access-form">
       <input type="hidden" name="redirect" value={redirectTo} />
 
       {state.message ? (
@@ -29,7 +39,13 @@ export function RegisterForm({ redirectTo }: { redirectTo: string }) {
         label="Nombre completo"
         error={state.fieldErrors?.name?.[0]}
       >
-        <Input id="name" name="name" autoComplete="name" required />
+        <Input
+          id="name"
+          name="name"
+          {...field("name")}
+          autoComplete="name"
+          required
+        />
       </FormField>
 
       <FormField
@@ -40,6 +56,7 @@ export function RegisterForm({ redirectTo }: { redirectTo: string }) {
         <Input
           id="email"
           name="email"
+          {...field("email")}
           type="email"
           autoComplete="email"
           required
@@ -49,12 +66,13 @@ export function RegisterForm({ redirectTo }: { redirectTo: string }) {
       <FormField
         id="phone"
         label="Teléfono (opcional)"
-        hint="Se comparte solo cuando inicias una conversación."
+        hint="No aparece en la ficha pública."
         error={state.fieldErrors?.phone?.[0]}
       >
         <Input
           id="phone"
           name="phone"
+          {...field("phone")}
           type="tel"
           autoComplete="tel"
           placeholder="+57 300 000 0000"
@@ -67,29 +85,21 @@ export function RegisterForm({ redirectTo }: { redirectTo: string }) {
         hint="Mínimo 8 caracteres."
         error={state.fieldErrors?.password?.[0]}
       >
-        <Input
+        <PasswordInput
           id="password"
           name="password"
-          type="password"
           autoComplete="new-password"
           minLength={8}
           required
         />
       </FormField>
 
-      <SubmitButton className="w-full" pendingLabel="Creando cuenta…">
+      <SubmitButton
+        className="access-submit w-full"
+        pendingLabel="Creando cuenta…"
+      >
         Crear cuenta
       </SubmitButton>
-
-      <p className="text-muted-foreground text-center text-sm">
-        ¿Ya tienes cuenta?{" "}
-        <Link
-          href="/iniciar-sesion"
-          className="text-primary font-medium hover:underline"
-        >
-          Iniciar sesión
-        </Link>
-      </p>
     </form>
   );
 }

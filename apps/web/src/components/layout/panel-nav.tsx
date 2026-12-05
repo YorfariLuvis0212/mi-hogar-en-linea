@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation";
 import {
   Building2Icon,
   CalendarClockIcon,
+  FileTextIcon,
+  FlagIcon,
   HeartIcon,
   LayoutDashboardIcon,
   MessageSquareIcon,
@@ -13,8 +15,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import { cn } from "@/lib/utils";
-
 type NavItem = {
   href: string;
   label: string;
@@ -22,52 +22,106 @@ type NavItem = {
   adminOnly?: boolean;
 };
 
-const ITEMS: NavItem[] = [
-  { href: "/panel", label: "Resumen", icon: LayoutDashboardIcon },
-  { href: "/panel/inmuebles", label: "Mis inmuebles", icon: Building2Icon },
-  { href: "/panel/mensajes", label: "Mensajes", icon: MessageSquareIcon },
-  { href: "/panel/visitas", label: "Visitas", icon: CalendarClockIcon },
-  { href: "/panel/favoritos", label: "Favoritos", icon: HeartIcon },
-  { href: "/panel/perfil", label: "Perfil", icon: UserIcon },
+type NavGroup = {
+  label: string;
+  items: NavItem[];
+};
+
+const GROUPS: NavGroup[] = [
   {
-    href: "/admin",
-    label: "Administración",
-    icon: ShieldCheckIcon,
-    adminOnly: true,
+    label: "Gestión",
+    items: [
+      { href: "/panel", label: "Resumen", icon: LayoutDashboardIcon },
+      {
+        href: "/panel/inmuebles",
+        label: "Mis inmuebles",
+        icon: Building2Icon,
+      },
+      { href: "/panel/mensajes", label: "Mensajes", icon: MessageSquareIcon },
+      { href: "/panel/visitas", label: "Visitas", icon: CalendarClockIcon },
+      {
+        href: "/panel/arrendamientos",
+        label: "Arrendamientos",
+        icon: FileTextIcon,
+      },
+      { href: "/panel/favoritos", label: "Favoritos", icon: HeartIcon },
+    ],
+  },
+  {
+    label: "Cuenta",
+    items: [
+      { href: "/panel/perfil", label: "Perfil", icon: UserIcon },
+      {
+        href: "/admin",
+        label: "Administración",
+        icon: ShieldCheckIcon,
+        adminOnly: true,
+      },
+    ],
+  },
+];
+
+const ADMIN_GROUPS: NavGroup[] = [
+  {
+    label: "Operación",
+    items: [
+      { href: "/admin", label: "Resumen", icon: LayoutDashboardIcon },
+      {
+        href: "/admin/publicaciones",
+        label: "Publicaciones",
+        icon: Building2Icon,
+      },
+      { href: "/admin/reportes", label: "Reportes", icon: FlagIcon },
+    ],
   },
 ];
 
 function isActive(pathname: string, href: string): boolean {
-  if (href === "/panel") return pathname === "/panel";
+  if (href === "/panel" || href === "/admin") return pathname === href;
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function PanelNav({ isAdmin }: { isAdmin: boolean }) {
+export function PanelNav({
+  isAdmin,
+  mode = "panel",
+  onNavigate,
+}: {
+  isAdmin: boolean;
+  mode?: "panel" | "admin";
+  onNavigate?: () => void;
+}) {
   const pathname = usePathname();
-  const items = ITEMS.filter((item) => !item.adminOnly || isAdmin);
+  const adminMode = mode === "admin";
 
   return (
     <nav
-      className="flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible"
-      aria-label="Panel"
+      className="dash-nav"
+      aria-label={adminMode ? "Administración" : "Panel"}
     >
-      {items.map((item) => {
-        const active = isActive(pathname, item.href);
+      {(adminMode ? ADMIN_GROUPS : GROUPS).map((group) => {
+        const items = group.items.filter((item) => !item.adminOnly || isAdmin);
+        if (items.length === 0) return null;
+
         return (
-          <Link
-            key={item.href}
-            href={item.href}
-            aria-current={active ? "page" : undefined}
-            className={cn(
-              "flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-              active
-                ? "bg-primary text-primary-foreground"
-                : "text-muted-foreground hover:bg-muted hover:text-foreground",
-            )}
-          >
-            <item.icon className="size-4" />
-            {item.label}
-          </Link>
+          <div className="dash-nav-group" key={group.label}>
+            <p className="dash-nav-label">{group.label}</p>
+            {items.map((item) => {
+              const active = isActive(pathname, item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  data-active={active || undefined}
+                  className="dash-nav-link"
+                  onNavigate={onNavigate}
+                >
+                  <item.icon className="size-4" aria-hidden="true" />
+                  {item.label}
+                </Link>
+              );
+            })}
+          </div>
         );
       })}
     </nav>

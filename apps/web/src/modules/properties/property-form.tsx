@@ -1,13 +1,15 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { FormField } from "@/components/forms/form-field";
 import { SubmitButton } from "@/components/forms/submit-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { CurrencyInput } from "@/components/forms/currency-input";
+import { PhotoUploader } from "@/components/forms/photo-uploader";
 import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/native-select";
+import { FieldSelect } from "@/components/forms/field-select";
 import { Textarea } from "@/components/ui/textarea";
 import { initialFormState } from "@/lib/form";
 import {
@@ -65,12 +67,19 @@ export function PropertyForm({
   const action =
     mode === "create" ? createPropertyAction : updatePropertyAction;
   const [state, formAction] = useActionState(action, initialFormState);
+  const [processingPhotos, setProcessingPhotos] = useState(false);
 
   const errorFor = (field: keyof PropertyFormValues) =>
     state.fieldErrors?.[field]?.[0];
 
   return (
-    <form action={formAction} className="space-y-6">
+    <form
+      action={formAction}
+      className="property-editor"
+      onSubmit={(event) => {
+        if (processingPhotos) event.preventDefault();
+      }}
+    >
       {propertyId ? (
         <input type="hidden" name="propertyId" value={propertyId} />
       ) : null}
@@ -117,41 +126,36 @@ export function PropertyForm({
             />
           </FormField>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="property-editor-pair">
             <FormField
               id="type"
               label="Tipo de inmueble"
               error={errorFor("type")}
             >
-              <NativeSelect
+              <FieldSelect
                 id="type"
                 name="type"
                 defaultValue={values.type}
+                options={PROPERTY_TYPES.map((value) => ({
+                  value,
+                  label: PROPERTY_TYPE_LABELS[value],
+                }))}
                 required
-              >
-                {PROPERTY_TYPES.map((value) => (
-                  <option key={value} value={value}>
-                    {PROPERTY_TYPE_LABELS[value]}
-                  </option>
-                ))}
-              </NativeSelect>
+              />
             </FormField>
 
             <FormField
               id="price"
               label="Canon mensual (COP)"
-              hint="Monto en pesos colombianos."
+              hint="Escribe el monto en pesos; se muestra con separadores y dos decimales."
               error={errorFor("price")}
             >
-              <Input
+              <CurrencyInput
                 id="price"
                 name="price"
-                type="number"
-                min={1}
-                step={1000}
                 required
                 defaultValue={values.price}
-                placeholder="950000"
+                placeholder="950.000,00"
               />
             </FormField>
           </div>
@@ -162,7 +166,7 @@ export function PropertyForm({
         <CardHeader>
           <CardTitle className="text-base">Características</CardTitle>
         </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <CardContent className="property-editor-facts">
           <FormField
             id="bedrooms"
             label="Habitaciones"
@@ -219,7 +223,7 @@ export function PropertyForm({
           <CardTitle className="text-base">Ubicación</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="property-editor-pair">
             <FormField id="city" label="Ciudad" error={errorFor("city")}>
               <Input
                 id="city"
@@ -267,28 +271,30 @@ export function PropertyForm({
         <CardContent>
           <FormField
             id="imageUrls"
-            label="URLs de las imágenes"
-            hint="Una por línea. La primera se usa como portada. Máximo 20."
+            label="Fotografías de la vivienda"
             error={errorFor("imageUrls")}
           >
-            <Textarea
+            <PhotoUploader
               id="imageUrls"
               name="imageUrls"
-              rows={4}
+              aria-labelledby="imageUrls-label"
               defaultValue={values.imageUrls}
-              placeholder={
-                "https://ejemplo.com/foto1.jpg\nhttps://ejemplo.com/foto2.jpg"
-              }
+              onBusyChange={setProcessingPhotos}
             />
           </FormField>
         </CardContent>
       </Card>
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="property-editor-submit">
         <SubmitButton
+          disabled={processingPhotos}
           pendingLabel={mode === "create" ? "Publicando…" : "Guardando…"}
         >
-          {mode === "create" ? "Publicar inmueble" : "Guardar cambios"}
+          {processingPhotos
+            ? "Procesando fotografías…"
+            : mode === "create"
+              ? "Publicar inmueble"
+              : "Guardar cambios"}
         </SubmitButton>
         <p className="text-muted-foreground text-xs">
           Toda publicación pasa por revisión antes de ser visible al público.

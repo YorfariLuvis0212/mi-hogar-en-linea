@@ -1,10 +1,25 @@
-import { prisma, type Prisma } from "@mh/database";
+import { prisma, Prisma } from "@mh/database";
 import { PROPERTY_TYPES, type PropertyTypeValue } from "@mh/contracts";
+import { propertySearchTerms, type PropertySuggestion } from "./search-terms";
 
-/** Solo las publicaciones aprobadas y disponibles son visibles al público. */
-const PUBLIC_WHERE = {
+/**
+ * Solo las publicaciones aprobadas y disponibles son visibles al público.
+ *
+ * En desarrollo se muestran los inmuebles del seed para poder revisar el
+ * catálogo; en producción los usuarios de demostración quedan excluidos.
+ */
+const excludeDemoOwners = process.env.NODE_ENV === "production";
+const demoOwnerFilter: Prisma.UserWhereInput = excludeDemoOwners
+  ? { NOT: { email: { endsWith: "@demo.mihogar.co", mode: "insensitive" } } }
+  : {};
+
+export const PUBLIC_WHERE = {
   moderationStatus: "APPROVED",
   availability: "AVAILABLE",
+  owner: {
+    status: "ACTIVE",
+    ...demoOwnerFilter,
+  },
 } satisfies Prisma.PropertyWhereInput;
 
 export type PropertyListItem = {
@@ -29,6 +44,9 @@ export type PropertySearchFilters = {
   maxPrice?: number;
   bedrooms?: number;
   neighborhood?: string;
+  bathrooms?: number;
+  parking?: boolean;
+  sort?: string;
   page?: number;
   pageSize?: number;
 };
@@ -79,14 +97,6 @@ export function toListItem(row: {
 function buildWhere(filters: PropertySearchFilters): Prisma.PropertyWhereInput {
   const where: Prisma.PropertyWhereInput = { ...PUBLIC_WHERE };
 
-  if (filters.q) {
-    where.OR = [
-      { title: { contains: filters.q, mode: "insensitive" } },
-      { description: { contains: filters.q, mode: "insensitive" } },
-      { neighborhood: { contains: filters.q, mode: "insensitive" } },
-    ];
-  }
-
   if (
     filters.type &&
     (PROPERTY_TYPES as readonly string[]).includes(filters.type)
@@ -109,7 +119,124 @@ function buildWhere(filters: PropertySearchFilters): Prisma.PropertyWhereInput {
     where.neighborhood = { equals: filters.neighborhood, mode: "insensitive" };
   }
 
+  if (filters.bathrooms) where.bathrooms = { gte: filters.bathrooms };
+  if (filters.parking) where.parkingSpaces = { gt: 0 };
   return where;
+}
+
+function searchText(filters: PropertySearchFilters, terms: string[]) {
+  const type = PROPERTY_TYPES.find((value) => filters.type === value);
+  const scope = [
+    Prisma.sql`p."moderationStatus" = 'APPROVED' AND p.availability = 'AVAILABLE' AND u.status = 'ACTIVE'`,
+    excludeDemoOwners
+      ? Prisma.sql`u.email NOT ILIKE '%@demo.mihogar.co'`
+      : null,
+    type ? Prisma.sql`p.type = ${type}::"PropertyType"` : null,
+    filters.minPrice != null
+      ? Prisma.sql`p.price >= ${filters.minPrice}`
+      : null,
+    filters.maxPrice != null
+      ? Prisma.sql`p.price <= ${filters.maxPrice}`
+      : null,
+    filters.bedrooms ? Prisma.sql`p.bedrooms >= ${filters.bedrooms}` : null,
+    filters.bathrooms ? Prisma.sql`p.bathrooms >= ${filters.bathrooms}` : null,
+    filters.parking ? Prisma.sql`p."parkingSpaces" > 0` : null,
+    filters.neighborhood
+      ? Prisma.sql`lower(p.neighborhood) = lower(${filters.neighborhood})`
+      : null,
+  ].filter((part) => part !== null);
+  const accents = "áéíóúüñÁÉÍÓÚÜÑ";
+  const plain = "aeiouunaeiouun";
+  const phrase = terms.join(" ");
+  const lexemes = terms.map(
+    (term) => Prisma.sql`strpos(searchable, ${term}) > 0`,
+  );
+  const titleOrNeighborhood = terms.map(
+    (term) =>
+      Prisma.sql`strpos(headline, ${term}) > 0 OR strpos(sector, ${term}) > 0`,
+  );
+  return Prisma.sql`
+    WITH inventory AS (
+      SELECT p.id, p.title, p.neighborhood, p.price, p."publishedAt",
+        lower(translate(p.title, ${accents}, ${plain})) AS headline,
+        lower(translate(p.neighborhood, ${accents}, ${plain})) AS sector,
+        lower(translate(concat_ws(' ', p.title, p.neighborhood, p.city, p.description),
+          ${accents}, ${plain})) AS searchable
+      FROM properties p JOIN users u ON u.id = p."ownerId"
+      WHERE ${Prisma.join(scope, " AND ")}
+    ), matches AS (
+      SELECT id, title, neighborhood, price, "publishedAt",
+        CASE
+          WHEN headline = ${phrase} OR sector = ${phrase} THEN 0
+          WHEN strpos(headline, ${phrase}) > 0 OR strpos(sector, ${phrase}) > 0 THEN 1
+          WHEN (${Prisma.join(titleOrNeighborhood, ") AND (")}) THEN 2
+          ELSE 3
+        END AS relevance
+      FROM inventory WHERE ${Prisma.join(lexemes, " AND ")}
+    )
+  `;
+}
+
+const recentSearchOrder = Prisma.sql`"publishedAt" DESC NULLS LAST, id ASC`;
+const relevantSearchOrder = Prisma.sql`relevance ASC, ${recentSearchOrder}`;
+
+export async function suggestProperties(query: string) {
+  const terms = propertySearchTerms(query);
+  if (terms.join("").length < 2) return [];
+  const search = searchText({}, terms);
+  return prisma.$queryRaw<Omit<PropertySuggestion, "href">[]>`
+    ${search}
+    SELECT id, title, neighborhood, price::text FROM matches
+    ORDER BY ${relevantSearchOrder} LIMIT 5
+  `;
+}
+
+async function searchByText(
+  filters: PropertySearchFilters,
+  page: number,
+  pageSize: number,
+): Promise<PropertySearchResult> {
+  const terms = propertySearchTerms(filters.q ?? "");
+  if (!terms.length)
+    return { items: [], total: 0, page, pageSize, pageCount: 1 };
+
+  const order =
+    filters.sort === "menor-precio"
+      ? Prisma.sql`price ASC, id ASC`
+      : filters.sort === "mayor-precio"
+        ? Prisma.sql`price DESC, id ASC`
+        : filters.sort === "recientes"
+          ? recentSearchOrder
+          : relevantSearchOrder;
+  const search = searchText(filters, terms);
+  const [result] = await prisma.$queryRaw<
+    { ids: string[] | null; total: number }[]
+  >`
+    ${search},
+    result_page AS (
+      SELECT id, row_number() OVER (ORDER BY ${order}) AS position
+      FROM matches ORDER BY ${order}
+      LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}
+    )
+    SELECT (SELECT array_agg(id ORDER BY position) FROM result_page) AS ids,
+      (SELECT count(*)::int FROM matches) AS total
+  `;
+  const ids = result?.ids ?? [];
+  const total = result?.total ?? 0;
+  const rows = ids.length
+    ? await prisma.property.findMany({
+        where: { ...PUBLIC_WHERE, id: { in: ids } },
+        include: LIST_INCLUDE,
+      })
+    : [];
+  const entries = new Map(rows.map((row) => [row.id, toListItem(row)]));
+  return {
+    items: ids.flatMap((id) => entries.get(id) ?? []),
+    total,
+    page,
+    pageSize,
+    pageCount: Math.max(1, Math.ceil(total / pageSize)),
+  };
 }
 
 export async function searchProperties(
@@ -117,12 +244,18 @@ export async function searchProperties(
 ): Promise<PropertySearchResult> {
   const page = Math.max(1, filters.page ?? 1);
   const pageSize = Math.min(24, Math.max(1, filters.pageSize ?? 12));
+  if (filters.q) return searchByText(filters, page, pageSize);
   const where = buildWhere(filters);
 
   const [rows, total] = await Promise.all([
     prisma.property.findMany({
       where,
-      orderBy: [{ publishedAt: "desc" }, { createdAt: "desc" }],
+      orderBy:
+        filters.sort === "menor-precio"
+          ? [{ price: "asc" }, { id: "asc" }]
+          : filters.sort === "mayor-precio"
+            ? [{ price: "desc" }, { id: "asc" }]
+            : [{ publishedAt: "desc" }, { id: "asc" }],
       skip: (page - 1) * pageSize,
       take: pageSize,
       include: LIST_INCLUDE,
@@ -177,7 +310,7 @@ export type PropertyDetail = {
   viewsCount: number;
   publishedAt: string | null;
   images: { url: string; altText: string | null }[];
-  owner: { id: string; name: string };
+  owner: { id: string; name: string; image: string | null };
   /** Dirección exacta: solo para el propietario o un moderador. */
   addressLine: string | null;
 };
@@ -187,10 +320,10 @@ export async function getPropertyDetail(
   viewer?: { id: string; role: string } | null,
 ): Promise<PropertyDetail | null> {
   const row = await prisma.property.findUnique({
-    where: { id },
+    where: viewer ? { id } : { id, ...PUBLIC_WHERE },
     include: {
       media: { orderBy: { position: "asc" } },
-      owner: { select: { id: true, name: true } },
+      owner: { select: { id: true, name: true, image: true } },
     },
   });
 

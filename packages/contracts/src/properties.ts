@@ -58,11 +58,23 @@ export const propertySchema = z.object({
 
 export type PropertyInput = z.infer<typeof propertySchema>;
 
-/** Normaliza el campo de imágenes (URLs separadas por líneas o comas). */
+/**
+ * Normaliza el campo de imágenes.
+ *
+ * Acepta una URL por línea o varias separadas por comas. Las líneas que son
+ * data URLs se conservan completas: su coma inicial forma parte del recurso y
+ * no debe usarse como separador.
+ */
 export function parseImageUrls(raw: string | undefined): string[] {
   if (!raw) return [];
   return raw
-    .split(/[\n,]/)
+    .split(/\r?\n/)
+    .flatMap((line) => {
+      const value = line.trim();
+      if (!value) return [];
+      if (value.startsWith("data:")) return [value];
+      return value.split(",");
+    })
     .map((value) => value.trim())
     .filter((value) => value.length > 0)
     .slice(0, 20);

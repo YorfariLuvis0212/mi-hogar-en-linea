@@ -16,10 +16,13 @@
     "db:seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
+    "@animateicons/react": "^0.13.0",
     "@base-ui/react": "^1.9.0",
+    "@blobatar/react": "^2.7.0",
     "@mh/contracts": "workspace:*",
     "@mh/database": "workspace:*",
     "better-auth": "^1.7.27",
+    "blobatar": "^2.7.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cn": "^0.5.2",

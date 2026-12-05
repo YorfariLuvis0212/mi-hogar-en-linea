@@ -54,4 +54,13 @@ function Button({
   );
 }
 
-export { Button, buttonVariants };
+/**
+ * Estilos de botón para elementos que no deben ser `<button>` (por ejemplo,
+ * enlaces de navegación). `cn` resuelve los conflictos entre variantes, algo
+ * que `buttonVariants` por sí solo no hace.
+ */
+function buttonClasses(options: Parameters<typeof buttonVariants>[0] = {}) {
+  return cn(buttonVariants(options));
+}
+
+export { Button, buttonVariants, buttonClasses };

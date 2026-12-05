@@ -548,11 +548,209 @@ backend.
 
 Amplía el alcance registrado en `INIT-012`. El diseño en Figma cubre el frontend completo.
 
+### 2026-12-02 - FRONT-001 Rediseño integral del frontend público y paneles
+
+- Tipo: `feat`, `refactor`.
+- Dominio: Frontend (`apps/web`), identidad visual y experiencia.
+- Responsable: Erick Manuel Moreno Palacios (D3).
+- Referencia: rama `feat/frontend-navegacion-acceso`.
+- Estado: Implementado y validado localmente; pendiente de PR.
+
+#### Objetivo
+
+Reconstruir la experiencia completa de `apps/web` (sitio público, acceso, panel y
+administración) con una identidad propia y coherente, sin modificar el backend ni el
+modelo de datos.
+
+#### Cambios realizados
+
+- Identidad visual: lockup de la casita sonriente con el wordmark «Mi Hogar en Línea»,
+  tipografía única Nunito, paleta cálida con verdes apagados (`#2e6c4f`, `#faf7f1`,
+  `#e9f1e6`, `#f2ede3`) y radios unificados (`--radius-card`, `--radius-control`,
+  `--radius-chip`). Se eliminaron gradientes, blobs, orbes, chips flotantes, la bandera
+  del Chocó y los puntos amarillos parpadeantes.
+- Marca e iconos: favicon, `icon.png`, `apple-icon.png`, manifest PWA e imagen Open Graph
+  corregidos y verificados en 32/512/180 px y 192/512/maskable.
+- Navegación pública: header de tres columnas con navegación centrada, sin «Quibdó,
+  Chocó», menú móvil a partir de 60rem y botón «Publicar vivienda» sin saltos de línea.
+  `SiteChrome` oculta header y footer en `/ingresar`, `/registro`,
+  `/recuperar-contrasena`, `/panel` y `/admin`.
+- Portada y catálogo: hero editorial sin elementos flotantes, buscador con controles
+  personalizados, filtros por sector, cinco viviendas recientes en una fila desde 75rem,
+  tarjetas compactas y ficha con galería coherente para una o dos fotos.
+- Acceso: pantallas de login y registro sin chrome público, con `auth-box` de altura
+  estable (misma geometría en 390 y 1440), inputs personalizados (incluido el selector de
+  contraseña), «Volver al inicio» con contenedor redondeado y sin saltos entre formularios.
+- Panel: `DashboardShell` propio con sidebar, topbar y drawer móvil; panel, administración
+  y páginas de gestión sin aside ni footer públicos. Métricas reales de publicaciones,
+  mensajes, visitas y favoritos, y navegación de administración separada.
+- Publicación de inmuebles: carga de fotos por arrastrar y soltar o selector (sin campos
+  de URL), compresión en el navegador a WebP/JPEG, límite de 12 fotos, selección de
+  portada y previsualización; `bodySizeLimit` de server actions a 12 MB. El seed usa
+  fotografías de Unsplash con atribución y la allowlist de `verifiedPhoto` acepta data
+  URLs.
+- Precios: `CurrencyInput` con separador de miles y dos decimales; `formatCurrency`
+  muestra COP con decimales y se cubrió con pruebas.
+- Componentes y accesibilidad: todos los controles dejan de usar el aspecto nativo del
+  navegador; los enlaces con apariencia de botón usan `buttonClasses()` (en lugar de
+  anidar un `<button>` dentro de un `<Link>`), se corrigió la etiqueta del menú de cuenta
+  y se respetan `prefers-reduced-motion` y los estados de foco.
+- Documentación: se aplicaron las guías de Modern Web Guidance `css-layout`,
+  `responsive-design`, `motion`, `branded-select-styling` y `forms`.
+
+#### Impacto técnico y funcional
+
+El sitio público y los paneles quedan separados visual y estructuralmente: el chrome
+público no se renderiza en las rutas de acceso ni de gestión, y el panel usa su propio
+shell responsivo. La publicación de inmuebles ya no depende de URLs externas y funciona
+de extremo a extremo en el entorno local.
+
+La identidad y los componentes son reutilizables por el resto de `apps/web`; no se
+modificaron contratos de API, servicios del backend ni el esquema de Prisma.
+
+#### Validación
+
+| Verificación                      | Resultado | Evidencia                                                                                       |
+| --------------------------------- | --------- | ----------------------------------------------------------------------------------------------- |
+| `pnpm --filter @mh/web lint`      | PASS      | Sin errores de ESLint                                                                           |
+| `pnpm --filter @mh/web typecheck` | PASS      | `tsc --noEmit` sin errores                                                                      |
+| `pnpm --filter @mh/web test:run`  | PASS      | 4 archivos, 13 pruebas                                                                          |
+| `pnpm --filter @mh/web build`     | PASS      | 32 rutas generadas                                                                              |
+| QA visual 390/912/1440/1920       | PASS      | Sin desbordamiento horizontal en portada, catálogo, ficha, acceso, panel y páginas informativas |
+| Carga de fotos                    | PASS      | 2 fotos comprimidas a WebP, data URLs persistidas y visibles al editar                          |
+| Panel y administración            | PASS      | Sin chrome público, drawer móvil de 304 px y menú de cuenta operativo                           |
+| `pnpm db:seed`                    | PASS      | 5 viviendas aprobadas visibles                                                                  |
+
+#### Decisiones y documentación
+
+- Las fotos se guardan como data URLs en `PropertyMedia.url` mientras no exista un
+  endpoint de subida; el límite de 12 MB cubre el caso de demostración. Cuando el backend
+  exponga almacenamiento, el componente solo debe cambiar el destino de la carga.
+- Se retiró la dependencia `border-beam`: el aviso de «Mensaje enviado» usa check y texto,
+  coherente con la prohibición de efectos decorativos tipo IA.
+- Los enlaces de navegación se renderizan como `<a>` reales con estilos de botón para
+  conservar semántica y accesibilidad.
+
+#### Limitaciones
+
+- QA ejecutado con Chrome headless en Windows; no se probaron Safari, Firefox ni lectores
+  de pantalla reales.
+- No hay E2E automatizado; la validación de flujos se hizo con scripts de Puppeteer
+  temporales.
+
+### 2026-12-03 - FRONT-002 Moderación, búsqueda y administración
+
+- Tipo: `feat`, `fix`.
+- Dominio: Frontend (`apps/web`), administración, catálogo y experiencia.
+- Responsable: Erick Manuel Moreno Palacios (D3).
+- Referencia: rama `feat/frontend-moderacion-busqueda`.
+- Estado: Implementado y validado localmente; pendiente de PR.
+
+#### Objetivo
+
+Completar la segunda fase del rediseño con la operación real de administración, la
+búsqueda con sugerencias y el orden del catálogo, y el cierre de los flujos de
+reportes, visitas, perfil y responsive, sin modificar el backend ni el esquema.
+
+#### Cambios realizados
+
+- Moderación: bandejas de publicaciones y reportes en `/admin` con pestañas por
+  estado, búsqueda, conteos y paginación; detalle de publicación con fotos, datos
+  del anunciante e historial de decisiones. Aprobar publica y notifica al
+  propietario; rechazar o retirar exige un motivo de al menos 10 caracteres y
+  conserva `rejectionReason`; retirar una publicación aprobada la oculta y permite
+  corregirla. Las transiciones usan `updatedAt` como versión para evitar decisiones
+  sobre datos desactualizados y registran `AuditLog` y `Notification`.
+- Reportes: formulario público en la ficha con motivo y descripción, un solo
+  reporte activo por vivienda y usuario, y bloqueo de reportes sobre la propia
+  publicación. La bandeja muestra la vivienda reportada como título y el motivo
+  como subtítulo; el detalle separa «Motivo» y «Descripción», permite marcar en
+  revisión, resolver o descartar, y conserva el historial.
+- Analítica: periodos de 7, 30 y 90 días, comparación con el periodo anterior,
+  actividad por fecha con tabla accesible y oferta visible por barrio. El gráfico
+  usa reglas posicionadas en lugar de gradientes.
+- Búsqueda: combobox en la barra de navegación con sugerencias a partir de dos
+  caracteres (título, barrio, ciudad y descripción), búsqueda sin tildes,
+  navegación con flechas, `Escape`, `Enter` y cierre al perder el foco. Nuevo
+  endpoint `GET /api/inmuebles/sugerencias` con límite de cinco resultados.
+- Catálogo: orden por relevancia, más recientes, menor precio y mayor precio;
+  filtros aplicados como enlaces removibles; hoja de filtros móvil con precio
+  mínimo y máximo; limpieza de parámetros vacíos y redirección a la última página
+  válida.
+- Panel: resumen con mensajes no leídos reales (consulta sobre todos los mensajes,
+  no solo el último), próximas visitas confirmadas y acciones de aceptar,
+  rechazar, cancelar y completar visitas. Perfil con foto comprimida en el
+  navegador (384 px, WebP/JPEG, validación estricta) y guardado condicionado.
+- Ficha y tarjetas: galería coherente para una o dos fotos, panel de contacto con
+  reporte y tarjetas compactas reutilizadas en portada, catálogo y favoritos.
+- Marca y acceso: logo regenerado a 640×276 WebP (52 KB) para que el optimizador
+  entregue 256/384 px en lugar de una fuente pequeña; `auth-box` con altura mínima
+  compartida para que login y registro conserven la misma geometría en 390 y 1440.
+- Responsive y componentes: revisión a 1920, 1440 y 390, drawer de administración,
+  hoja de filtros, diálogos y menús con radios y foco coherentes. Se mantuvieron
+  las guías de Modern Web Guidance `css-layout`, `responsive-design`, `motion`,
+  `branded-select-styling` y `forms`.
+
+#### Impacto técnico y funcional
+
+La administración deja de ser una vista de consulta y pasa a operar las bandejas:
+las decisiones de moderación y reportes actualizan el estado, dejan auditoría y
+notifican al propietario. La búsqueda pública gana sugerencias sin tildes y el
+catálogo conserva filtros y orden en la URL, con estados vacíos y paginación
+coherentes. El panel muestra conteos reales y permite responder visitas, y el
+perfil admite foto sin depender de un servicio de subida.
+
+No se modificaron contratos de API, servicios externos ni el esquema de Prisma;
+los cambios viven en `apps/web` y en las server actions del frontend.
+
+#### Validación
+
+| Verificación                      | Resultado | Evidencia                                                                                      |
+| --------------------------------- | --------- | ---------------------------------------------------------------------------------------------- |
+| `pnpm --filter @mh/web lint`      | PASS      | Sin errores de ESLint                                                                          |
+| `pnpm --filter @mh/web typecheck` | PASS      | `tsc --noEmit` sin errores                                                                     |
+| `pnpm --filter @mh/web test:run`  | PASS      | 4 archivos, 17 pruebas                                                                         |
+| `pnpm --filter @mh/web build`     | PASS      | 35 rutas generadas con Next.js 16.4.6                                                          |
+| QA visual 1920/1440/390           | PASS      | Sin desbordes, errores de consola ni peticiones fallidas en portada, catálogo, panel y admin   |
+| Búsqueda y catálogo               | PASS      | Sugerencias con dos caracteres, orden, `precioMax`, filtros removibles y estado vacío          |
+| Filtros móviles                   | PASS      | Hoja «Filtros y búsqueda», precio máximo aplicado y botón siempre alcanzable                   |
+| Moderación y reportes             | PASS      | Bandejas, detalle, historial y formularios de decisión operativos en 1440 y 390                |
+| Acceso y logo                     | PASS      | Login y registro con la misma geometría en 390/1440; logo servido a 256 px para el slot de 185 |
+| Panel, perfil y visitas           | PASS      | Resumen, foto de perfil, próximas visitas y acciones de visita renderizados sin desbordes      |
+
+#### Decisiones y documentación
+
+- Retirar una publicación se persiste como `REJECTED` porque el esquema no tiene un
+  estado `WITHDRAWN`; el motivo queda en `rejectionReason` y el propietario puede
+  corregir y reenviar. Las transiciones se protegen con `updatedAt` y el estado
+  esperado para no pisar cambios de otro moderador.
+- La bandeja de reportes usa el título de la vivienda como asunto y el motivo como
+  subtítulo; el detalle separa motivo y descripción para que la decisión no dependa
+  de un único bloque de texto.
+- El `auth-box` comparte una altura mínima de 24.25rem para que alternar entre
+  login y registro no mueva el formulario ni los enlaces de recursos.
+- El logo se sirve desde un WebP de 640×276 y `sizes="185px"`; así el navegador
+  recibe 256 px en DPR 1 y 384 px en DPR 2, sin volver a la fuente pequeña anterior.
+- La búsqueda se resuelve en SQL sobre una versión sin tildes de título, barrio,
+  ciudad y descripción; el mínimo de dos caracteres y el límite de cinco mantienen
+  la respuesta rápida y evitan sugerencias ruidosas.
+
+#### Limitaciones
+
+- QA ejecutado con Chrome headless en Windows; no se probaron Safari, Firefox ni
+  lectores de pantalla reales.
+- No hay E2E automatizado; la validación de flujos se hizo con scripts de Puppeteer
+  temporales.
+- Las fotos siguen guardándose como data URLs mientras no exista un endpoint de
+  subida; el límite de 12 MB cubre el caso de demostración.
+- La analítica usa los datos sintéticos del seed y no incluye exportación ni series
+  históricas más allá de 90 días.
+
 ## 5. Pendientes conocidos (sin registrar como terminados)
 
-- Panel de administración y moderación, reportes y bloqueos.
+- Bloqueos y suspensión de cuentas.
 - Rate limiting, cabeceras de seguridad y antiabuso.
-- Analítica operativa, monetización y arrendamientos/contratos.
+- Analítica avanzada, monetización y arrendamientos/contratos.
 - PWA, optimizaciones de SEO/rendimiento y E2E automatizados.
 - Migración incremental del dominio del frontend hacia `apps/api` (NestJS).
 - Estrategia de tiempo real para la mensajería (servicio gestionado o alojamiento compatible).
