@@ -1,15 +1,30 @@
 "use client";
+
 import Image from "next/image";
-import { Blobatar } from "@blobatar/react";
 
 const avatarHues = [148, 170, 187, 208, 52] as const;
+
+export function avatarInitials(name: string) {
+  const parts = name
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .filter((part) => /[\p{L}\p{N}]/u.test(part));
+  if (parts.length === 0) return "?";
+  const first = parts[0]?.[0] ?? "";
+  const last = parts.length > 1 ? (parts[parts.length - 1]?.[0] ?? "") : "";
+  return (first + last).toLocaleUpperCase("es-CO");
+}
+
 export function AppAvatar({
   seed,
+  name,
   label,
   size = 40,
   photo,
 }: {
   seed: string;
+  name?: string;
   label: string;
   size?: number;
   photo?: string;
@@ -26,15 +41,23 @@ export function AppAvatar({
         src={photo}
       />
     );
+
+  const display = name || label;
   return (
-    <Blobatar
-      name={seed}
-      size={size}
-      background="squircle"
-      hue={hue}
-      tone={0.34}
-      alt={label}
-      className="app-avatar"
-    />
+    <span
+      className="app-avatar app-avatar-fallback"
+      style={{
+        width: size,
+        height: size,
+        fontSize: Math.max(11, Math.round(size * 0.36)),
+        background: `hsl(${hue} 25% 89%)`,
+        color: `hsl(${hue} 28% 27%)`,
+      }}
+      aria-hidden={label ? undefined : true}
+      aria-label={label || undefined}
+      role={label ? "img" : undefined}
+    >
+      {avatarInitials(display)}
+    </span>
   );
 }

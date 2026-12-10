@@ -47,6 +47,7 @@ export default async function MessagesPage() {
                 >
                   <AppAvatar
                     seed={contact?.id ?? conversation.id}
+                    name={contact?.name ?? "Participante"}
                     label=""
                     size={44}
                     photo={verifiedPhoto(contact?.image ?? null)?.src}

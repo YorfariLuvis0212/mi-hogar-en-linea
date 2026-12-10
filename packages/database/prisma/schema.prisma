@@ -26,6 +26,17 @@ enum AccountStatus {
   DELETED
 }
 
+enum AccountType {
+  PERSON
+  AGENCY
+}
+
+enum AccountIntent {
+  RENT
+  LIST
+  BOTH
+}
+
 model User {
   id            String        @id
   name          String
@@ -35,6 +46,20 @@ model User {
   role          Role          @default(USER)
   status        AccountStatus @default(ACTIVE)
   phone         String?
+
+  // Perfil público y de confianza. Los datos de empresa solo aplican a AGENCY.
+  accountType    AccountType   @default(PERSON)
+  intent         AccountIntent @default(BOTH)
+  legalName      String?
+  nit            String?
+  companyAddress String?
+  bio            String?
+  city           String?
+  neighborhood   String?
+  verifiedAt     DateTime?
+  statusReason   String?
+  termsAcceptedAt DateTime?
+
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
 
@@ -54,6 +79,7 @@ model User {
   leasesAsTenant Lease[]      @relation("LeaseTenant")
   leasesAsOwner  Lease[]      @relation("LeaseOwner")
 
+  @@index([status, accountType])
   @@map("users")
 }
 
@@ -427,5 +453,6 @@ model AuditLog {
 
   @@index([entity, entityId])
   @@index([actorId])
+  @@index([createdAt])
   @@map("audit_logs")
 }

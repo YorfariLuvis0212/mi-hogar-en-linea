@@ -1,6 +1,6 @@
 "use client";
 
-import { AppAvatar } from "@/components/ui/app-avatar";
+import { AppAvatar, avatarInitials } from "@/components/ui/app-avatar";
 import Link from "next/link";
 import {
   HeartIcon,
@@ -34,7 +34,7 @@ export function UserMenu({ name, email, seed, photo }: UserMenuProps) {
         render={
           <button
             type="button"
-            aria-label="Menú de cuenta"
+            aria-label={`${avatarInitials(name)}, menú de cuenta`}
             className={buttonClasses({
               variant: "ghost",
               size: "icon",
@@ -43,7 +43,13 @@ export function UserMenu({ name, email, seed, photo }: UserMenuProps) {
           />
         }
       >
-        <AppAvatar photo={photo} seed={seed} label={name} size={36} />
+        <AppAvatar
+          photo={photo}
+          seed={seed}
+          name={name}
+          label={name}
+          size={36}
+        />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60">
         <DropdownMenuLabel className="flex flex-col gap-0.5 normal-case">

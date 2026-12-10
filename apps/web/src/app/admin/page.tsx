@@ -1,4 +1,12 @@
-import { ArrowRight, Building2, Eye, Flag } from "lucide-react";
+import {
+  ArrowRight,
+  BadgeCheck,
+  Building2,
+  Eye,
+  Flag,
+  ShieldAlert,
+  Users,
+} from "lucide-react";
 import Link from "next/link";
 
 import {
@@ -41,6 +49,24 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
       total: analytics.visible,
       href: "/inmuebles",
       icon: Eye,
+    },
+    {
+      label: "Cuentas registradas",
+      total: data.userCount,
+      href: "/admin/usuarios",
+      icon: Users,
+    },
+    {
+      label: "Inmobiliarias por verificar",
+      total: data.pendingAgencies,
+      href: "/admin/usuarios?tipo=por-verificar",
+      icon: BadgeCheck,
+    },
+    {
+      label: "Cuentas suspendidas",
+      total: data.suspendedCount,
+      href: "/admin/usuarios?estado=suspendidas",
+      icon: ShieldAlert,
     },
   ];
 

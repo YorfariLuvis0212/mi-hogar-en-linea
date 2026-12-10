@@ -475,6 +475,145 @@
   font-weight: 800;
 }
 
+.access-choice {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.access-choice legend {
+  margin-bottom: 0.45rem;
+  font-size: 0.86rem;
+  font-weight: 800;
+}
+
+.access-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.access-choice-card {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding: 0.7rem;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-control);
+  background: var(--surface-card);
+  cursor: pointer;
+  transition:
+    border-color 150ms ease-out,
+    background-color 150ms ease-out;
+}
+
+.access-choice-card:has(input:checked) {
+  border-color: var(--action-primary);
+  background: var(--brand-sage);
+}
+
+.access-choice-card:has(input:focus-visible) {
+  outline: 2px solid var(--action-primary);
+  outline-offset: 2px;
+}
+
+.access-choice-card svg {
+  flex: none;
+  margin-top: 0.15rem;
+  color: var(--action-primary);
+}
+
+.access-choice-card strong,
+.access-choice-card small {
+  display: block;
+}
+
+.access-choice-card strong {
+  font-size: 0.88rem;
+}
+
+.access-choice-card small {
+  margin-top: 0.1rem;
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  line-height: 1.35;
+}
+
+.access-choice-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.access-choice-pill {
+  display: inline-flex;
+  min-height: 2.4rem;
+  align-items: center;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-control);
+  background: var(--surface-card);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease-out,
+    background-color 150ms ease-out,
+    color 150ms ease-out;
+}
+
+.access-choice-pill:has(input:checked) {
+  border-color: var(--action-primary);
+  background: var(--action-primary);
+  color: var(--primary-foreground);
+}
+
+.access-choice-pill:has(input:focus-visible) {
+  outline: 2px solid var(--action-primary);
+  outline-offset: 2px;
+}
+
+.access-agency-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+
+.access-terms {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.access-terms [data-slot="checkbox"] {
+  margin-top: 0.15rem;
+}
+
+.access-terms a {
+  color: var(--action-primary);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.access-field-error {
+  margin: 0;
+  color: var(--destructive);
+  font-size: 0.8rem;
+}
+
+@media (max-width: 35rem) {
+  .access-choice-grid,
+  .access-agency-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .access-resources {
   display: flex;
   flex-wrap: wrap;
