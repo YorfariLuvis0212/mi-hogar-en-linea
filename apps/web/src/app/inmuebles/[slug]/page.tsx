@@ -201,6 +201,7 @@ export default async function Detail({
             <div className="owner">
               <AppAvatar
                 seed={p.owner.id}
+                name={p.owner.name}
                 photo={verifiedPhoto(p.owner.image)?.src}
                 label={"Avatar de " + p.owner.name}
                 size={34}

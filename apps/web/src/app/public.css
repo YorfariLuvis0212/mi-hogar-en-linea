@@ -1785,6 +1785,15 @@ h4 {
   border-radius: 24%;
   object-fit: cover;
 }
+.app-avatar-fallback {
+  display: grid;
+  place-items: center;
+  border-radius: 24%;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  user-select: none;
+}
 .profile-content {
   display: grid;
   gap: 1.25rem;

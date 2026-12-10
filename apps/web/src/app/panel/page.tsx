@@ -254,7 +254,7 @@ export default async function PanelPage() {
                       <Link
                         className="dash-notif-link"
                         href={item.link}
-                        aria-label={`Abrir: ${item.title}`}
+                        aria-label={`Ver: ${item.title}`}
                       >
                         Ver
                         <ChevronRightIcon size={15} aria-hidden="true" />

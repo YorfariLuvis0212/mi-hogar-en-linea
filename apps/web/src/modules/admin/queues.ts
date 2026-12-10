@@ -276,11 +276,32 @@ export async function loadAdminOverview() {
   const activeReports: Prisma.ReportWhereInput = {
     status: { in: ["OPEN", "REVIEWING"] },
   };
-  const [pendingCount, reportCount, publications, reports] = await Promise.all([
+  const [
+    pendingCount,
+    reportCount,
+    publications,
+    reports,
+    userCount,
+    pendingAgencies,
+    suspendedCount,
+  ] = await Promise.all([
     prisma.property.count({ where: pending }),
     prisma.report.count({ where: activeReports }),
     publicationRows(pending, 4, 0, "asc"),
     reportRows(activeReports, 4, 0, "asc"),
+    prisma.user.count(),
+    prisma.user.count({
+      where: { accountType: "AGENCY", verifiedAt: null, status: "ACTIVE" },
+    }),
+    prisma.user.count({ where: { status: "SUSPENDED" } }),
   ]);
-  return { pendingCount, reportCount, publications, reports };
+  return {
+    pendingCount,
+    reportCount,
+    publications,
+    reports,
+    userCount,
+    pendingAgencies,
+    suspendedCount,
+  };
 }

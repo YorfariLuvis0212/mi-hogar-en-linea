@@ -50,6 +50,7 @@ export default async function ConversationPage({
           {contact && (
             <AppAvatar
               seed={contact.id}
+              name={contact.name}
               label=""
               size={44}
               photo={verifiedPhoto(contact.image)?.src}

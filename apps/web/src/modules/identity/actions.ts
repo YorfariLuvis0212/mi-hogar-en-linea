@@ -12,6 +12,7 @@ import {
 
 import { auth } from "@/lib/auth";
 import { toFieldErrors, type FormState } from "@/lib/form";
+import { recordAudit } from "@/modules/audit/service";
 import { requireSession } from "@/modules/identity/session";
 
 /** Evita redirecciones abiertas: solo acepta rutas relativas internas. */
@@ -53,20 +54,62 @@ export async function registerAction(
     email: formData.get("email"),
     phone: formData.get("phone"),
     password: formData.get("password"),
+    accountType: formData.get("accountType"),
+    intent: formData.get("intent"),
+    legalName: formData.get("legalName"),
+    nit: formData.get("nit"),
+    acceptedTerms: formData.get("acceptedTerms"),
   });
 
   if (!parsed.success) {
     return { status: "error", fieldErrors: toFieldErrors(parsed.error.issues) };
   }
 
-  const { name, email, phone, password } = parsed.data;
+  const {
+    name,
+    email,
+    phone,
+    password,
+    accountType,
+    intent,
+    legalName,
+    nit,
+  } = parsed.data;
 
+  let userId: string | null = null;
   try {
-    await auth.api.signUpEmail({
+    const result = await auth.api.signUpEmail({
       body: { name, email, password, phone: phone || undefined },
     });
+    userId = result.user?.id ?? null;
   } catch (error) {
     return { status: "error", message: authErrorMessage(error) };
+  }
+
+  // El perfil se completa después del alta: si esta escritura fallara, la
+  // cuenta sigue siendo válida y la persona puede terminarlo en /panel/perfil.
+  if (userId) {
+    try {
+      await prisma.user.update({
+        where: { id: userId },
+        data: {
+          accountType,
+          intent,
+          legalName: legalName || null,
+          nit: nit || null,
+          termsAcceptedAt: new Date(),
+        },
+      });
+      await recordAudit({
+        actorId: userId,
+        action: "USER_REGISTERED",
+        entity: "User",
+        entityId: userId,
+        metadata: { accountType, intent },
+      });
+    } catch (error) {
+      console.error("No se pudo completar el perfil inicial:", error);
+    }
   }
 
   redirect(safeRedirect(formData.get("redirect")));
@@ -105,6 +148,14 @@ export async function updateProfileAction(
   const parsed = updateProfileSchema.safeParse({
     name: formData.get("name"),
     phone: formData.get("phone"),
+    accountType: formData.get("accountType"),
+    intent: formData.get("intent"),
+    legalName: formData.get("legalName"),
+    nit: formData.get("nit"),
+    companyAddress: formData.get("companyAddress"),
+    bio: formData.get("bio"),
+    city: formData.get("city"),
+    neighborhood: formData.get("neighborhood"),
   });
 
   if (!parsed.success) {
@@ -135,9 +186,25 @@ export async function updateProfileAction(
   }
 
   try {
+    const isAgency = parsed.data.accountType === "AGENCY";
     await prisma.user.update({
       where: { id: session.user.id },
-      data: { name: parsed.data.name, phone: parsed.data.phone || null, image },
+      data: {
+        name: parsed.data.name,
+        phone: parsed.data.phone || null,
+        image,
+        accountType: parsed.data.accountType,
+        intent: parsed.data.intent,
+        legalName: isAgency ? parsed.data.legalName || null : null,
+        nit: isAgency ? parsed.data.nit || null : null,
+        companyAddress: isAgency ? parsed.data.companyAddress || null : null,
+        bio: parsed.data.bio || null,
+        city: parsed.data.city || null,
+        neighborhood: parsed.data.neighborhood || null,
+        // Al dejar de ser inmobiliaria se pierde la verificación: el perfil
+        // cambia de naturaleza y debe revisarse de nuevo si vuelve a serlo.
+        ...(isAgency ? {} : { verifiedAt: null }),
+      },
     });
   } catch {
     return {

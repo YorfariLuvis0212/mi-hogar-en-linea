@@ -858,10 +858,120 @@ los cambios viven en `apps/web` y en el CI.
 - `Block` y `User.status = SUSPENDED` siguen sin flujo de administración: existen
   en el esquema, pero ninguna pantalla permite usarlos.
 
+### 2026-12-09 — FRONT-004 Administración de cuentas y perfiles ampliados
+
+- Tipo: `feat`, `security`, `migration`, `docs`.
+- Dominio: Frontend (`apps/web`), identidad, administración y datos.
+- Responsable: Erick Manuel Moreno Palacios (D3).
+- Referencia: rama `feat/dashboard-admin-usuarios`.
+- Estado: Implementado y validado localmente; pendiente de PR.
+
+#### Objetivo
+
+Completar la administración de cuentas con un directorio operativo, una ficha en modal
+y acciones de suspensión, verificación y rol; ampliar el registro y el perfil con los
+datos que administración necesita para distinguir personas, inmobiliarias e
+intenciones, sin cambiar los contratos de la API.
+
+#### Cambios realizados
+
+- Datos: enums `AccountType` (`PERSON|AGENCY`) y `AccountIntent` (`RENT|LIST|BOTH`);
+  campos `accountType`, `intent`, `legalName`, `nit`, `companyAddress`, `bio`, `city`,
+  `neighborhood`, `verifiedAt`, `statusReason` y `termsAcceptedAt` en `User`; índices
+  `[status, accountType]` y `[createdAt]` en auditoría. Migración aditiva
+  `20261209120000_account_profiles`, validada sobre una base vacía junto con la
+  migración inicial.
+- Contratos: tipos e intenciones, validación de datos comerciales y términos, etiquetas
+  compartidas y esquemas `setUserStatusSchema`, `setUserVerificationSchema` y
+  `setRoleSchema`.
+- Registro, perfil y `/panel/perfil`: tipo de cuenta, intención, datos de empresa,
+  presentación, ciudad/barrio, aceptación de términos y visualización de verificación
+  y estado. Al volver de inmobiliaria a persona se limpia `verifiedAt` y se retiran los
+  datos comerciales.
+- Administración: directorio `/admin/usuarios` con búsqueda por nombre, correo,
+  teléfono o NIT, filtros por estado y tipo, conteos, paginación y aviso de
+  inmobiliarias pendientes; ficha en modal con enlace profundo `?usuario=`, datos de
+  contacto, empresa, presentación, actividad, publicaciones, arrendamientos, sesiones e
+  historial.
+- Acciones: suspender (motivo de 10–300 caracteres, cierre de sesiones, auditoría y
+  notificación), reactivar, verificar/retirar inmobiliaria y cambiar rol. La versión
+  `updatedAt` evita pisar cambios; nadie puede suspenderse ni cambiarse el rol; solo
+  `SUPER_ADMIN` modifica cuentas administrativas.
+- Auditoría: `/admin/auditoria` con acciones resueltas a nombres y títulos (Cuenta,
+  Publicación, Reporte) en lugar de IDs; búsqueda por acción, entidad o responsable.
+- Resumen: métricas de cuentas registradas, inmobiliarias por verificar y cuentas
+  suspendidas.
+- Semilla: 6 cuentas demo (persona, inmobiliaria verificada, agencia sin verificar y
+  cuenta suspendida con motivo), inmuebles, conversaciones, favoritos, visitas,
+  arrendamiento, reportes, notificaciones y auditoría; idempotente.
+- E2E: fixture `seed-e2e` con una inmobiliaria de apoyo; nueva suite
+  `admin-users.spec.ts` para búsqueda, modal profundo, verificación, cambio de rol,
+  suspensión/reactivación, auditoría y denegación de acceso.
+- Accesibilidad: `aria-label` del menú de cuenta y de los enlaces de notificación
+  alineados con el texto visible; axe sigue sin violaciones.
+- El menú de cuenta usa iniciales legibles en lugar del avatar generativo anterior,
+  manteniendo el mismo espacio y el foco visible.
+
+#### Impacto técnico y funcional
+
+La administración deja de depender de la base de datos para operar cuentas: puede
+encontrar una cuenta, entender su contexto, verificar una inmobiliaria, suspenderla con
+motivo y reactivarla, con rastro auditable y notificación. El registro recoge desde el
+inicio el tipo de cuenta, la intención y los datos comerciales; el perfil permite
+completarlos. La migración es aditiva y compatible con los datos existentes: los campos
+nuevos tienen valores por defecto o son nulos.
+
+No se modificaron contratos de la API ni servicios externos; el cambio vive en
+`apps/web`, `packages/contracts` y una migración aditiva de `packages/database`.
+
+#### Validación
+
+| Verificación               | Resultado | Evidencia                                                                                                      |
+| -------------------------- | --------- | -------------------------------------------------------------------------------------------------------------- |
+| `pnpm lint`                | PASS      | Sin errores de ESLint                                                                                          |
+| `pnpm typecheck`           | PASS      | `tsc --noEmit` en los cinco paquetes                                                                           |
+| `pnpm test:run`            | PASS      | 4 archivos, 17 pruebas                                                                                         |
+| `pnpm build`               | PASS      | Build de producción correcto; 40 páginas generadas                                                             |
+| Migración en base vacía    | PASS      | `20261124120000_init` y `20261209120000_account_profiles`; 11 columnas y 2 índices                             |
+| E2E de producción          | PASS      | 19/19 en 1.0 min; 3 pruebas nuevas de administración                                                           |
+| QA visual 1920/1440/390    | PASS      | 0 desbordes y 0 errores de consola en usuarios, ficha y auditoría; tabla móvil 356/356 con «Registro» oculto   |
+| Accesibilidad axe          | PASS      | WCAG 2.2 AA sin violaciones en público, acceso, panel y administración                                         |
+
+#### Decisiones y documentación
+
+- La suspensión exige motivo (mínimo 10 caracteres), invalida sesiones, registra
+  auditoría y notifica; no es un simple cambio de estado.
+- Solo `SUPER_ADMIN` puede modificar cuentas `ADMIN`/`SUPER_ADMIN` o cambiar roles;
+  nadie puede suspender su propia cuenta ni cambiarse el rol.
+- La verificación de inmobiliaria se otorga desde administración con `verifiedAt`; al
+  cambiar de `AGENCY` a `PERSON` se pierde, porque los datos comerciales dejan de
+  aplicar.
+- Las acciones usan `updatedAt` como versión para detectar fichas obsoletas y evitar
+  pisar cambios de otro moderador.
+- La ficha se abre como modal con enlace profundo `?usuario=` para conservar filtros y
+  permitir compartir el contexto sin una página completa.
+- La auditoría resuelve nombres y títulos en el servidor; los IDs CUID no se muestran.
+- Se mantiene la identidad: Nunito, paleta cálida, radios existentes, sin gradientes ni
+  adornos; los controles son los del sistema (`Button`, `Input`, `Textarea`, `Dialog`).
+- Decisiones registradas como D-122 a D-124 en `AGENTS.md`.
+
+#### Limitaciones
+
+- El E2E corre solo en Chromium y contra PostgreSQL local con datos sintéticos; no
+  cubre Safari ni dispositivos reales.
+- La verificación es documental/manual: no hay carga de documentos de identidad ni
+  validación automática de NIT; el equipo confirma los datos comerciales.
+- El cambio de rol se prueba con el fixture E2E; no se probó una sesión concurrente de
+  dos superadministradores sobre la misma ficha.
+- No se implementó bloqueo entre usuarios (`Block`); la suspensión es una medida
+  administrativa de cuenta.
+- El modal administrativo no edita los datos de la persona: ella los actualiza desde su
+  perfil y administración solo verifica o controla el acceso.
+
 ## 5. Pendientes conocidos (sin registrar como terminados)
 
 
-- Bloqueos y suspensión de cuentas.
+- Bloqueos entre usuarios (modelo `Block`) y controles antiabuso adicionales.
 - Rate limiting, cabeceras de seguridad y antiabuso.
 - Analítica avanzada, monetización y arrendamientos/contratos.
 - PWA, SEO técnico y E2E automatizados ya implementados en FRONT-003; quedan

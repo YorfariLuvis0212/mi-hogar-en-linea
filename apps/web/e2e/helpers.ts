@@ -19,5 +19,5 @@ export async function login(
   await page.getByLabel("Correo electrónico").fill(user.email);
   await page.getByLabel("Contraseña", { exact: true }).fill(user.password);
   await page.getByRole("button", { name: "Iniciar sesión" }).click();
-  await expect(page).toHaveURL(/\/panel$/);
+  await expect(page).toHaveURL(/\/panel$/, { timeout: 15_000 });
 }

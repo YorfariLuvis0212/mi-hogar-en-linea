@@ -16,6 +16,7 @@ import { DEMO_PROPERTY_PHOTOS } from "../src/lib/demo-photos";
 
 const E2E_DOMAIN = "@e2e.mihogar.co";
 const OWNER_EMAIL = "anunciante" + E2E_DOMAIN;
+const AGENCY_EMAIL = "agencia" + E2E_DOMAIN;
 
 async function removeFixture() {
   const existing = await prisma.user.findMany({
@@ -52,6 +53,33 @@ async function main() {
     where: { email: OWNER_EMAIL },
     data: { role: "USER", emailVerified: true },
     select: { id: true },
+  });
+
+  // Cuenta de apoyo para las pruebas de administración: no inicia sesión y
+  // solo existe para verificar la inmobiliaria y probar suspensión/reactivación.
+  await auth.api.signUpEmail({
+    body: {
+      name: "Inmobiliaria de prueba E2E",
+      email: AGENCY_EMAIL,
+      password: "E2eAgency1234",
+      phone: "+57 300 000 0002",
+    },
+  });
+  await prisma.user.update({
+    where: { email: AGENCY_EMAIL },
+    data: {
+      role: "USER",
+      emailVerified: true,
+      accountType: "AGENCY",
+      intent: "LIST",
+      legalName: "Inmobiliaria de Prueba S.A.S.",
+      nit: "900123456-7",
+      companyAddress: "Calle 26 # 5-40, oficina 201",
+      bio: "Cuenta de apoyo para validar la verificación y el control de acceso desde administración.",
+      city: "Quibdó",
+      neighborhood: "Centro",
+      termsAcceptedAt: new Date(),
+    },
   });
 
   await prisma.property.create({

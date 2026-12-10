@@ -10,8 +10,10 @@ import {
   HeartIcon,
   LayoutDashboardIcon,
   MessageSquareIcon,
+  ScrollTextIcon,
   ShieldCheckIcon,
   UserIcon,
+  UsersIcon,
   type LucideIcon,
 } from "lucide-react";
 
@@ -72,6 +74,13 @@ const ADMIN_GROUPS: NavGroup[] = [
         icon: Building2Icon,
       },
       { href: "/admin/reportes", label: "Reportes", icon: FlagIcon },
+    ],
+  },
+  {
+    label: "Cuentas",
+    items: [
+      { href: "/admin/usuarios", label: "Usuarios", icon: UsersIcon },
+      { href: "/admin/auditoria", label: "Auditoría", icon: ScrollTextIcon },
     ],
   },
 ];

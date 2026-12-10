@@ -45,6 +45,11 @@ Implementado y verificado:
 - Paneles: resumen, mis inmuebles, mensajes, visitas, favoritos y perfil.
 - Administración: moderación de publicaciones, reportes, historial de decisiones y
   analítica por periodos.
+- Administración de cuentas: directorio con búsqueda y filtros, ficha en modal con
+  actividad, verificación de inmobiliarias, suspensión/reactivación y cambio de rol
+  con auditoría y notificación.
+- Perfiles ampliados: tipo de cuenta (persona/inmobiliaria), intención, datos
+  comerciales (razón social, NIT, dirección), presentación, ciudad/barrio y términos.
 - Calidad: lint, tipos, pruebas unitarias, build, E2E y CI.
 - PWA: manifest instalable, service worker, página offline y atajos.
 - SEO técnico: metadata canónica, sitemap, robots, JSON-LD y Open Graph.
@@ -60,7 +65,7 @@ FRONT-003).
 
 Pendiente (backlog de equipo, no iniciado):
 
-- Bloqueos y suspensión de cuentas.
+- Bloqueos entre usuarios (modelo `Block`) y controles antiabuso adicionales.
 - Analítica avanzada y monetización sin publicidad externa.
 - Arrendamientos y contratos (alcance y requisitos legales diferenciados).
 - Rendimiento con datos de campo (RUM) y pruebas en dispositivos reales.
@@ -144,7 +149,8 @@ migran progresivamente hacia `apps/api` (NestJS).
 
 ## 6. Modelo de datos (resumen)
 
-`User` (rol `USER|ADMIN|SUPER_ADMIN`, estado `ACTIVE|SUSPENDED|DELETED`), `Account`,
+`User` (rol `USER|ADMIN|SUPER_ADMIN`, estado `ACTIVE|SUSPENDED|DELETED`, tipo
+`PERSON|AGENCY`, intención `RENT|LIST|BOTH`, datos comerciales y `verifiedAt`), `Account`,
 `Session`, `Verification` · `Property` (moderación y disponibilidad independientes),
 `PropertyMedia`, `Favorite` · `Conversation`, `ConversationParticipant`, `Message` ·
 `Visit` · `Report`, `Block` · `Lease`, `Contract` · `Notification`, `AuditLog`.
@@ -162,6 +168,9 @@ ven el propietario y los moderadores.
 - Protección de datos personales y de direcciones exactas.
 - Validación y procesamiento seguro de entradas; mensajes antifraude en la interfaz.
 - Registro auditable (`AuditLog`) de operaciones sensibles.
+- Suspensión de cuentas con motivo obligatorio, cierre de sesiones, auditoría y
+  notificación; el cambio de rol y la modificación de cuentas administrativas quedan
+  reservados al superadministrador.
 - Tratamiento de datos conforme a la legislación colombiana (revisión jurídica pendiente).
 
 Deuda de seguridad conocida a resolver por el equipo:
@@ -286,3 +295,6 @@ ruta y primeras tareas en [docs/team/roles.md](./docs/team/roles.md).
 | D-119 | SEO técnico centralizado en `lib/site.ts` y `public-metadata.ts`, con sitemap/robots dinámicos, JSON-LD en portada y ficha, y Open Graph generada con la marca.                     |
 | D-120 | E2E con Playwright contra el build de producción en CI (PostgreSQL + fixture no demo) y accesibilidad automatizada con axe; el service worker se prueba solo en producción.           |
 | D-121 | Lighthouse guía, no bloquea: se corrigen hallazgos medidos (LCP con `priority`); el aviso de meta description en la ficha se documenta como falso negativo del auditor.               |
+| D-122 | Cuentas con tipo persona/inmobiliaria, intención y datos comerciales; la verificación se otorga desde administración (`verifiedAt`) y se pierde al volver a persona.                |
+| D-123 | Suspensión con motivo obligatorio, cierre de sesiones, auditoría y notificación; solo un superadministrador cambia roles o modifica cuentas administrativas, nunca la propia.        |
+| D-124 | Ficha administrativa de usuario en modal con enlace profundo `?usuario=` y control de versión por `updatedAt` para no pisar cambios simultáneos.                                      |
