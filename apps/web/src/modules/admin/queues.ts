@@ -27,6 +27,7 @@ export const reportOptions = [
 ] satisfies { value: string; label: string; statuses: ReportStatus[] }[];
 
 export type QueueBase = "/admin/publicaciones" | "/admin/reportes";
+export type ReviewParam = "publicacion" | "reporte";
 
 export type QueueRow = {
   id: string;
@@ -46,6 +47,20 @@ export function queueHref(
   if (q) params.set("q", q);
   if (page && page > 1) params.set("pagina", String(page));
   return params.size ? `${base}?${params}` : base;
+}
+
+export function reviewHref(
+  base: QueueBase,
+  queue: { q?: string; status?: string; page?: number },
+  param: ReviewParam,
+  id: string,
+) {
+  const params = new URLSearchParams();
+  if (queue.status) params.set("estado", queue.status);
+  if (queue.q) params.set("q", queue.q);
+  if (queue.page && queue.page > 1) params.set("pagina", String(queue.page));
+  params.set(param, id);
+  return `${base}?${params}`;
 }
 
 export function readQueue<T extends { value: string }>(

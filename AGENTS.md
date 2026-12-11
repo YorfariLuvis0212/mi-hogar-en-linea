@@ -44,7 +44,8 @@ Implementado y verificado:
 - Favoritos y notificaciones.
 - Paneles: resumen, mis inmuebles, mensajes, visitas, favoritos y perfil.
 - Administración: moderación de publicaciones, reportes, historial de decisiones y
-  analítica por periodos.
+  analítica por periodos. La revisión de publicaciones y reportes se abre en un modal
+  sobre la bandeja, con enlace profundo y sin perder filtros ni paginación.
 - Administración de cuentas: directorio con búsqueda y filtros, ficha en modal con
   actividad, verificación de inmobiliarias, suspensión/reactivación y cambio de rol
   con auditoría y notificación.
@@ -298,3 +299,4 @@ ruta y primeras tareas en [docs/team/roles.md](./docs/team/roles.md).
 | D-122 | Cuentas con tipo persona/inmobiliaria, intención y datos comerciales; la verificación se otorga desde administración (`verifiedAt`) y se pierde al volver a persona.                |
 | D-123 | Suspensión con motivo obligatorio, cierre de sesiones, auditoría y notificación; solo un superadministrador cambia roles o modifica cuentas administrativas, nunca la propia.        |
 | D-124 | Ficha administrativa de usuario en modal con enlace profundo `?usuario=` y control de versión por `updatedAt` para no pisar cambios simultáneos.                                      |
+| D-125 | La revisión de publicaciones y reportes se abre en modal sobre la bandeja con `?publicacion=`/`?reporte=`; las rutas `[id]` redirigen y el cierre conserva filtros y página.               |

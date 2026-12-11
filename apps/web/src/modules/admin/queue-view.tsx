@@ -5,7 +5,13 @@ import { Pagination } from "@/components/pagination";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatDate } from "@/lib/format";
-import { queueHref, type QueueBase, type QueueRow } from "./queues";
+import {
+  queueHref,
+  reviewHref,
+  type QueueBase,
+  type QueueRow,
+  type ReviewParam,
+} from "./queues";
 
 export function QueueTable({
   rows,
@@ -13,6 +19,7 @@ export function QueueTable({
   date,
   empty,
   href,
+  openParam,
   q = "",
   status,
   page,
@@ -22,6 +29,7 @@ export function QueueTable({
   date: string;
   empty: string;
   href: QueueBase;
+  openParam: ReviewParam;
   q?: string;
   status?: string;
   page?: number;
@@ -43,11 +51,12 @@ export function QueueTable({
             <td>
               <Link
                 className="admin-row-link"
-                href={queueHref(`${href}/${encodeURIComponent(row.id)}`, {
-                  q,
-                  status,
-                  page,
-                })}
+                href={reviewHref(
+                  href,
+                  { q, status, page },
+                  openParam,
+                  row.id,
+                )}
               >
                 <span className="admin-row-title">{row.title}</span>
                 <ArrowRight size={14} aria-hidden="true" />
@@ -80,6 +89,7 @@ export function QueueTable({
 export function QueueSummary({
   title,
   href,
+  openParam,
   rows,
   subject,
   date,
@@ -87,6 +97,7 @@ export function QueueSummary({
 }: {
   title: string;
   href: QueueBase;
+  openParam: ReviewParam;
   rows: QueueRow[];
   subject: string;
   date: string;
@@ -102,6 +113,7 @@ export function QueueSummary({
       </header>
       <QueueTable
         href={href}
+        openParam={openParam}
         rows={rows}
         subject={subject}
         date={date}
@@ -126,6 +138,7 @@ export function QueueView({
   description,
   options,
   href,
+  openParam,
   searchHint,
   date,
   empty,
@@ -135,6 +148,7 @@ export function QueueView({
   description: string;
   options: { value: string; label: string }[];
   href: QueueBase;
+  openParam: ReviewParam;
   searchHint: string;
   date: string;
   empty: string;
@@ -204,6 +218,7 @@ export function QueueView({
         </div>
         <QueueTable
           href={href}
+          openParam={openParam}
           rows={queue.rows}
           subject={title}
           date={date}

@@ -199,7 +199,9 @@ export function UserDetail({
           <ul className="admin-user-list">
             {user.properties.map((property) => (
               <li key={property.id}>
-                <Link href={`/admin/publicaciones/${property.id}`}>
+                <Link
+                  href={`/admin/publicaciones?publicacion=${encodeURIComponent(property.id)}`}
+                >
                   <span>{property.title}</span>
                   <span className="admin-row-secondary">
                     {MODERATION_LABELS[property.moderationStatus]} ·{" "}

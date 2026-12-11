@@ -635,14 +635,30 @@
   flex: none;
 }
 
-.admin-review-head {
-  display: grid;
-  justify-items: start;
-  gap: 0.4rem;
+.admin-review-dialog[data-slot="dialog-content"] {
+  width: min(64rem, calc(100vw - 1.5rem));
+  max-width: min(64rem, calc(100vw - 1.5rem));
+  gap: 1rem;
+  padding: 1.15rem;
+  container-type: inline-size;
 }
 
-.admin-review-head h1 {
-  font-size: clamp(1.45rem, 1.1rem + 1.35vw, 2rem);
+.admin-review-dialog-head {
+  display: grid;
+  gap: 0.35rem;
+  padding-right: 2.6rem;
+}
+
+.admin-review-kicker {
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.admin-review-dialog-title {
+  font-size: clamp(1.2rem, 1.05rem + 0.75vw, 1.55rem);
   font-weight: 800;
   line-height: 1.16;
   overflow-wrap: anywhere;
@@ -875,9 +891,22 @@
   min-height: 2.5rem;
 }
 
-@container dashboard (max-width: 49rem) {
-  .admin-review-grid {
+@container (max-width: 49rem) {
+  .admin-review-dialog .admin-review-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 34rem) {
+  .admin-review-dialog[data-slot="dialog-content"] {
+    width: calc(100vw - 0.75rem);
+    max-width: calc(100vw - 0.75rem);
+    max-height: calc(100dvh - 0.75rem);
+    padding: 0.9rem;
+  }
+
+  .admin-review-dialog-head {
+    padding-right: 2.4rem;
   }
 }
 
