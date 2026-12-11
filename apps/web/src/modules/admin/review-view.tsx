@@ -1,31 +1,7 @@
-import { ArrowLeft, History } from "lucide-react";
-import Link from "next/link";
-import type { ReactNode } from "react";
+import { History } from "lucide-react";
 
 import { formatDateTime } from "@/lib/format";
 import type { getReviewHistory } from "./review";
-
-export function ReviewHeading({
-  title,
-  back,
-  backLabel,
-  children,
-}: {
-  title: string;
-  back: string;
-  backLabel: string;
-  children: ReactNode;
-}) {
-  return (
-    <header className="admin-review-head">
-      <Link href={back} className="text-link">
-        <ArrowLeft size={16} aria-hidden="true" /> {backLabel}
-      </Link>
-      <h1>{title}</h1>
-      <div className="admin-review-meta">{children}</div>
-    </header>
-  );
-}
 
 export function ReviewHistory({
   rows,

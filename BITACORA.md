@@ -968,7 +968,92 @@ No se modificaron contratos de la API ni servicios externos; el cambio vive en
 - El modal administrativo no edita los datos de la persona: ella los actualiza desde su
   perfil y administración solo verifica o controla el acceso.
 
+### 2026-12-10 — FRONT-005 Revisión de publicaciones y reportes en modal
+
+- Tipo: `feat`, `test`, `docs`.
+- Dominio: Frontend (`apps/web`), administración y moderación.
+- Responsable: Erick Manuel Moreno Palacios (D3).
+- Referencia: rama `feat/dashboard-revision-modal`.
+- Estado: Implementado y validado localmente; pendiente de PR.
+
+#### Objetivo
+
+Convertir la revisión de publicaciones y reportes en una tarea modal sobre la bandeja,
+para revisar el detalle sin perder la búsqueda, el filtro ni la página, y conservar un
+enlace profundo compartible. La revisión deja de ser una vista completa independiente.
+
+#### Cambios realizados
+
+- `review-dialog.tsx`: diálogo único con encabezado, estado, metadatos y contenido; el
+  cierre navega al enlace de la cola sin el parámetro de revisión.
+- `publication-review.tsx`: contenido, ficha, galería con visor anidado, formulario de
+  decisión e historial dentro del modal.
+- `report-review.tsx`: detalle del reporte, objetivo resuelto, formulario de decisión e
+  historial; si el objetivo es una cuenta, muestra nombre y correo y enlaza a
+  `/admin/usuarios?usuario=<id>`.
+- Colas: `reviewHref` y `ReviewParam` generan enlaces `?publicacion=` y `?reporte=`
+  conservando `q`, `estado` y `pagina`; las tablas y los resúmenes del inicio
+  administrativo usan ese enlace.
+- Rutas `[id]`: `/admin/publicaciones/[id]` y `/admin/reportes/[id]` redirigen a la cola
+  con el parámetro de revisión, de modo que los enlaces antiguos siguen funcionando.
+- `review.ts`: la ficha de reporte resuelve `targetUser` (nombre, correo y estado) y
+  exporta los tipos de detalle e historial.
+- La ficha de usuario enlaza sus publicaciones al modal de publicaciones en lugar de la
+  ruta `[id]`.
+- Estilos del diálogo: ancho máximo de 64rem, una columna por debajo de 49rem y ajuste
+  móvil con `100dvh`; el foco inicial sigue en «Cerrar» para no abrir el modal
+  desplazado.
+- E2E: nueva suite `admin-moderation.spec.ts` (publicación con enlace profundo, recarga,
+  cierre y redirección desde `[id]`; decisión de un reporte y retiro de la bandeja) y
+  axe del modal de publicación en `accessibility.spec.ts`.
+- Fixture E2E: reporte abierto «Reporte de prueba para moderación» para probar la
+  decisión desde el modal.
+- Playwright: la suite local se limita a 4 workers; con 8 aparecieron timeouts medidos
+  de axe y del cierre del modal por contención de CPU, mientras que con 4 y con 1
+  (CI) la corrida completa pasa.
+
+#### Impacto técnico y funcional
+
+La moderación conserva el contexto de la bandeja: abrir una publicación o un reporte
+agrega un parámetro a la URL, recargar mantiene el modal y cerrar devuelve exactamente
+a la búsqueda, el filtro y la página anteriores. Los enlaces profundos se pueden
+compartir y las rutas antiguas `[id]` siguen resolviendo. No se modificaron el esquema,
+la API ni las reglas de decisión; el cambio vive en `apps/web`.
+
+#### Validación
+
+| Verificación            | Resultado | Evidencia                                                                                                  |
+| ----------------------- | --------- | ---------------------------------------------------------------------------------------------------------- |
+| `pnpm lint`             | PASS      | Sin errores de ESLint                                                                                      |
+| `pnpm typecheck`        | PASS      | `tsc --noEmit` en los cinco paquetes                                                                       |
+| `pnpm test:run`         | PASS      | 4 archivos, 17 pruebas                                                                                     |
+| `pnpm build`            | PASS      | Build de producción correcto; 40 páginas generadas                                                         |
+| E2E de producción       | PASS      | 21/21 en 44.5 s con 4 workers; incluye las 2 pruebas nuevas de moderación y axe del modal                  |
+| QA visual 1920/1440/390 | PASS      | 0 desbordes, 0 errores de consola; galería anidada `stacked=2 remaining=1 reviewOpen=true`                 |
+| Accesibilidad axe       | PASS      | WCAG 2.2 AA sin violaciones; el checkbox de términos se mide después de la hidratación de Base UI          |
+
+#### Decisiones y documentación
+
+- La revisión se abre en modal sobre la cola con `?publicacion=`/`?reporte=` y las rutas
+  `[id]` redirigen; el cierre conserva filtros y página (D-125 en `AGENTS.md`).
+- Los reportes con objetivo `USER` resuelven nombre y correo; no se muestran IDs CUID
+  crudos en la interfaz.
+- El modal de publicación conserva la galería existente; el visor de fotos se abre como
+  diálogo anidado y Escape cierra solo la foto, no la revisión.
+- El foco inicial del diálogo sigue en el botón de cerrar para evitar que el contenido
+  largo desplace el modal al abrir.
+
+#### Limitaciones
+
+- El E2E corre solo en Chromium y contra PostgreSQL local con datos sintéticos; no
+  cubre Safari ni dispositivos reales.
+- No se probó la decisión simultánea de dos moderadores sobre la misma ficha; el
+  formulario conserva la versión `updatedAt` como control de obsolescencia.
+- La vista previa se limita a las fotos verificadas; no hay visor de documentos.
+- La suite local usa 4 workers por la contención medida; CI mantiene 1 worker.
+
 ## 5. Pendientes conocidos (sin registrar como terminados)
+
 
 
 - Bloqueos entre usuarios (modelo `Block`) y controles antiabuso adicionales.

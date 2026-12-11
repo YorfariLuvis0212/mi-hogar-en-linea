@@ -49,6 +49,11 @@ test.describe("accesibilidad WCAG 2.2 AA", () => {
     await expect(
       page.getByRole("heading", { name: "Crear cuenta" }),
     ).toBeVisible();
+    // Base UI asocia la etiqueta del checkbox después de hidratar; medimos
+    // cuando el control ya tiene nombre accesible.
+    await expect(
+      page.locator('[data-slot="checkbox"]').first(),
+    ).toHaveAttribute("aria-labelledby", "terms-hint");
     await expectNoViolations(page, "Registro");
   });
 
@@ -73,5 +78,18 @@ test.describe("accesibilidad WCAG 2.2 AA", () => {
       page.getByRole("heading", { level: 1, name: "Publicaciones" }),
     ).toBeVisible();
     await expectNoViolations(page, "Bandeja de publicaciones");
+
+    await page
+      .locator(".admin-table tbody tr")
+      .first()
+      .getByRole("link")
+      .click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await expectNoViolations(page, "Revisión de publicación en modal");
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Cerrar" })
+      .click();
+    await expect(page.getByRole("dialog")).toBeHidden();
   });
 });

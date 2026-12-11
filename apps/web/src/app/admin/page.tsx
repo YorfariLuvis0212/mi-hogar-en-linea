@@ -105,6 +105,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
         <QueueSummary
           title="Publicaciones por revisar"
           href="/admin/publicaciones"
+          openParam="publicacion"
           rows={data.publications}
           subject="Publicación"
           date="En cola desde"
@@ -113,6 +114,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
         <QueueSummary
           title="Reportes por atender"
           href="/admin/reportes"
+          openParam="reporte"
           rows={data.reports}
           subject="Elemento reportado"
           date="Recibido"

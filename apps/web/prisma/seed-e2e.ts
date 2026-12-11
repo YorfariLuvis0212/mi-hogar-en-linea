@@ -6,9 +6,10 @@ import { auth } from "../src/lib/auth";
 import { DEMO_PROPERTY_PHOTOS } from "../src/lib/demo-photos";
 
 /**
- * Publicación de apoyo para la suite E2E contra el build de producción.
+ * Datos de apoyo para la suite E2E contra el build de producción.
  * El catálogo real excluye a los anunciantes `@demo.mihogar.co`, así que las
- * pruebas necesitan un anunciante y una vivienda que sí sean públicos.
+ * pruebas necesitan un anunciante, una vivienda y un reporte que existan sin
+ * depender de los datos de demostración.
  *
  * `--clean` elimina el fixture; sin argumentos lo recrea de forma idempotente.
  * No debe ejecutarse contra la base de datos de producción.
@@ -65,7 +66,7 @@ async function main() {
       phone: "+57 300 000 0002",
     },
   });
-  await prisma.user.update({
+  const agency = await prisma.user.update({
     where: { email: AGENCY_EMAIL },
     data: {
       role: "USER",
@@ -82,7 +83,7 @@ async function main() {
     },
   });
 
-  await prisma.property.create({
+  const property = await prisma.property.create({
     data: {
       ownerId: owner.id,
       title: "Apartamento de prueba en el Malecón",
@@ -109,6 +110,18 @@ async function main() {
           isCover: index === 0,
         })),
       },
+    },
+  });
+
+  await prisma.report.create({
+    data: {
+      reporterId: agency.id,
+      targetType: "PROPERTY",
+      targetId: property.id,
+      reason: "Reporte de prueba para moderación",
+      details:
+        "Reporte creado por la suite E2E para validar la revisión administrativa en modal.",
+      status: "OPEN",
     },
   });
 

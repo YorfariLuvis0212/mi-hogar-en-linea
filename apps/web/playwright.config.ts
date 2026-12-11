@@ -18,7 +18,10 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 1 : undefined,
+  // La suite combina render de servidor, base de datos y escaneos axe; con ocho
+  // workers en local aparecieron timeouts de axe y de cierre del modal. 1 en CI
+  // y 4 en local mantienen la suite estable sin alargar demasiado la corrida.
+  workers: process.env.CI ? 1 : 4,
   reporter,
   use: {
     baseURL,

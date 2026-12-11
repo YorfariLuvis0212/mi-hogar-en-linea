@@ -54,7 +54,14 @@ export async function getReportForReview(id: string) {
           select: { id: true, title: true, neighborhood: true },
         })
       : null;
-  return { report, property };
+  const targetUser =
+    report.targetType === "USER"
+      ? await prisma.user.findUnique({
+          where: { id: report.targetId },
+          select: { id: true, name: true, email: true, status: true },
+        })
+      : null;
+  return { report, property, targetUser };
 }
 
 const auditActions = {
@@ -100,3 +107,13 @@ export async function getReviewHistory(
     };
   });
 }
+
+export type PublicationReviewDetail = NonNullable<
+  Awaited<ReturnType<typeof getPublicationForReview>>
+>;
+export type ReportReviewDetail = NonNullable<
+  Awaited<ReturnType<typeof getReportForReview>>
+>;
+export type ReviewHistoryEntry = Awaited<
+  ReturnType<typeof getReviewHistory>
+>[number];
