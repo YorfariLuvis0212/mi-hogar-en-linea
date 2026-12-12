@@ -44,7 +44,7 @@ const quickLinks = [
     icon: CalendarClockIcon,
   },
   {
-    href: "/panel/perfil",
+    href: "/panel?perfil=1",
     label: "Actualizar mi perfil",
     icon: UserIcon,
   },
@@ -156,7 +156,9 @@ export default async function PanelPage() {
             <ul>
               {inbox.conversations.map((item) => (
                 <li key={item.id}>
-                  <Link href={`/panel/mensajes/${item.id}`}>
+                  <Link
+                    href={`/panel/mensajes?conversacion=${encodeURIComponent(item.id)}`}
+                  >
                     <span>
                       <strong>
                         {item.otherParticipant?.name ?? item.propertyTitle}

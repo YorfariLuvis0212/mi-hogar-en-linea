@@ -1160,6 +1160,11 @@
   overflow-wrap: anywhere;
 }
 
+.profile-account dl {
+  display: grid;
+  gap: 0.7rem;
+}
+
 .profile-account > p {
   flex-wrap: nowrap;
   border-top: 1px solid var(--border-default);
@@ -1382,5 +1387,319 @@
   .photo-remove {
     width: 2.5rem;
     height: 2.5rem;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Panel modal-first: bandeja dividida, visitas y perfil
+   ------------------------------------------------------------------ */
+
+.message-workspace {
+  display: grid;
+  grid-template-columns: minmax(15rem, 0.85fr) minmax(0, 1.65fr);
+  align-items: start;
+  gap: 1rem;
+  min-inline-size: 0;
+}
+
+.message-inbox,
+.message-conversation {
+  min-inline-size: 0;
+}
+
+.message-row[data-active] {
+  border-color: var(--action-primary);
+  background: var(--brand-sage);
+}
+
+.message-conversation {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.message-back {
+  display: none;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--action-primary-hover);
+  font-size: 0.85rem;
+  font-weight: 750;
+}
+
+.message-placeholder {
+  display: grid;
+  justify-items: center;
+  gap: 0.45rem;
+  border: 1px dashed var(--border-default);
+  border-radius: var(--radius-card);
+  padding: 2.5rem 1rem;
+  background: var(--surface-card);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.message-placeholder > svg {
+  color: var(--action-primary);
+}
+
+.message-placeholder h2 {
+  color: var(--text-primary);
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.message-placeholder p {
+  max-width: 34ch;
+  font-size: 0.875rem;
+}
+
+.message-thread {
+  max-height: min(30rem, 56vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.message-thread-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.message-bubble-row {
+  display: flex;
+  flex-direction: column;
+}
+
+.message-bubble-row.is-mine {
+  align-items: flex-end;
+}
+
+.message-bubble-row.is-theirs {
+  align-items: flex-start;
+}
+
+.message-bubble {
+  max-width: 85%;
+  border-radius: 1rem;
+  padding: 0.55rem 0.8rem;
+  font-size: 0.875rem;
+}
+
+.message-bubble.is-mine {
+  border-bottom-right-radius: 0.25rem;
+  background: var(--action-primary);
+  color: var(--primary-foreground);
+}
+
+.message-bubble.is-theirs {
+  border-bottom-left-radius: 0.25rem;
+  background: var(--surface-muted);
+  color: var(--text-primary);
+}
+
+.message-bubble p {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.message-bubble-row time {
+  margin-top: 0.25rem;
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+}
+
+.message-thread-empty {
+  padding-block: 1.5rem;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.visit-item {
+  display: block;
+  padding: 0;
+}
+
+.visit-item-link {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(8rem, 0.8fr) auto auto;
+  align-items: start;
+  gap: 0.35rem 0.8rem;
+  padding: 0.7rem 0.85rem;
+  transition: background-color 160ms ease;
+}
+
+.visit-item-link:is(:hover, :focus-visible) {
+  background: var(--surface-muted);
+}
+
+.visit-open {
+  align-self: center;
+  color: var(--text-secondary);
+}
+
+.visit-dialog-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+  margin-top: 0.2rem;
+}
+
+.visit-dialog-body {
+  display: grid;
+  gap: 1rem;
+  min-inline-size: 0;
+}
+
+.visit-dialog-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.visit-dialog-facts dt {
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.visit-dialog-facts dd {
+  font-weight: 700;
+}
+
+.visit-dialog-notes {
+  display: grid;
+  gap: 0.3rem;
+  border-top: 1px solid var(--border-default);
+  padding-top: 0.75rem;
+}
+
+.visit-dialog-notes h3 {
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.visit-dialog-notes p {
+  max-width: 72ch;
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.visit-dialog-property {
+  justify-self: start;
+}
+
+.visit-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-top: 1px solid var(--border-default);
+  padding-top: 0.85rem;
+}
+
+.visit-dialog-actions > p {
+  max-width: 48ch;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.panel-dialog[data-slot="dialog-content"] {
+  width: min(64rem, calc(100vw - 1.5rem));
+  max-width: min(64rem, calc(100vw - 1.5rem));
+  gap: 1rem;
+  padding: 1.15rem;
+  container-type: inline-size;
+}
+
+.profile-dialog[data-slot="dialog-content"] {
+  width: min(72rem, calc(100vw - 1.5rem));
+  max-width: min(72rem, calc(100vw - 1.5rem));
+}
+
+.panel-dialog-head {
+  display: grid;
+  gap: 0.35rem;
+  padding-right: 2.6rem;
+}
+
+.panel-dialog-kicker {
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.panel-dialog-title {
+  font-size: clamp(1.2rem, 1.05rem + 0.75vw, 1.55rem);
+  font-weight: 800;
+  line-height: 1.16;
+  overflow-wrap: anywhere;
+}
+
+@container (max-width: 46rem) {
+  .profile-dialog .profile-settings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 52rem) {
+  .message-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .message-workspace[data-conversation="open"] .message-inbox,
+  .message-workspace[data-conversation="closed"] .message-conversation {
+    display: none;
+  }
+
+  .message-back {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 40rem) {
+  .visit-item-link {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+
+  .visit-item-link .visit-status {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .visit-item-link .visit-schedule {
+    grid-column: 1 / -1;
+  }
+
+  .visit-open {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
+
+@media (max-width: 34rem) {
+  .panel-dialog[data-slot="dialog-content"] {
+    width: calc(100vw - 0.75rem);
+    max-width: calc(100vw - 0.75rem);
+    max-height: calc(100dvh - 0.75rem);
+    padding: 0.9rem;
+  }
+
+  .panel-dialog-head {
+    padding-right: 2.4rem;
+  }
+
+  .visit-dialog-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .message-thread {
+    max-height: 52vh;
   }
 }

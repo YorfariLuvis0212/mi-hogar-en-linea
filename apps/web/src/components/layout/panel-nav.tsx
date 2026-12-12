@@ -12,7 +12,6 @@ import {
   MessageSquareIcon,
   ScrollTextIcon,
   ShieldCheckIcon,
-  UserIcon,
   UsersIcon,
   type LucideIcon,
 } from "lucide-react";
@@ -52,7 +51,6 @@ const GROUPS: NavGroup[] = [
   {
     label: "Cuenta",
     items: [
-      { href: "/panel/perfil", label: "Perfil", icon: UserIcon },
       {
         href: "/admin",
         label: "Administración",

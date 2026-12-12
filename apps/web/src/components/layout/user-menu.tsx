@@ -2,6 +2,7 @@
 
 import { AppAvatar, avatarInitials } from "@/components/ui/app-avatar";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   HeartIcon,
   LayoutDashboardIcon,
@@ -25,9 +26,24 @@ type UserMenuProps = {
   seed: string;
   photo?: string;
   email: string;
+  profileInPlace?: boolean;
 };
 
-export function UserMenu({ name, email, seed, photo }: UserMenuProps) {
+export function UserMenu({
+  name,
+  email,
+  seed,
+  photo,
+  profileInPlace = false,
+}: UserMenuProps) {
+  const router = useRouter();
+
+  function openProfile() {
+    const params = new URLSearchParams(window.location.search);
+    params.set("perfil", "1");
+    router.push(`${window.location.pathname}?${params}`, { scroll: false });
+  }
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -59,10 +75,17 @@ export function UserMenu({ name, email, seed, photo }: UserMenuProps) {
           </span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem render={<Link href="/panel/perfil" />}>
-          <UserRoundIcon />
-          Mi perfil
-        </DropdownMenuItem>
+        {profileInPlace ? (
+          <DropdownMenuItem onClick={openProfile}>
+            <UserRoundIcon />
+            Mi perfil
+          </DropdownMenuItem>
+        ) : (
+          <DropdownMenuItem render={<Link href="/panel?perfil=1" />}>
+            <UserRoundIcon />
+            Mi perfil
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem render={<Link href="/panel" />}>
           <LayoutDashboardIcon />
           Mi panel
