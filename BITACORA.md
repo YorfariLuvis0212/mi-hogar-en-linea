@@ -1179,6 +1179,109 @@ modificaron el esquema de datos, la API ni las reglas de autorización; el cambi
 - El modal de perfil no permite cambiar el correo ni la contraseña; esas tareas siguen
   fuera de este alcance.
 
+### 2026-12-11 — FRONT-007 Buscador único, menú móvil, galería y entrega continua
+
+- Tipo: `feat`, `fix`, `ci`, `docs`.
+- Dominio: Frontend (`apps/web`) y entrega continua.
+- Responsable: Erick Manuel Moreno Palacios (D3).
+- Referencia: rama `feat/front-007-experiencia-publica`.
+- Estado: Implementado y validado localmente; PR sobre `feat/panel-modal-first`.
+
+#### Objetivo
+
+Cerrar los defectos señalados en la revisión del usuario: duplicidad de buscadores en
+la portada, menú móvil sin identidad ni jerarquía, recorte extremo de las fotos de la
+ficha y ausencia de despliegue continuo del frontend.
+
+#### Mediciones previas y resultado
+
+| Elemento | Antes | Después |
+| --- | --- | --- |
+| Buscadores en `/` | 2 formularios: navbar 1082×42 px y hero 1830×72 px en 1920 | 1 formulario (hero); el navbar no se renderiza en la portada |
+| Header en `/` a 390 px | 104 px por la segunda fila del buscador | 63 px, una sola fila |
+| Buscador del navbar | Ancho libre y sin límite | `min(100%, 30rem)`, 480×44 px centrado en su columna (830–1310 en 1920; 590–1070 en 1440) |
+| Galería de la ficha en 1920 | Imagen única 1507×318 px (4,74:1) | Mosaico 1509×671 px (2,25:1): principal 1001×671 e imágenes laterales 464×330 |
+| Galería de la ficha en 1440 | 1043×318 px (3,28:1) | Mosaico 1043×463 px (2,25:1) |
+| Galería en 390 | 356×194 px; `object-fit: cover` correcto, contenedor 4,7:1 | 358×269 px (4:3), desplazable; sin tira de miniaturas |
+| Menú móvil | Hoja de 293 px con enlaces de texto | Drawer de 344 px con identidad, grupos, iconos, CTA y ayuda |
+| Despliegue | Solo CI y E2E | Workflow de Vercel con preflight de credenciales y guía de configuración |
+
+#### Cambios realizados
+
+- `navbar-search.tsx`: el buscador del navbar no se renderiza en `/`; en el catálogo y
+  la ficha conserva la búsqueda libre por texto y toma el valor de `q`.
+- `public.css`: el buscador se limita a 30rem y se centra en su columna; el alto del
+  control pasa a 2.75rem para igualar la botonera. En móvil el encabezado de la
+  portada recupera una sola fila.
+- `mobile-nav.tsx`: drawer con tarjeta de identidad (avatar, nombre, correo), grupos
+  «Explorar» y «Tu cuenta», iconos, página activa con `aria-current`, CTA para publicar,
+  enlaces de acceso y registro para invitados, cierre de sesión y ayuda al pie.
+- `site-header.tsx`: pasa nombre, correo, semilla y foto de la sesión al menú móvil.
+- `property-gallery.tsx`: mosaico de hasta tres fotos (principal y laterales), aviso de
+  fotografías restantes, lightbox con anterior/siguiente, contador accesible, flechas del
+  teclado y foco inicial en «Cerrar». La tira de miniaturas se elimina; el mosaico usa
+  2,25:1 en escritorio y 4:3 en móvil.
+- `loading.tsx` de la ficha y `admin.css`: el esqueleto y la revisión administrativa usan
+  la nueva retícula.
+- `.github/workflows/deploy-web.yml`: se ejecuta cuando `CI` termina en verde en `main`
+  o de forma manual; un job de preflight omite el despliegue con aviso si faltan
+  `VERCEL_TOKEN`, `VERCEL_ORG_ID` o `VERCEL_PROJECT_ID`; luego ejecuta `vercel pull`,
+  `vercel build --prod` y `vercel deploy --prebuilt --prod` en el environment
+  `production`.
+- `docs/architecture/deploy.md`: proyecto, root directory, variables, secretos,
+  migraciones, previews y rollback. `docs/architecture/README.md` enlaza la guía.
+
+#### Accesibilidad
+
+La primera corrida de axe detectó `label-content-name-mismatch` en la ficha: el botón de
+la foto declaraba «Ampliar foto 1 de 2» mientras su texto visible era «Ver fotos». El
+nombre accesible ahora incluye el texto visible del mosaico («Ver fotos» o «+N fotos»)
+antes de la acción. La segunda corrida quedó sin violaciones.
+
+#### Validación
+
+| Verificación | Resultado | Evidencia |
+| --- | --- | --- |
+| `pnpm lint` | PASS | Sin errores de ESLint |
+| `pnpm typecheck` | PASS | `tsc --noEmit` en los cinco paquetes |
+| `pnpm test:run` | PASS | 4 archivos, 18 pruebas |
+| `pnpm build` | PASS | Build de producción correcto; 40 páginas |
+| E2E de producción | PASS | 22/22 en 1.2 min con 4 workers |
+| Accesibilidad axe | PASS | WCAG 2.2 AA sin violaciones en portada, catálogo, ficha, acceso y paneles |
+| QA visual 1920/1440/390 | PASS | Capturas y mediciones de header, buscador, mosaico, lightbox y drawer |
+| Cuentas demo | PASS | `admin@demo.mihogar.co` abre `/admin`; `propietario1@demo.mihogar.co` abre `/panel/inmuebles` con 3 publicaciones y `/admin` lo envía a `/sin-acceso` |
+| Sintaxis del workflow | PASS | YAML válido; jobs `credentials` y `deploy` con sus pasos |
+| Despliegue real | NO VERIFICADO | No hay proyecto Vercel, deployments ni secretos en el repositorio |
+
+La prueba de reportes consume el fixture al resolverlo. En local hay que ejecutar
+`pnpm --filter @mh/web db:seed:e2e` antes de la suite para recrear el reporte; en CI el
+workflow lo hace antes de Playwright. La primera corrida falló por esa razón y no por
+una regresión de la aplicación.
+
+#### Decisiones y documentación
+
+- D-127: un solo buscador por vista. La portada usa el del hero; el navbar se oculta
+  allí y se limita a 30rem en el catálogo y la ficha, donde es la única búsqueda libre.
+- D-128: la galería de la ficha es un mosaico de hasta tres fotos con lightbox; el
+  mosaico mantiene una relación cercana a 2,25:1 en escritorio y 4:3 en móvil.
+- D-129: el menú móvil es un drawer con identidad, grupos e iconos, estado activo, CTA
+  de publicación y ayuda; los objetivos táctiles conservan 44 px.
+- D-130: el despliegue continuo se dispara con `CI` en verde en `main`, omite el
+  despliegue si faltan credenciales y documenta secretos, migraciones y rollback.
+
+#### Limitaciones
+
+- El workflow de Vercel no se pudo probar de extremo a extremo: el repositorio no tiene
+  proyecto vinculado, deployments ni los tres secretos. La condición de omisión sí está
+  implementada.
+- El E2E corre solo en Chromium y contra PostgreSQL local con datos sintéticos; el
+  fixture debe recrearse antes de cada corrida local.
+- El buscador del navbar se mantiene en la ficha por decisión de producto; en móvil el
+  encabezado de la ficha mide 106 px por la segunda fila, mientras la portada mide 63 px.
+- El mosaico muestra tres fotos como máximo; el resto se consulta en el lightbox.
+- Las fotos del seed son de demostración y mezclan ambientes; su contenido no forma
+  parte de este cambio.
+
 ## 5. Pendientes conocidos (sin registrar como terminados)
 
 

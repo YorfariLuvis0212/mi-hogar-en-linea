@@ -68,3 +68,4 @@ nativa. Cuando se requiera tiempo real se evaluará un servicio gestionado
 - `apps/web` → Vercel (proyecto propio, root directory `apps/web`).
 - `apps/api` → servicio compatible con procesos Node persistentes.
 - Base de datos → Neon PostgreSQL; migraciones con `pnpm db:deploy`.
+- CI, despliegue, secretos y rollback: [deploy.md](./deploy.md).

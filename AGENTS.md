@@ -38,7 +38,11 @@ Implementado y verificado:
 
 - Identidad: registro, inicio de sesión, sesión con roles/estado, perfil y cierre de sesión.
 - Publicaciones: creación, edición, disponibilidad, archivo y moderación por estado.
-- Catálogo: portada, listado con filtros, paginación y ficha con galería.
+- Catálogo: portada, listado con filtros, paginación y ficha con galería en mosaico y
+  lightbox.
+- Experiencia pública: buscador único por vista (hero en la portada; navbar limitado en
+  catálogo y ficha) y menú móvil con identidad, grupos, estado activo y CTA de
+  publicación.
 - Mensajería interna privada entre participantes, con bandeja dividida (lista y
   conversación en la misma vista).
 - Visitas: solicitud y respuesta (aceptar, rechazar, cancelar, completar), con el
@@ -76,6 +80,8 @@ Pendiente (backlog de equipo, no iniciado):
 - Arrendamientos y contratos (alcance y requisitos legales diferenciados).
 - Rendimiento con datos de campo (RUM) y pruebas en dispositivos reales.
 - Modelo de datos del sistema anterior migrado (si se aprueba traer datos reales).
+- Despliegue continuo a Vercel: workflow y guía listos; falta crear el proyecto y los
+  tres secretos (`VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`).
 
 ## 3. Stack y restricciones
 
@@ -306,3 +312,7 @@ ruta y primeras tareas en [docs/team/roles.md](./docs/team/roles.md).
 | D-124 | Ficha administrativa de usuario en modal con enlace profundo `?usuario=` y control de versión por `updatedAt` para no pisar cambios simultáneos.                                      |
 | D-125 | La revisión de publicaciones y reportes se abre en modal sobre la bandeja con `?publicacion=`/`?reporte=`; las rutas `[id]` redirigen y el cierre conserva filtros y página.               |
 | D-126 | El panel es modal-first: la bandeja muestra lista y conversación en una vista con `?conversacion=`, el detalle de visita se abre con `?visita=` y el perfil con `?perfil=`; las rutas completas antiguas redirigen y el cierre conserva el contexto. |
+| D-127 | Un solo buscador por vista: la portada usa el del hero, el navbar no se renderiza en `/` y en catálogo y ficha se limita a 30rem y se centra en su columna. |
+| D-128 | La galería de la ficha es un mosaico de hasta tres fotos con lightbox, anterior/siguiente, contador y teclado; 2,25:1 en escritorio y 4:3 en móvil, sin tira de miniaturas. |
+| D-129 | El menú móvil es un drawer con identidad del usuario, grupos con iconos, página activa, CTA de publicación, acceso/registro para invitados, cierre de sesión y ayuda; objetivos táctiles de 44 px. |
+| D-130 | El despliegue continuo corre tras `CI` en verde en `main`, omite el despliegue si faltan secretos de Vercel y documenta configuración, migraciones y rollback en `docs/architecture/deploy.md`. |

@@ -12,7 +12,15 @@ export default function Loading() {
           <div className="loading-line loading-line-meta" />
         </div>
         <div className="detail-gallery">
-          <div className="detail-gallery-main loading-block" />
+          <div
+            className="detail-gallery-grid"
+            data-count="3"
+            aria-hidden="true"
+          >
+            <div className="detail-gallery-tile loading-block" />
+            <div className="detail-gallery-tile loading-block" />
+            <div className="detail-gallery-tile loading-block" />
+          </div>
         </div>
         <aside className="detail-offer">
           <div className="detail-contact">
