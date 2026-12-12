@@ -1,12 +1,12 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, MessageSquareIcon } from "lucide-react";
+import { ArrowLeft, MessageSquareIcon } from "lucide-react";
 
 import { EmptyState } from "@/components/empty-state";
 import { AppAvatar } from "@/components/ui/app-avatar";
 import { Badge } from "@/components/ui/badge";
-import { formatDateTime } from "@/lib/format";
+import { formatListTimestamp } from "@/lib/format";
 import { verifiedPhoto } from "@/lib/verified-media";
 import { requireSession } from "@/modules/identity/session";
 import { MessageComposer } from "@/modules/messaging/message-composer";
@@ -46,7 +46,10 @@ export default async function MessagesPage({
     others?.map((participant) => participant.name).join(", ") || "Conversación";
 
   return (
-    <div className="dash-stack">
+    <div
+      className="dash-stack messages-page"
+      data-conversation={conversation ? "open" : "closed"}
+    >
       <header className="dash-page-head">
         <div>
           <p className="section-kicker">Bandeja</p>
@@ -103,7 +106,7 @@ export default async function MessagesPage({
                       <div className="message-row-meta">
                         {item.lastMessageAt && (
                           <time dateTime={item.lastMessageAt}>
-                            {formatDateTime(item.lastMessageAt)}
+                            {formatListTimestamp(item.lastMessageAt)}
                           </time>
                         )}
                         {item.unreadCount > 0 && (
@@ -170,7 +173,6 @@ export default async function MessagesPage({
                   Elige una conversación de la lista para leerla y responder sin
                   salir de la bandeja.
                 </p>
-                <ArrowRight size={18} aria-hidden="true" />
               </div>
             )}
           </section>

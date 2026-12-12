@@ -41,34 +41,36 @@ export function ProfileDialog({
       }}
     >
       <DialogContent className="panel-dialog profile-dialog">
-        <header className="panel-dialog-head">
-          <p className="panel-dialog-kicker">Tu cuenta</p>
-          <DialogTitle className="panel-dialog-title">Mi perfil</DialogTitle>
-          <DialogDescription>
-            Actualiza tus datos, tu foto y la información con la que te verán las
-            demás personas. Los cambios se guardan al confirmar.
-          </DialogDescription>
-        </header>
-        <div className="profile-settings">
-          <ProfileForm
-            defaultName={user.name}
-            defaultPhone={user.phone ?? ""}
-            defaultAccountType={profile.accountType}
-            defaultIntent={profile.intent}
-            defaultLegalName={profile.legalName ?? ""}
-            defaultNit={profile.nit ?? ""}
-            defaultCompanyAddress={profile.companyAddress ?? ""}
-            defaultBio={profile.bio ?? ""}
-            defaultCity={profile.city ?? ""}
-            defaultNeighborhood={profile.neighborhood ?? ""}
-            currentPhoto={verifiedPhoto(user.image ?? null)?.src}
-            seed={user.id}
-            verified={Boolean(profile.verifiedAt)}
-            verifiedLabel={
-              profile.verifiedAt ? formatDate(profile.verifiedAt) : undefined
-            }
-          />
-          <ProfileAccount email={user.email} profile={profile} />
+        <div className="panel-dialog-body">
+          <header className="panel-dialog-head">
+            <p className="panel-dialog-kicker">Tu cuenta</p>
+            <DialogTitle className="panel-dialog-title">Mi perfil</DialogTitle>
+            <DialogDescription>
+              Actualiza tus datos, tu foto y la información con la que te verán las
+              demás personas. Los cambios se guardan al confirmar.
+            </DialogDescription>
+          </header>
+          <div className="profile-settings">
+            <ProfileForm
+              defaultName={user.name}
+              defaultPhone={user.phone ?? ""}
+              defaultAccountType={profile.accountType}
+              defaultIntent={profile.intent}
+              defaultLegalName={profile.legalName ?? ""}
+              defaultNit={profile.nit ?? ""}
+              defaultCompanyAddress={profile.companyAddress ?? ""}
+              defaultBio={profile.bio ?? ""}
+              defaultCity={profile.city ?? ""}
+              defaultNeighborhood={profile.neighborhood ?? ""}
+              currentPhoto={verifiedPhoto(user.image ?? null)?.src}
+              seed={user.id}
+              verified={Boolean(profile.verifiedAt)}
+              verifiedLabel={
+                profile.verifiedAt ? formatDate(profile.verifiedAt) : undefined
+              }
+            />
+            <ProfileAccount email={user.email} profile={profile} />
+          </div>
         </div>
       </DialogContent>
     </Dialog>

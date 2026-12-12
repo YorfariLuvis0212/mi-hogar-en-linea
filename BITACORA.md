@@ -1058,7 +1058,7 @@ la API ni las reglas de decisión; el cambio vive en `apps/web`.
 - Dominio: Frontend (`apps/web`), paneles de usuario.
 - Responsable: Erick Manuel Moreno Palacios (D3).
 - Referencia: rama `feat/panel-modal-first`.
-- Estado: Implementado y validado localmente; pendiente de PR.
+- Estado: Implementado, revisado y validado localmente; PR #6 abierto sobre `feat/dashboard-revision-modal`.
 
 #### Objetivo
 
@@ -1101,6 +1101,30 @@ antiguas.
   axe midieron entre 20 y 30 s y una corrida agotó el límite por defecto de 30 s en una
   prueba distinta; CI sigue con 1 worker.
 
+#### Revisión propia de UX/UI
+
+Se levantó el build de producción y se recorrió el panel en 1920, 1440 y 390 con
+mediciones en el navegador, no solo con capturas. Jerarquía, prioridad y densidad se
+mantuvieron; se corrigieron cuatro defectos medidos:
+
+- **Chat móvil**: el encabezado de la página consumía espacio por encima del hilo. Con
+  una conversación abierta ahora se oculta; la conversación empieza a 89 px y el
+  compositor termina a 761 px de una pantalla de 844 px.
+- **Modal de perfil**: el cuerpo del diálogo hacía scroll completo y el botón de cerrar
+  se iba con el contenido (medido a `top: −969 px` al bajar). El diálogo pasó a una
+  estructura de columna con cuerpo desplazable; tras bajar 983 px, «Cerrar» permanece en
+  `top: 14–58 px` y el botón de guardar queda visible.
+- **Bandeja**: el timestamp completo necesitaba 123 px y solo tenía 102 px, así que
+  partía «p. m.» en dos líneas. Se agregó `formatListTimestamp` (hora si es hoy, «5 de
+  mar» en el año, fecha corta si es de otro año): mide 53 px en una línea y el contenido
+  de la fila creció de 171 a 220 px.
+- **Estado vacío**: se quitó la flecha decorativa sin acción que sugería navegación.
+
+La revisión no encontró problemas de prioridad: el resumen abre con el saludo y la acción
+primaria, sigue con los indicadores y coloca conversaciones y visitas antes de actividad
+y accesos rápidos. En móvil el orden se conserva en una columna. No se cambiaron la
+densidad ni la jerarquía porque no había una medición que lo justificara.
+
 #### Impacto técnico y funcional
 
 El panel deja de navegar a páginas completas para leer un mensaje, revisar una visita o
@@ -1116,10 +1140,11 @@ modificaron el esquema de datos, la API ni las reglas de autorización; el cambi
 | ----------------------- | --------- | ---------------------------------------------------------------------------------------------------------- |
 | `pnpm lint`             | PASS      | Sin errores de ESLint                                                                                      |
 | `pnpm typecheck`        | PASS      | `tsc --noEmit` en los cinco paquetes                                                                       |
-| `pnpm test:run`         | PASS      | 4 archivos, 17 pruebas                                                                                     |
+| `pnpm test:run`         | PASS      | 4 archivos, 18 pruebas                                                                                     |
 | `pnpm build`            | PASS      | Build de producción correcto; 40 páginas generadas                                                         |
-| E2E de producción       | PASS      | 22/22 en 41.3 s con 4 workers; incluye la suite nueva y axe de bandeja, visita y perfil                     |
-| QA visual 1920/1440/390 | PASS      | 45 comprobaciones, 0 desbordes y 0 errores de consola; modales dentro de la pantalla y foco en «Cerrar»     |
+| E2E de producción       | PASS      | 22/22 en 1.2 min con 4 workers; incluye la suite nueva y axe de bandeja, visita y perfil                   |
+| QA visual 1920/1440/390 | PASS      | 45 comprobaciones con `qa-panel-modal.mjs`, 0 desbordes y 0 errores de consola; modales dentro de la pantalla |
+| Revisión UX medida      | PASS      | Chat móvil sin encabezado (0 px), cierre fijo tras 983 px de scroll y timestamp de 53 px en una línea        |
 | Accesibilidad axe       | PASS      | WCAG 2.2 AA sin violaciones en bandeja dividida, detalle de visita y perfil en modal                       |
 
 #### Decisiones y documentación
@@ -1127,6 +1152,11 @@ modificaron el esquema de datos, la API ni las reglas de autorización; el cambi
 - El panel es modal-first (D-126 en `AGENTS.md`): bandeja con `?conversacion=`, visita
   con `?visita=` y perfil con `?perfil=`; las rutas completas antiguas redirigen y el
   cierre conserva el contexto.
+- En los modales del panel el cierre vive fuera del cuerpo desplazable para que siga
+  visible con contenido largo; es una corrección de la revisión, no un cambio de
+  componente compartido.
+- La fecha de la bandeja usa un formato compacto por cercanía para no partir la hora en
+  dos líneas; la fecha completa se conserva en el hilo y en el detalle de la visita.
 - El perfil se abre sobre la página actual, no solo sobre el resumen, para no perder la
   conversación o la agenda; Escape lo cierra y elimina únicamente su parámetro.
 - El detalle de visita mantiene las acciones existentes dentro del modal; no se duplicó

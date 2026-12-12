@@ -1609,11 +1609,28 @@
 }
 
 .panel-dialog[data-slot="dialog-content"] {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
   width: min(64rem, calc(100vw - 1.5rem));
   max-width: min(64rem, calc(100vw - 1.5rem));
-  gap: 1rem;
   padding: 1.15rem;
+  overflow: hidden;
   container-type: inline-size;
+}
+
+.panel-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.panel-dialog [data-slot="dialog-close"] {
+  z-index: 2;
+  background: var(--popover);
 }
 
 .profile-dialog[data-slot="dialog-content"] {
@@ -1655,6 +1672,10 @@
 
   .message-workspace[data-conversation="open"] .message-inbox,
   .message-workspace[data-conversation="closed"] .message-conversation {
+    display: none;
+  }
+
+  .messages-page[data-conversation="open"] .dash-page-head {
     display: none;
   }
 
