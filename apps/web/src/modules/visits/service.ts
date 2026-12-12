@@ -1,16 +1,6 @@
 import { prisma } from "@mh/database";
 
-export type VisitItem = {
-  id: string;
-  propertyId: string;
-  propertyTitle: string;
-  status: string;
-  scheduledAt: string | null;
-  notes: string | null;
-  createdAt: string;
-  counterpartName: string;
-  direction: "requested" | "received";
-};
+import type { VisitItem } from "./labels";
 
 export async function listVisitsForUser(userId: string): Promise<VisitItem[]> {
   const rows = await prisma.visit.findMany({
@@ -45,14 +35,6 @@ export async function countPendingVisitsForHost(
 ): Promise<number> {
   return prisma.visit.count({ where: { hostId: userId, status: "REQUESTED" } });
 }
-
-export const VISIT_STATUS_LABELS: Record<string, string> = {
-  REQUESTED: "Solicitada",
-  ACCEPTED: "Aceptada",
-  REJECTED: "Rechazada",
-  CANCELLED: "Cancelada",
-  COMPLETED: "Realizada",
-};
 
 export function listUpcomingConfirmedVisits(userId: string, limit = 4) {
   return prisma.visit.findMany({

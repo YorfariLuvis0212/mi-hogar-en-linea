@@ -1877,6 +1877,9 @@ h4 {
   max-inline-size: 30%;
   font-size: 0.75rem;
 }
+.message-row-meta time {
+  white-space: nowrap;
+}
 .conversation-header {
   display: grid;
   gap: 0.75rem;

@@ -184,7 +184,7 @@ export async function setUserVerificationAction(
           body: verify
             ? "Tu cuenta ya muestra la insignia de inmobiliaria verificada."
             : "El equipo retiró la verificación de tu cuenta. Revisa tus datos.",
-          link: "/panel/perfil",
+          link: "/panel?perfil=1",
         },
       });
       return "ok";
@@ -206,7 +206,7 @@ export async function setUserVerificationAction(
     };
 
   revalidatePath("/admin/usuarios");
-  revalidatePath("/panel/perfil");
+  revalidatePath("/panel", "layout");
   return {
     status: "success",
     message: verify

@@ -71,7 +71,7 @@ const topics = [
         question: "¿Dónde cambio mis datos?",
         answer:
           "Abre Perfil en tu panel para actualizar el nombre y el teléfono de tu cuenta.",
-        link: { label: "Abrir mi perfil", href: "/panel/perfil" },
+        link: { label: "Abrir mi perfil", href: "/panel?perfil=1" },
       },
     ],
   },

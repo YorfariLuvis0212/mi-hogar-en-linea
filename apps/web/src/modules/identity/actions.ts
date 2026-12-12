@@ -87,7 +87,7 @@ export async function registerAction(
   }
 
   // El perfil se completa después del alta: si esta escritura fallara, la
-  // cuenta sigue siendo válida y la persona puede terminarlo en /panel/perfil.
+  // cuenta sigue siendo válida y la persona puede terminarlo en /panel?perfil=1.
   if (userId) {
     try {
       await prisma.user.update({

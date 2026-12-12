@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 
 import { DashboardMobileNav } from "@/components/layout/dashboard-mobile-nav";
 import { PanelNav } from "@/components/layout/panel-nav";
 import { UserMenu } from "@/components/layout/user-menu";
 import { Wordmark } from "@/components/layout/wordmark";
 import { verifiedPhoto } from "@/lib/verified-media";
+import { ProfileDialog } from "@/modules/identity/profile-dialog";
+import type { PanelProfile } from "@/modules/identity/profile";
 import { SignOutButton } from "@/modules/identity/sign-out-button";
 import type { SessionUser } from "@/modules/identity/session";
 
@@ -14,11 +16,13 @@ export function DashboardShell({
   user,
   isAdmin,
   mode,
+  profile,
   children,
 }: {
   user: SessionUser;
   isAdmin: boolean;
   mode: "panel" | "admin";
+  profile?: PanelProfile;
   children: ReactNode;
 }) {
   const adminMode = mode === "admin";
@@ -69,6 +73,7 @@ export function DashboardShell({
               email={user.email}
               seed={user.id}
               photo={verifiedPhoto(user.image ?? null)?.src}
+              profileInPlace={!adminMode && Boolean(profile)}
             />
           </div>
         </header>
@@ -77,6 +82,11 @@ export function DashboardShell({
           {children}
         </div>
       </div>
+      {!adminMode && profile ? (
+        <Suspense fallback={null}>
+          <ProfileDialog user={user} profile={profile} />
+        </Suspense>
+      ) : null}
     </div>
   );
 }

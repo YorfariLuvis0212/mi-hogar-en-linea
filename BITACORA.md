@@ -1052,6 +1052,133 @@ la API ni las reglas de decisión; el cambio vive en `apps/web`.
 - La vista previa se limita a las fotos verificadas; no hay visor de documentos.
 - La suite local usa 4 workers por la contención medida; CI mantiene 1 worker.
 
+### 2026-12-11 — FRONT-006 Panel modal-first: bandeja dividida, visitas y perfil
+
+- Tipo: `feat`, `test`, `docs`.
+- Dominio: Frontend (`apps/web`), paneles de usuario.
+- Responsable: Erick Manuel Moreno Palacios (D3).
+- Referencia: rama `feat/panel-modal-first`.
+- Estado: Implementado, revisado y validado localmente; PR #6 abierto sobre `feat/dashboard-revision-modal`.
+
+#### Objetivo
+
+Reducir las vistas completas del panel: leer y responder mensajes en una bandeja
+dividida, abrir el detalle de una visita en modal sobre la agenda y editar el perfil en
+modal desde cualquier página del panel, conservando enlaces profundos y las rutas
+antiguas.
+
+#### Cambios realizados
+
+- `/panel/mensajes`: la lista de conversaciones y el hilo seleccionado conviven en una
+  sola vista; `?conversacion=` selecciona la conversación y la marca como leída. Sin
+  selección se muestra un estado vacío con la indicación de elegir una conversación.
+- Móvil: por debajo de 52rem se muestra una sola columna (lista o conversación) y el
+  enlace «Conversaciones» vuelve a la bandeja; en escritorio se ven ambas.
+- `message-thread.tsx`: hilo reutilizable con desplazamiento al final; el compositor
+  sigue debajo y el envío no abandona la vista dividida.
+- Rutas y enlaces: `/panel/mensajes/[id]` redirige al enlace profundo; las notificaciones
+  y el resumen del panel usan `?conversacion=`.
+- `/panel/visitas`: cada fila abre `?visita=`; el modal muestra estado, fecha,
+  contraparte, notas, enlace a la vivienda y las acciones disponibles (aceptar,
+  rechazar, completar o cancelar) según rol y estado. Escape o el cierre conservan la
+  agenda.
+- Perfil: `getPanelProfile` y `ProfileDialog` viven en el layout del panel; el menú de
+  cuenta abre `?perfil=1` sobre la página actual (incluidos filtros y conversación),
+  reutiliza `ProfileForm` y muestra el resumen de cuenta (`ProfileAccount`).
+  `/panel/perfil` redirige a `/panel?perfil=1`.
+- `visits/labels.ts`: tipos y etiquetas de visita sin Prisma, para que el modal cliente
+  no arrastre `@mh/database` al bundle del navegador; el build de Turbopack lo detectó
+  como error de módulos de Node (`dns`, `fs`, `net`, `tls`).
+- Enlaces auxiliares actualizados al perfil modal en el encabezado público, la ayuda y
+  la notificación de verificación administrativa; la revalidación de esa acción usa el
+  layout del panel.
+- Estilos en `dashboard.css`: workspace de dos columnas, una columna en móvil, modales
+  de visita y perfil, foco inicial en «Cerrar» y ajuste a `100dvh`.
+- E2E: `panel-modal.spec.ts` cubre lista e hilo, envío de un mensaje, enlace profundo y
+  redirección de la ruta antigua, modal de visita con Escape, perfil desde el menú,
+  redirección de `/panel/perfil` y axe de los tres estados.
+- Playwright: timeout de 45 s documentado. Con 22 pruebas y 4 workers, los escaneos de
+  axe midieron entre 20 y 30 s y una corrida agotó el límite por defecto de 30 s en una
+  prueba distinta; CI sigue con 1 worker.
+
+#### Revisión propia de UX/UI
+
+Se levantó el build de producción y se recorrió el panel en 1920, 1440 y 390 con
+mediciones en el navegador, no solo con capturas. Jerarquía, prioridad y densidad se
+mantuvieron; se corrigieron cuatro defectos medidos:
+
+- **Chat móvil**: el encabezado de la página consumía espacio por encima del hilo. Con
+  una conversación abierta ahora se oculta; la conversación empieza a 89 px y el
+  compositor termina a 761 px de una pantalla de 844 px.
+- **Modal de perfil**: el cuerpo del diálogo hacía scroll completo y el botón de cerrar
+  se iba con el contenido (medido a `top: −969 px` al bajar). El diálogo pasó a una
+  estructura de columna con cuerpo desplazable; tras bajar 983 px, «Cerrar» permanece en
+  `top: 14–58 px` y el botón de guardar queda visible.
+- **Bandeja**: el timestamp completo necesitaba 123 px y solo tenía 102 px, así que
+  partía «p. m.» en dos líneas. Se agregó `formatListTimestamp` (hora si es hoy, «5 de
+  mar» en el año, fecha corta si es de otro año): mide 53 px en una línea y el contenido
+  de la fila creció de 171 a 220 px.
+- **Estado vacío**: se quitó la flecha decorativa sin acción que sugería navegación.
+
+La revisión no encontró problemas de prioridad: el resumen abre con el saludo y la acción
+primaria, sigue con los indicadores y coloca conversaciones y visitas antes de actividad
+y accesos rápidos. En móvil el orden se conserva en una columna. No se cambiaron la
+densidad ni la jerarquía porque no había una medición que lo justificara.
+
+#### Impacto técnico y funcional
+
+El panel deja de navegar a páginas completas para leer un mensaje, revisar una visita o
+cambiar el perfil: el contexto (lista, filtros, conversación) se conserva en la URL y se
+recupera al cerrar el modal o recargar. Las rutas antiguas siguen funcionando mediante
+redirecciones, por lo que los enlaces y notificaciones existentes no se rompen. No se
+modificaron el esquema de datos, la API ni las reglas de autorización; el cambio vive en
+`apps/web`.
+
+#### Validación
+
+| Verificación            | Resultado | Evidencia                                                                                                  |
+| ----------------------- | --------- | ---------------------------------------------------------------------------------------------------------- |
+| `pnpm lint`             | PASS      | Sin errores de ESLint                                                                                      |
+| `pnpm typecheck`        | PASS      | `tsc --noEmit` en los cinco paquetes                                                                       |
+| `pnpm test:run`         | PASS      | 4 archivos, 18 pruebas                                                                                     |
+| `pnpm build`            | PASS      | Build de producción correcto; 40 páginas generadas                                                         |
+| E2E de producción       | PASS      | 22/22 en 1.2 min con 4 workers; incluye la suite nueva y axe de bandeja, visita y perfil                   |
+| QA visual 1920/1440/390 | PASS      | 45 comprobaciones con `qa-panel-modal.mjs`, 0 desbordes y 0 errores de consola; modales dentro de la pantalla |
+| Revisión UX medida      | PASS      | Chat móvil sin encabezado (0 px), cierre fijo tras 983 px de scroll y timestamp de 53 px en una línea        |
+| Accesibilidad axe       | PASS      | WCAG 2.2 AA sin violaciones en bandeja dividida, detalle de visita y perfil en modal                       |
+
+#### Decisiones y documentación
+
+- El panel es modal-first (D-126 en `AGENTS.md`): bandeja con `?conversacion=`, visita
+  con `?visita=` y perfil con `?perfil=`; las rutas completas antiguas redirigen y el
+  cierre conserva el contexto.
+- En los modales del panel el cierre vive fuera del cuerpo desplazable para que siga
+  visible con contenido largo; es una corrección de la revisión, no un cambio de
+  componente compartido.
+- La fecha de la bandeja usa un formato compacto por cercanía para no partir la hora en
+  dos líneas; la fecha completa se conserva en el hilo y en el detalle de la visita.
+- El perfil se abre sobre la página actual, no solo sobre el resumen, para no perder la
+  conversación o la agenda; Escape lo cierra y elimina únicamente su parámetro.
+- El detalle de visita mantiene las acciones existentes dentro del modal; no se duplicó
+  la lógica de permisos ni de estados.
+- La separación de etiquetas de visita evita importar Prisma desde un componente cliente
+  sin cambiar el servicio ni sus consumidores de servidor.
+- El timeout de Playwright sube a 45 s por la contención medida de axe, no por lentitud
+  de la aplicación.
+
+#### Limitaciones
+
+- El E2E corre solo en Chromium y contra PostgreSQL local con datos sintéticos; no cubre
+  Safari ni dispositivos reales.
+- La mensajería no es en tiempo real: los mensajes nuevos aparecen al enviar, recargar o
+  navegar; no hay WebSocket ni notificaciones push.
+- El hilo se desplaza solo cuando el contenido supera su altura máxima; con el seed
+  actual el contenido cabe y la medición de scroll es 0.
+- El layout del panel consulta el perfil en cada página para alimentar el modal; es una
+  lectura pequeña por usuario y no se midió su impacto en producción.
+- El modal de perfil no permite cambiar el correo ni la contraseña; esas tareas siguen
+  fuera de este alcance.
+
 ## 5. Pendientes conocidos (sin registrar como terminados)
 
 

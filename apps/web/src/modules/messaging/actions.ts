@@ -108,12 +108,12 @@ export async function startConversationAction(
       type: "MESSAGE",
       title: "Nuevo mensaje",
       body: `${session.user.name} te escribió sobre "${property.title}"`,
-      link: `/panel/mensajes/${conversationId}`,
+      link: `/panel/mensajes?conversacion=${conversationId}`,
     },
   });
 
   revalidatePath("/panel/mensajes");
-  redirect(`/panel/mensajes/${conversationId}`);
+  redirect(`/panel/mensajes?conversacion=${conversationId}`);
 }
 
 /** Añade un mensaje a una conversación existente. Solo participantes. */
@@ -168,12 +168,11 @@ export async function sendMessageAction(
         type: "MESSAGE" as const,
         title: "Nuevo mensaje",
         body: `${session.user.name} te envió un mensaje`,
-        link: `/panel/mensajes/${conversationId}`,
+        link: `/panel/mensajes?conversacion=${conversationId}`,
       })),
     });
   }
 
-  revalidatePath(`/panel/mensajes/${conversationId}`);
   revalidatePath("/panel/mensajes");
 
   return { status: "success" };

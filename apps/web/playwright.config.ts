@@ -21,6 +21,10 @@ export default defineConfig({
   // La suite combina render de servidor, base de datos y escaneos axe; con ocho
   // workers en local aparecieron timeouts de axe y de cierre del modal. 1 en CI
   // y 4 en local mantienen la suite estable sin alargar demasiado la corrida.
+  // Un escaneo de axe sobre tres pantallas administrativas midió entre 20 y
+  // 30 s con cuatro workers; con el límite por defecto de 30 s fallaba una
+  // prueba distinta en cada corrida. 45 s deja margen sin ocultar bloqueos.
+  timeout: 45_000,
   workers: process.env.CI ? 1 : 4,
   reporter,
   use: {

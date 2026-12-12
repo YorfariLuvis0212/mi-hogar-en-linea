@@ -39,10 +39,13 @@ Implementado y verificado:
 - Identidad: registro, inicio de sesión, sesión con roles/estado, perfil y cierre de sesión.
 - Publicaciones: creación, edición, disponibilidad, archivo y moderación por estado.
 - Catálogo: portada, listado con filtros, paginación y ficha con galería.
-- Mensajería interna privada entre participantes.
-- Visitas: solicitud y respuesta (aceptar, rechazar, cancelar, completar).
+- Mensajería interna privada entre participantes, con bandeja dividida (lista y
+  conversación en la misma vista).
+- Visitas: solicitud y respuesta (aceptar, rechazar, cancelar, completar), con el
+  detalle en modal sobre la agenda.
 - Favoritos y notificaciones.
-- Paneles: resumen, mis inmuebles, mensajes, visitas, favoritos y perfil.
+- Paneles: resumen, mis inmuebles, mensajes, visitas y favoritos; el perfil se edita
+  en modal desde el menú de cuenta.
 - Administración: moderación de publicaciones, reportes, historial de decisiones y
   analítica por periodos. La revisión de publicaciones y reportes se abre en un modal
   sobre la bandeja, con enlace profundo y sin perder filtros ni paginación.
@@ -51,6 +54,8 @@ Implementado y verificado:
   con auditoría y notificación.
 - Perfiles ampliados: tipo de cuenta (persona/inmobiliaria), intención, datos
   comerciales (razón social, NIT, dirección), presentación, ciudad/barrio y términos.
+  La edición se abre en modal desde el menú de cuenta; `/panel/perfil` redirige a ese
+  enlace profundo.
 - Calidad: lint, tipos, pruebas unitarias, build, E2E y CI.
 - PWA: manifest instalable, service worker, página offline y atajos.
 - SEO técnico: metadata canónica, sitemap, robots, JSON-LD y Open Graph.
@@ -300,3 +305,4 @@ ruta y primeras tareas en [docs/team/roles.md](./docs/team/roles.md).
 | D-123 | Suspensión con motivo obligatorio, cierre de sesiones, auditoría y notificación; solo un superadministrador cambia roles o modifica cuentas administrativas, nunca la propia.        |
 | D-124 | Ficha administrativa de usuario en modal con enlace profundo `?usuario=` y control de versión por `updatedAt` para no pisar cambios simultáneos.                                      |
 | D-125 | La revisión de publicaciones y reportes se abre en modal sobre la bandeja con `?publicacion=`/`?reporte=`; las rutas `[id]` redirigen y el cierre conserva filtros y página.               |
+| D-126 | El panel es modal-first: la bandeja muestra lista y conversación en una vista con `?conversacion=`, el detalle de visita se abre con `?visita=` y el perfil con `?perfil=`; las rutas completas antiguas redirigen y el cierre conserva el contexto. |

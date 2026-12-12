@@ -14,7 +14,7 @@ const links = [
   { href: "/ayuda", label: "Ayuda" },
 ];
 const account = [
-  { href: "/panel/perfil", label: "Mi perfil" },
+  { href: "/panel?perfil=1", label: "Mi perfil" },
   { href: "/panel", label: "Mi panel" },
   { href: "/panel/favoritos", label: "Favoritos" },
   { href: "/panel/mensajes", label: "Mensajes" },
