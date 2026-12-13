@@ -254,6 +254,407 @@ const propertiesByOwner: Record<string, DemoProperty[]> = {
   ],
 };
 
+/**
+ * Catálogo de vitrina para revisar densidad, paginación y tarjetas con una
+ * oferta parecida a la real. Se reparte entre las dos cuentas propietarias
+ * del seed y rota las fotos disponibles para variar las portadas.
+ */
+type ShowcaseListing = Pick<
+  DemoProperty,
+  | "title"
+  | "type"
+  | "price"
+  | "bedrooms"
+  | "bathrooms"
+  | "parkingSpaces"
+  | "areaM2"
+  | "neighborhood"
+>;
+
+const showcaseListings: ShowcaseListing[] = [
+  {
+    title: "Apartamento con balcón en La Yesquita",
+    type: "APARTMENT",
+    price: 1150000,
+    bedrooms: 2,
+    bathrooms: 2,
+    parkingSpaces: 1,
+    areaM2: 76,
+    neighborhood: "La Yesquita",
+  },
+  {
+    title: "Casa de dos pisos en Kennedy",
+    type: "HOUSE",
+    price: 1750000,
+    bedrooms: 3,
+    bathrooms: 2,
+    parkingSpaces: 1,
+    areaM2: 130,
+    neighborhood: "Kennedy",
+  },
+  {
+    title: "Apartaestudio cerca de la universidad",
+    type: "STUDIO",
+    price: 680000,
+    bedrooms: 1,
+    bathrooms: 1,
+    parkingSpaces: 0,
+    areaM2: 38,
+    neighborhood: "César Conto",
+  },
+  {
+    title: "Habitación amoblada en Cristo Rey",
+    type: "ROOM",
+    price: 450000,
+    bedrooms: 1,
+    bathrooms: 1,
+    parkingSpaces: 0,
+    areaM2: 22,
+    neighborhood: "Cristo Rey",
+  },
+  {
+    title: "Apartamento familiar en Zona Norte",
+    type: "APARTMENT",
+    price: 1320000,
+    bedrooms: 3,
+    bathrooms: 2,
+    parkingSpaces: 1,
+    areaM2: 92,
+    neighborhood: "Zona Norte",
+  },
+  {
+    title: "Local esquinero en el Centro",
+    type: "COMMERCIAL",
+    price: 1850000,
+    bedrooms: 0,
+    bathrooms: 1,
+    parkingSpaces: 0,
+    areaM2: 55,
+    neighborhood: "Centro",
+  },
+  {
+    title: "Casa con patio en Cabí",
+    type: "HOUSE",
+    price: 1450000,
+    bedrooms: 2,
+    bathrooms: 2,
+    parkingSpaces: 1,
+    areaM2: 105,
+    neighborhood: "Cabí",
+  },
+  {
+    title: "Apartamento remodelado en El Jardín",
+    type: "APARTMENT",
+    price: 980000,
+    bedrooms: 2,
+    bathrooms: 1,
+    parkingSpaces: 1,
+    areaM2: 68,
+    neighborhood: "El Jardín",
+  },
+  {
+    title: "Apartaestudio amoblado en La Libertad",
+    type: "STUDIO",
+    price: 720000,
+    bedrooms: 1,
+    bathrooms: 1,
+    parkingSpaces: 0,
+    areaM2: 40,
+    neighborhood: "La Libertad",
+  },
+  {
+    title: "Casa amplia en Las Américas",
+    type: "HOUSE",
+    price: 2400000,
+    bedrooms: 4,
+    bathrooms: 3,
+    parkingSpaces: 2,
+    areaM2: 170,
+    neighborhood: "Las Américas",
+  },
+  {
+    title: "Apartamento con vista al río en Médano",
+    type: "APARTMENT",
+    price: 1650000,
+    bedrooms: 3,
+    bathrooms: 2,
+    parkingSpaces: 1,
+    areaM2: 98,
+    neighborhood: "Médano",
+  },
+  {
+    title: "Habitación con baño en San Francisco",
+    type: "ROOM",
+    price: 400000,
+    bedrooms: 1,
+    bathrooms: 1,
+    parkingSpaces: 0,
+    areaM2: 20,
+    neighborhood: "San Francisco",
+  },
+  {
+    title: "Local para cafetería en La Yesquita",
+    type: "COMMERCIAL",
+    price: 2300000,
+    bedrooms: 0,
+    bathrooms: 1,
+    parkingSpaces: 0,
+    areaM2: 70,
+    neighborhood: "La Yesquita",
+  },
+  {
+    title: "Apartamento nuevo en Santa Ana",
+    type: "APARTMENT",
+    price: 1250000,
+    bedrooms: 2,
+    bathrooms: 2,
+    parkingSpaces: 1,
+    areaM2: 80,
+    neighborhood: "Santa Ana",
+  },
+  {
+    title: "Casa familiar en Villa Nueva",
+    type: "HOUSE",
+    price: 1550000,
+    bedrooms: 3,
+    bathrooms: 2,
+    parkingSpaces: 1,
+    areaM2: 120,
+    neighborhood: "Villa Nueva",
+  },
+  {
+    title: "Apartaestudio económico en El Poblado",
+    type: "STUDIO",
+    price: 590000,
+    bedrooms: 1,
+    bathrooms: 1,
+    parkingSpaces: 0,
+    areaM2: 32,
+    neighborhood: "El Poblado",
+  },
+  {
+    title: "Apartamento con estudio en el Centro",
+    type: "APARTMENT",
+    price: 1450000,
+    bedrooms: 2,
+    bathrooms: 2,
+    parkingSpaces: 1,
+    areaM2: 85,
+    neighborhood: "Centro",
+  },
+  {
+    title: "Casa con terraza en Miraflores",
+    type: "HOUSE",
+    price: 1950000,
+    bedrooms: 3,
+    bathrooms: 2,
+    parkingSpaces: 2,
+    areaM2: 140,
+    neighborhood: "Miraflores",
+  },
+  {
+    title: "Habitación independiente en Kennedy",
+    type: "ROOM",
+    price: 480000,
+    bedrooms: 1,
+    bathrooms: 1,
+    parkingSpaces: 0,
+    areaM2: 24,
+    neighborhood: "Kennedy",
+  },
+  {
+    title: "Local con bodega en Zona Norte",
+    type: "COMMERCIAL",
+    price: 1650000,
+    bedrooms: 0,
+    bathrooms: 1,
+    parkingSpaces: 1,
+    areaM2: 64,
+    neighborhood: "Zona Norte",
+  },
+  {
+    title: "Apartamento familiar en La Esperanza",
+    type: "APARTMENT",
+    price: 1080000,
+    bedrooms: 2,
+    bathrooms: 2,
+    parkingSpaces: 1,
+    areaM2: 72,
+    neighborhood: "La Esperanza",
+  },
+  {
+    title: "Casa de una planta en Claret",
+    type: "HOUSE",
+    price: 1280000,
+    bedrooms: 2,
+    bathrooms: 1,
+    parkingSpaces: 1,
+    areaM2: 90,
+    neighborhood: "Claret",
+  },
+  {
+    title: "Apartaestudio con balcón en Médano",
+    type: "STUDIO",
+    price: 760000,
+    bedrooms: 1,
+    bathrooms: 1,
+    parkingSpaces: 0,
+    areaM2: 36,
+    neighborhood: "Médano",
+  },
+  {
+    title: "Apartamento tipo loft en el Centro",
+    type: "APARTMENT",
+    price: 1390000,
+    bedrooms: 1,
+    bathrooms: 2,
+    parkingSpaces: 0,
+    areaM2: 58,
+    neighborhood: "Centro",
+  },
+  {
+    title: "Casa con jardín en Rincón",
+    type: "HOUSE",
+    price: 2100000,
+    bedrooms: 3,
+    bathrooms: 3,
+    parkingSpaces: 2,
+    areaM2: 155,
+    neighborhood: "Rincón",
+  },
+  {
+    title: "Habitación para estudiante en César Conto",
+    type: "ROOM",
+    price: 390000,
+    bedrooms: 1,
+    bathrooms: 1,
+    parkingSpaces: 0,
+    areaM2: 18,
+    neighborhood: "César Conto",
+  },
+];
+
+const photo = {
+  livingPlants: DEMO_PROPERTY_PHOTOS.apartmentMalecon[0],
+  diningRed: DEMO_PROPERTY_PHOTOS.apartmentMalecon[1],
+  livingBright: DEMO_PROPERTY_PHOTOS.apartmentYesquita[1],
+  kitchen: DEMO_PROPERTY_PHOTOS.apartmentYesquita[0],
+  poolHouse: DEMO_PROPERTY_PHOTOS.familyHouse[0],
+  darkHouse: DEMO_PROPERTY_PHOTOS.familyHouse[1],
+  livingWood: DEMO_PROPERTY_PHOTOS.familyHouse[2],
+  shop: DEMO_PROPERTY_PHOTOS.commercial[0],
+  corridor: DEMO_PROPERTY_PHOTOS.commercial[1],
+  bedroom: DEMO_PROPERTY_PHOTOS.studio[0],
+  yellowRoom: DEMO_PROPERTY_PHOTOS.studio[1],
+  modernHouse: DEMO_PROPERTY_PHOTOS.room[0],
+  blueLiving: DEMO_PROPERTY_PHOTOS.room[1],
+} as const;
+
+/**
+ * Portadas asignadas una por publicación para que ninguna página del catálogo
+ * repita fotografía. Siguen el orden en que el listado agrupa las viviendas:
+ * la primera página mezcla las cinco del seed con las ocho primeras de
+ * `propietario1`; la segunda, el resto de `propietario1` y las seis primeras de
+ * `propietario2`; la tercera, las siete restantes.
+ */
+const showcaseCovers: readonly string[] = [
+  photo.livingBright, //  0 · p1
+  photo.poolHouse, //     1 · p2
+  photo.yellowRoom, //    2 · p1
+  photo.diningRed, //     3 · p2
+  photo.blueLiving, //    4 · p1
+  photo.shop, //          5 · p2
+  photo.darkHouse, //     6 · p1
+  photo.livingBright, //  7 · p2
+  photo.diningRed, //     8 · p1
+  photo.modernHouse, //   9 · p2
+  photo.livingWood, //   10 · p1
+  photo.blueLiving, //   11 · p2
+  photo.corridor, //     12 · p1
+  photo.livingPlants, // 13 · p3
+  photo.modernHouse, //  14 · p1
+  photo.kitchen, //      15 · p3
+  photo.livingWood, //   16 · p2
+  photo.darkHouse, //    17 · p3
+  photo.yellowRoom, //   18 · p2
+  photo.corridor, //     19 · p3
+  photo.livingPlants, // 20 · p2
+  photo.poolHouse, //    21 · p3
+  photo.kitchen, //      22 · p2
+  photo.livingBright, // 23 · p3
+  photo.darkHouse, //    24 · p2
+  photo.bedroom, //      25 · p3
+];
+
+/** Fotos de apoyo de cada tipo para completar la galería de la publicación. */
+const showcaseGallery: Record<DemoProperty["type"], readonly string[]> = {
+  APARTMENT: [
+    photo.livingPlants,
+    photo.blueLiving,
+    photo.kitchen,
+    photo.livingWood,
+    photo.diningRed,
+    photo.yellowRoom,
+  ],
+  HOUSE: [
+    photo.livingWood,
+    photo.diningRed,
+    photo.livingBright,
+    photo.blueLiving,
+    photo.livingPlants,
+  ],
+  STUDIO: [
+    photo.yellowRoom,
+    photo.diningRed,
+    photo.kitchen,
+    photo.livingPlants,
+  ],
+  ROOM: [photo.bedroom, photo.yellowRoom, photo.blueLiving, photo.kitchen],
+  COMMERCIAL: [photo.shop, photo.corridor, photo.livingWood],
+  LOT: [photo.darkHouse],
+};
+
+function showcaseDescription(item: ShowcaseListing) {
+  const rooms =
+    item.bedrooms === 1 ? "una habitación" : `${item.bedrooms} habitaciones`;
+  switch (item.type) {
+    case "HOUSE":
+      return `Casa de ${rooms} con patio y espacio de parqueo en ${item.neighborhood}. Zona residencial con transporte público cercano.`;
+    case "STUDIO":
+      return `Apartaestudio amoblado de ${item.areaM2} m² en ${item.neighborhood}, con cocina, baño privado y servicios incluidos.`;
+    case "ROOM":
+      return `Habitación de ${item.areaM2} m² con baño privado en ${item.neighborhood}, entrada independiente y servicios incluidos.`;
+    case "COMMERCIAL":
+      return `Local comercial de ${item.areaM2} m² en ${item.neighborhood}, con vitrina y baño. Apto para comercio o servicios.`;
+    case "LOT":
+      return `Lote de ${item.areaM2} m² en ${item.neighborhood}, con acceso vial y servicios disponibles.`;
+    default:
+      return `Apartamento de ${rooms} en ${item.neighborhood}, con cocina integral, buena iluminación natural y acceso a transporte público.`;
+  }
+}
+
+const showcaseProperties: DemoProperty[] = showcaseListings.map(
+  (item, index) => {
+    const cover = showcaseCovers[index]!;
+    const extras = showcaseGallery[item.type].filter((url) => url !== cover);
+    return {
+      ...item,
+      description: showcaseDescription(item),
+      addressLine: `Calle ${10 + (index % 35)} # ${2 + (index % 12)}-${10 + ((index * 7) % 80)}`,
+      photos: [cover, ...extras.slice(0, 2)],
+      moderationStatus: "APPROVED",
+    };
+  },
+);
+
+showcaseProperties.forEach((property, index) => {
+  const owner =
+    index % 2 === 0
+      ? `propietario1${DEMO_DOMAIN}`
+      : `propietario2${DEMO_DOMAIN}`;
+  propertiesByOwner[owner]!.push(property);
+});
+
 async function seedUser(user: DemoUser) {
   await auth.api.signUpEmail({
     body: {
@@ -644,7 +1045,9 @@ async function main() {
         action: "report.reviewing",
         entity: "Report",
         entityId: identityReport.id,
-        metadata: { note: "Se solicitó contexto adicional a la persona reportada." },
+        metadata: {
+          note: "Se solicitó contexto adicional a la persona reportada.",
+        },
         createdAt: at(-3),
       },
     ],

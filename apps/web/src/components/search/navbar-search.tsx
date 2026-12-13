@@ -17,6 +17,9 @@ type SuggestionResult = {
 export function NavbarSearch() {
   const pathname = usePathname();
   const params = useSearchParams();
+  // La portada ya tiene el buscador del hero: dos formularios con el mismo
+  // destino compiten por la atención y alargan el encabezado en móvil.
+  if (pathname === "/") return null;
   const query =
     pathname === "/inmuebles" ? (params.get("q") ?? "").slice(0, 100) : "";
   return <SearchForm key={pathname + ":" + query} initialQuery={query} />;

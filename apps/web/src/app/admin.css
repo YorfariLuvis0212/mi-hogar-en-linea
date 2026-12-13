@@ -743,11 +743,6 @@
   min-width: 0;
 }
 
-.admin-review-content .detail-gallery-main {
-  min-height: 7rem;
-  max-height: 26rem;
-}
-
 .admin-review-content .detail-gallery-empty {
   min-height: 6rem;
 }
@@ -1066,7 +1061,8 @@
   display: flex;
   align-items: flex-start;
   gap: 0.45rem;
-  border: 1px solid color-mix(in srgb, var(--destructive) 30%, var(--border-default));
+  border: 1px solid
+    color-mix(in srgb, var(--destructive) 30%, var(--border-default));
   border-radius: var(--radius-control);
   padding: 0.65rem 0.75rem;
   color: var(--destructive);

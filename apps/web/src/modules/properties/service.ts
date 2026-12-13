@@ -7,8 +7,12 @@ import { propertySearchTerms, type PropertySuggestion } from "./search-terms";
  *
  * En desarrollo se muestran los inmuebles del seed para poder revisar el
  * catálogo; en producción los usuarios de demostración quedan excluidos.
+ * La revisión visual de un build de producción puede habilitarlos de forma
+ * explícita con `MH_SHOW_DEMO=1`; esa variable nunca debe definirse en un
+ * despliegue real.
  */
-const excludeDemoOwners = process.env.NODE_ENV === "production";
+const excludeDemoOwners =
+  process.env.NODE_ENV === "production" && process.env.MH_SHOW_DEMO !== "1";
 const demoOwnerFilter: Prisma.UserWhereInput = excludeDemoOwners
   ? { NOT: { email: { endsWith: "@demo.mihogar.co", mode: "insensitive" } } }
   : {};

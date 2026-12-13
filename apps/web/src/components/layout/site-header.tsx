@@ -21,6 +21,9 @@ const account = [
 ];
 export async function SiteHeader() {
   const session = await getSession();
+  const photo = session
+    ? verifiedPhoto(session.user.image ?? null)?.src
+    : undefined;
   return (
     <header className="masthead">
       <div className="public-wrap nav-inner">
@@ -38,7 +41,7 @@ export async function SiteHeader() {
               name={session.user.name}
               email={session.user.email}
               seed={session.user.id}
-              photo={verifiedPhoto(session.user.image ?? null)?.src}
+              photo={photo}
             />
           ) : (
             <Link className="action login-link" href="/ingresar">
@@ -47,12 +50,19 @@ export async function SiteHeader() {
           )}
           <div className="mobile-toggle">
             <MobileNav
-              links={[
-                ...links,
-                { href: "/panel/inmuebles/nuevo", label: "Publicar vivienda" },
-              ]}
+              links={links}
               accountLinks={account}
               isAuthenticated={Boolean(session)}
+              user={
+                session
+                  ? {
+                      name: session.user.name,
+                      email: session.user.email,
+                      seed: session.user.id,
+                      photo,
+                    }
+                  : null
+              }
             />
           </div>
         </div>
