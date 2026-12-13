@@ -1126,16 +1126,17 @@
 
 .facts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.25rem), 1fr));
-  gap: 0.45rem 0.6rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 0.4rem 0.55rem;
 }
 
 .facts > div {
-  display: grid;
-  gap: 0.08rem;
+  display: flex;
   min-width: 0;
+  align-items: center;
+  gap: 0.4rem;
   border-radius: 0.4rem;
-  padding: 0.42rem 0.5rem;
+  padding: 0.34rem 0.55rem;
   background: var(--surface-muted);
 }
 
@@ -1145,16 +1146,32 @@
 
 .facts dt {
   display: flex;
+  flex: none;
   align-items: center;
-  gap: 0.38rem;
   color: var(--text-secondary);
-  font-size: 0.76rem;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.facts dt svg {
+  margin-inline-end: 0.34rem;
+}
+
+.facts dt::after {
+  content: ":";
 }
 
 .facts dd {
-  padding-inline-start: 1.45rem;
-  font-size: 0.9rem;
+  min-width: 0;
+  font-size: 0.86rem;
   font-weight: 800;
+  white-space: nowrap;
+}
+
+@media (max-width: 22rem) {
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .detail-about p,

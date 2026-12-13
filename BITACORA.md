@@ -1282,6 +1282,71 @@ una regresión de la aplicación.
 - Las fotos del seed son de demostración y mezclan ambientes; su contenido no forma
   parte de este cambio.
 
+### 2026-12-12 — FRONT-008 Catálogo de revisión y ajustes de la ficha
+
+- Tipo: `feat`, `docs`.
+- Dominio: Frontend (`apps/web`), seed de demostración.
+- Responsable: Erick Manuel Moreno Palacios (D3).
+- Referencia: rama `feat/front-007-experiencia-publica`.
+- Estado: Implementado y validado localmente.
+
+#### Objetivo
+
+Dar al usuario un catálogo con densidad suficiente para revisar tarjetas, filtros y
+paginación, y corregir dos detalles señalados en su revisión: la altura que ocupaban
+las características de la ficha y el icono de «Cómo funciona» en el menú móvil, que
+parecía una función de IA.
+
+#### Mediciones previas y resultado
+
+| Elemento | Antes | Después |
+| --- | --- | --- |
+| Viviendas visibles | 1 en el build de producción (solo el fixture E2E) | 31: 5 del seed + 26 de vitrina |
+| Paginación | Sin volumen para probarla | 12 por página, 3 páginas (12 + 12 + 7); «Siguiente» se deshabilita en la última |
+| Características de la ficha | Dos líneas por dato (etiqueta y valor), fila de 46 px | Una línea por dato, fila de 32 px; 4 columnas en 1920/1440 y 2 en 390 |
+| Menú móvil | Icono de destellos (`lucide-sparkles`) en «Cómo funciona» | Icono de información (`lucide-info`), sin lectura de función de IA |
+
+#### Cambios realizados
+
+- `prisma/seed.ts`: 26 publicaciones de vitrina repartidas entre `propietario1` y
+  `propietario2`, con títulos, barrios, precios, áreas y descripciones coherentes con
+  cada tipo. Se prefiere un catálogo creíble al volumen por sí solo.
+- Portadas asignadas una por publicación (`showcaseCovers`) para que ninguna de las tres
+  páginas repita fotografía; la galería se completa con dos fotos de apoyo del mismo
+  tipo. El seed es idempotente y las viviendas nuevas se recrean en cada corrida.
+- `modules/properties/service.ts`: `excludeDemoOwners` pasa a
+  `NODE_ENV === "production" && MH_SHOW_DEMO !== "1"`. El build de producción muestra
+  los datos de demostración solo si se define `MH_SHOW_DEMO=1` al arrancar; la variable
+  nunca debe existir en un despliegue real y no se documenta como parte del entorno.
+- `experience.css`: `.facts` usa una fila flexible por dato; etiqueta con dos puntos
+  pegados, valor en negrita y menos relleno. La retícula mantiene cuatro columnas en
+  escritorio y cae a dos en móvil sin desbordar «Parqueaderos».
+- `mobile-nav.tsx`: «Cómo funciona» usa `Info` en lugar de `Sparkles`.
+
+#### Validación
+
+| Verificación | Resultado | Evidencia |
+| --- | --- | --- |
+| `pnpm lint` | PASS | Sin errores de ESLint |
+| `pnpm typecheck` | PASS | `tsc --noEmit` en los cinco paquetes |
+| `pnpm test:run` | PASS | 4 archivos, 18 pruebas |
+| `pnpm build` | PASS | Build de producción correcto; 40 páginas |
+| `pnpm db:seed` | PASS | Seed idempotente completado |
+| E2E de producción | PASS | 22/22 en 1.0 min con 2 workers y `MH_SHOW_DEMO=1` |
+| Catálogo | PASS | 31 viviendas, 12 por página, 3 páginas; portadas distintas en cada página |
+| Características | PASS | 32 px por fila, etiqueta y valor en la misma línea en 1920/1440/390 |
+| Menú móvil | PASS | «Cómo funciona» renderiza `lucide-info` |
+| Cuentas demo | PASS | `admin@demo.mihogar.co` abre `/admin`; `propietario1@demo.mihogar.co` abre `/panel/inmuebles` |
+
+#### Limitaciones
+
+- `MH_SHOW_DEMO=1` es un interruptor de revisión local. Si se define en un entorno
+  público, el catálogo expondría cuentas y publicaciones de demostración.
+- Las fotos siguen siendo las trece imágenes de `demo-photos.ts`; se reutilizan entre
+  viviendas del mismo tipo, aunque no se repiten dentro de una misma página.
+- El E2E se ejecutó con 2 workers. Con 4, la prueba de reportes compite por el fixture
+  y puede agotarlo antes de que la otra prueba lo resuelva; CI usa un worker.
+
 ## 5. Pendientes conocidos (sin registrar como terminados)
 
 

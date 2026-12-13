@@ -316,3 +316,4 @@ ruta y primeras tareas en [docs/team/roles.md](./docs/team/roles.md).
 | D-128 | La galería de la ficha es un mosaico de hasta tres fotos con lightbox, anterior/siguiente, contador y teclado; 2,25:1 en escritorio y 4:3 en móvil, sin tira de miniaturas. |
 | D-129 | El menú móvil es un drawer con identidad del usuario, grupos con iconos, página activa, CTA de publicación, acceso/registro para invitados, cierre de sesión y ayuda; objetivos táctiles de 44 px. |
 | D-130 | El despliegue continuo corre tras `CI` en verde en `main`, omite el despliegue si faltan secretos de Vercel y documenta configuración, migraciones y rollback en `docs/architecture/deploy.md`. |
+| D-131 | El catálogo excluye a los propietarios `@demo.mihogar.co` en producción salvo que se arranque con `MH_SHOW_DEMO=1`, un interruptor solo para revisión visual local que nunca debe definirse en un despliegue real. El seed suma 26 viviendas de vitrina para probar densidad y paginación. |

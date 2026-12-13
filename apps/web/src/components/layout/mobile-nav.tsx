@@ -8,11 +8,11 @@ import {
   CircleHelp,
   Compass,
   Heart,
+  Info,
   LayoutDashboard,
   LogIn,
   MessageSquare,
   Plus,
-  Sparkles,
   UserPlus,
   UserRound,
 } from "lucide-react";
@@ -58,7 +58,7 @@ function LinkIcon({ href }: { href: string }) {
   if (href.includes("favoritos")) return <Heart {...props} />;
   if (href.includes("mensajes")) return <MessageSquare {...props} />;
   if (href.startsWith("/inmuebles")) return <Compass {...props} />;
-  if (href === "/como-funciona") return <Sparkles {...props} />;
+  if (href === "/como-funciona") return <Info {...props} />;
   if (href === "/ingresar") return <LogIn {...props} />;
   if (href === "/registro") return <UserPlus {...props} />;
   return <CircleHelp {...props} />;
