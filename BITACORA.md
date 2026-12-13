@@ -1347,6 +1347,99 @@ parecía una función de IA.
 - El E2E se ejecutó con 2 workers. Con 4, la prueba de reportes compite por el fixture
   y puede agotarlo antes de que la otra prueba lo resuelva; CI usa un worker.
 
+### 2026-12-12 — FRONT-009 Notificaciones, métricas y pulido de paneles, chat y perfil
+
+- Tipo: `feat`, `fix`, `docs`.
+- Dominio: Frontend (`apps/web`), módulo de notificaciones, paneles y chat.
+- Responsable: Erick Manuel Moreno Palacios (D3).
+- Referencia: rama `feat/front-009-panel-notificaciones`.
+- Estado: Implementado y validado localmente.
+
+#### Objetivo
+
+Cerrar la revisión de UX/UI de la ronda: notificaciones con campanita accesibles a
+personas, propietarios y administración; métricas reales en el panel; un listado de
+inmuebles que se pueda buscar, filtrar y paginar; visitas, arrendamientos y favoritos
+con resumen y jerarquía; chat sin saltos al escribir y con vista previa del inmueble;
+perfil sin scroll interno y con la intención correcta para inmobiliarias; modales como
+hoja inferior en móvil, barras de desplazamiento propias y cierre de sesión operativo.
+
+#### Mediciones previas y resultado
+
+| Elemento | Antes | Después |
+| --- | --- | --- |
+| Cierre de sesión | El POST a `/api/auth/sign-out` fallaba por CORS al servir la app en `127.0.0.1:3100` con `NEXT_PUBLIC_APP_URL=http://localhost:3000`; la URL seguía en `/panel` | `createAuthClient()` sin `baseURL`; tras `signOut()` se reemplaza a `/` y se refresca el árbol. `/panel` vuelve a `/ingresar?redirect=%2Fpanel` |
+| Escritura en el chat | El textarea crecía de 64 a 96 px y empujaba el hilo | Alto fijo de 67.2 px con scroll interno; sonda con dos líneas: `threadH` 317.4, `composerH` 148.4 e `inputH` 67.2 idénticos antes/después, `windowY` 0 |
+| Perfil en escritorio | El cuerpo del modal desplazaba (formulario completo + resumen) | Tres pestañas (Perfil, Cuenta, Contacto); cuerpo 535 px = cliente 535 px, sin desbordamiento |
+| Perfil en móvil | Modal centrado de 832 px con scroll | Hoja inferior anclada al borde (alto 496 px sobre 844, tope 92 dvh); resumen de cuenta oculto en contenedores ≤ 46 rem y correo movido a la pestaña Cuenta |
+| `/panel/inmuebles` | Listado completo sin paginador, búsqueda ni orden | 6 por página (16 inmuebles de `propietario1` = 3 páginas), pestañas por estado con contadores, búsqueda sin acentos, orden por precio |
+| Notificaciones | Solo el texto «Actividad reciente» en el panel | Campanita con contador en cabecera pública y topbar de panel/administración; módulo con filtros, agrupación por día, marcar una o todas |
+| Métricas | Sin vistas ni serie temporal | Suma de `Property.viewsCount` (1.914 en el seed), 5 tarjetas de resumen y barras de mensajes/visitas de 7 días |
+| Modales genéricos en móvil | Centrados, sin gesto de hoja | Anclados abajo, radio superior, asa, animación de entrada/salida y tope 92 dvh; el diálogo de archivar mide 254 px de alto en 390 |
+
+#### Cambios realizados
+
+- Notificaciones: `listNotificationsForUser`, `countNotifications` y
+  `countUnreadNotifications` en `modules/notifications/service.ts`; server actions
+  `markNotificationReadAction` y `markNotificationsReadAction` con revalidación de
+  `/panel`, `/panel/notificaciones` y `/admin`. Página `/panel/notificaciones` con
+  filtros Todas/Sin leer, agrupación por día, estados vacíos y acciones por fila.
+- Campanita `NotificationBell` (Server Component) en `site-header`, `dashboard-shell`
+  (panel y administración), `panel-nav`, menú de cuenta y lista de cuenta móvil.
+- Panel: `ownerPortfolioStats` (total, publicadas, revisión, pausadas, archivadas,
+  vistas, favoritos) y `loadActivityForUser` (mensajes y visitas por día, zona
+  America/Bogota). Reescritura de `/panel` con tarjetas, gráfico de 7 días, desglose
+  por estado, conversaciones, próximas visitas, tarjeta de notificaciones y accesos
+  rápidos, incluido «Mi perfil».
+- `/panel/inmuebles`: pestañas por estado con contador, búsqueda insensible a acentos,
+  orden por precio, línea de resultados, vacío de filtro y `Pagination`; cada fila
+  muestra vistas y guardados.
+- Visitas: resumen (por responder, confirmadas, historial), grupos ordenados, historial
+  plegable y portada del inmueble (`propertyCover` en `VisitItem`).
+- Arrendamientos: resumen de activos, contratos firmados y canon mensual; fichas con
+  hechos en cuatro columnas (dos en móvil). Favoritos: encabezado con conteo y vacío
+  accionable conservando las tarjetas públicas.
+- Chat: tarjeta del inmueble con portada, precio, barrio y enlace en la cabecera del
+  hilo (`propertyCover`/`propertyPrice` en `ConversationView`); compositor de alto fijo;
+  animación de entrada de las últimas burbujas. Acceso desde la portada con contadores
+  de mensajes y notificaciones para sesiones activas.
+- Perfil: pestañas y resumen de cuenta oculto cuando no cabe; correo de acceso en la
+  pestaña Cuenta; una inmobiliaria ya no ve «Buscar arriendo» y recibe una nota sobre
+  el alcance de su cuenta.
+- `globals.css`: barras de desplazamiento discretas y coherentes. `dashboard.css`:
+  hoja inferior en `max-width: 40rem` para todos los `dialog-content` (incluidos panel
+  y perfil), con animaciones y respeto a `prefers-reduced-motion`.
+- `seed.ts`: vistas deterministas por publicación (12–271) para que las métricas y la
+  columna de vistas sean visibles en la revisión; el contador real sigue incrementándose
+  al abrir la ficha.
+
+#### Validación
+
+| Verificación | Resultado | Evidencia |
+| --- | --- | --- |
+| `pnpm lint` | PASS | Sin errores ni advertencias |
+| `pnpm typecheck` | PASS | `tsc --noEmit` sin errores |
+| `pnpm test:run` | PASS | 4 archivos, 18 pruebas |
+| `pnpm build` | PASS | Build de producción correcto, incluida `/panel/notificaciones` |
+| E2E de producción | PASS | 22/22 en 1.2 min con 2 workers, `E2E_PROD=1` y `MH_SHOW_DEMO=1` |
+| Notificaciones | PASS | Campanita «2 sin leer» → 1 tras marcar una → «todo al día» tras marcar todas |
+| Gestión de inmuebles | PASS | 6 filas por página; `estado=revision` sin resultados; página 2 con 6 filas; búsqueda `medano` encuentra «Médano» |
+| Chat | PASS | Compositor estable con dos líneas; vista previa con portada y precio |
+| Perfil | PASS | Escritorio sin scroll interno; hoja inferior de 496 px en 390 |
+| Cierre de sesión | PASS | Tras salir, `/` y `/panel` redirige a `/ingresar` |
+
+#### Limitaciones
+
+- El indicador «escribiendo…» no se simula: un estado real exige presencia en tiempo
+  real (D-115 descarta WebSocket en Vercel) o un backend de presencia.
+- Un solo chat por usuario no se implementó: `Conversation.propertyId` es obligatorio y
+  reutilizar la conversación entre inmuebles exige cambiar el esquema y migrar; queda
+  para el backend.
+- La hoja inferior y el tope de 92 dvh aplican hasta 40 rem; en pantallas muy pequeñas
+  cada pestaña del perfil conserva scroll interno cuando su contenido no cabe.
+- Las vistas del seed son datos de demostración deterministas, no tráfico real.
+- Las notificaciones son internas de la aplicación; no hay correo ni push.
+
 ## 5. Pendientes conocidos (sin registrar como terminados)
 
 

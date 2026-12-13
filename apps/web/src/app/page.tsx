@@ -1,7 +1,9 @@
 import Link from "next/link";
 import {
   ArrowUpRight,
+  Bell,
   Heart,
+  LayoutDashboard,
   MessageCircle,
   Search,
   ShieldCheck,
@@ -17,6 +19,8 @@ import {
   listNeighborhoods,
 } from "@/modules/properties/service";
 import { getSession } from "@/modules/identity/session";
+import { loadInbox } from "@/modules/messaging/service";
+import { countUnreadNotifications } from "@/modules/notifications/service";
 import { publicMetadata } from "@/lib/public-metadata";
 
 export const metadata = publicMetadata(
@@ -90,6 +94,15 @@ export default async function Home() {
     listNeighborhoods(5).catch(() => []),
     getSession(),
   ]);
+  const account =
+    session?.user.status === "ACTIVE"
+      ? await Promise.all([
+          loadInbox(session.user.id, 1),
+          countUnreadNotifications(session.user.id),
+        ])
+      : null;
+  const newMessages = account?.[0].unreadMessages ?? 0;
+  const newNotifications = account?.[1] ?? 0;
 
   return (
     <>
@@ -117,6 +130,36 @@ export default async function Home() {
               </Link>
             ))}
           </div>
+
+          {session?.user.status === "ACTIVE" ? (
+            <div className="hero-shortcuts">
+              <Link className="hero-shortcut" href="/panel/mensajes">
+                <MessageCircle size={16} aria-hidden="true" />
+                Mis mensajes
+                {newMessages > 0 ? (
+                  <span className="hero-shortcut-count">
+                    {newMessages > 9 ? "9+" : newMessages}
+                  </span>
+                ) : null}
+              </Link>
+              <Link
+                className="hero-shortcut"
+                href="/panel/notificaciones"
+              >
+                <Bell size={16} aria-hidden="true" />
+                Notificaciones
+                {newNotifications > 0 ? (
+                  <span className="hero-shortcut-count">
+                    {newNotifications > 9 ? "9+" : newNotifications}
+                  </span>
+                ) : null}
+              </Link>
+              <Link className="hero-shortcut" href="/panel">
+                <LayoutDashboard size={16} aria-hidden="true" />
+                Mi panel
+              </Link>
+            </div>
+          ) : null}
         </div>
       </section>
 

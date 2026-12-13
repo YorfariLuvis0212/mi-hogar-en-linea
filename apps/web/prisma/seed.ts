@@ -732,7 +732,7 @@ async function main() {
   console.log("Creando inmuebles de demostración…");
   for (const [email, list] of Object.entries(propertiesByOwner)) {
     const owner = await prisma.user.findUniqueOrThrow({ where: { email } });
-    for (const item of list) {
+    for (const [index, item] of list.entries()) {
       await prisma.property.create({
         data: {
           ownerId: owner.id,
@@ -750,6 +750,9 @@ async function main() {
           moderationStatus: item.moderationStatus ?? "APPROVED",
           availability: item.availability ?? "AVAILABLE",
           publishedAt: item.moderationStatus === "APPROVED" ? at(-20) : null,
+          // Vistas de demostración deterministas: el contador real se
+          // incrementa al abrir la ficha y necesita partir de datos visibles.
+          viewsCount: 12 + ((index * 41 + item.title.length * 7) % 260),
           media: {
             create: item.photos.map((url, index) => ({
               type: "IMAGE" as const,

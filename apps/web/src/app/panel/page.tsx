@@ -5,20 +5,22 @@ import {
   Building2Icon,
   CalendarClockIcon,
   ChevronRightIcon,
+  EyeIcon,
   HeartIcon,
   MessageSquareIcon,
   PlusIcon,
+  TrendingUpIcon,
   UserIcon,
 } from "lucide-react";
 
-import { Button, buttonClasses } from "@/components/ui/button";
+import { buttonClasses } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDateTime } from "@/lib/format";
+import { loadActivityForUser } from "@/modules/dashboard/activity";
 import { countFavoritesForUser } from "@/modules/favorites/service";
 import { requireSession } from "@/modules/identity/session";
 import { loadInbox } from "@/modules/messaging/service";
-import { countPropertiesByOwner } from "@/modules/properties/service";
-import { markNotificationsReadAction } from "@/modules/notifications/actions";
+import { ownerPortfolioStats } from "@/modules/properties/service";
 import { listNotificationsForUser } from "@/modules/notifications/service";
 import {
   countPendingVisitsForHost,
@@ -50,34 +52,54 @@ const quickLinks = [
   },
 ];
 
+const number = new Intl.NumberFormat("es-CO");
+
 export default async function PanelPage() {
   const session = await requireSession();
   const userId = session.user.id;
 
   const [
-    propertyCount,
+    portfolio,
     inbox,
     pendingVisits,
     favoriteCount,
     notifications,
     upcoming,
+    activity,
   ] = await Promise.all([
-    countPropertiesByOwner(userId),
+    ownerPortfolioStats(userId),
     loadInbox(userId, 4),
     countPendingVisitsForHost(userId),
     countFavoritesForUser(userId),
-    listNotificationsForUser(userId, 6),
+    listNotificationsForUser(userId, 4),
     listUpcomingConfirmedVisits(userId),
+    loadActivityForUser(userId),
   ]);
 
   const firstName = session.user.name.trim().split(/\s+/)[0] || "de nuevo";
+  const unreadNotifications = notifications.filter((item) => !item.readAt);
+  const activityMax = Math.max(
+    1,
+    ...activity.flatMap((day) => [day.messages, day.visits]),
+  );
+  const activityTotal = activity.reduce(
+    (sum, day) => sum + day.messages + day.visits,
+    0,
+  );
 
   const stats = [
     {
       label: "Mis inmuebles",
-      value: propertyCount,
-      note: "En tu cuenta",
+      value: portfolio.total,
+      note: `${portfolio.published} publicados`,
       icon: Building2Icon,
+      href: "/panel/inmuebles",
+    },
+    {
+      label: "Vistas acumuladas",
+      value: portfolio.views,
+      note: "En mis publicaciones",
+      icon: EyeIcon,
       href: "/panel/inmuebles",
     },
     {
@@ -97,9 +119,32 @@ export default async function PanelPage() {
     {
       label: "Viviendas guardadas",
       value: favoriteCount,
-      note: "En favoritos",
+      note: "En tus favoritos",
       icon: HeartIcon,
       href: "/panel/favoritos",
+    },
+  ];
+
+  const statusBreakdown = [
+    {
+      label: "Publicadas",
+      value: portfolio.published,
+      href: "/panel/inmuebles?estado=publicadas",
+    },
+    {
+      label: "En revisión",
+      value: portfolio.review,
+      href: "/panel/inmuebles?estado=revision",
+    },
+    {
+      label: "Pausadas",
+      value: portfolio.paused,
+      href: "/panel/inmuebles?estado=pausadas",
+    },
+    {
+      label: "Archivadas",
+      value: portfolio.archived,
+      href: "/panel/inmuebles?estado=archivadas",
     },
   ];
 
@@ -113,14 +158,24 @@ export default async function PanelPage() {
             Revisa tus publicaciones, mensajes y visitas desde un solo lugar.
           </p>
         </div>
-        <Link
-          href="/panel/inmuebles/nuevo"
-          data-slot="button"
-          className={buttonClasses()}
-        >
-          <PlusIcon />
-          Publicar vivienda
-        </Link>
+        <div className="dash-head-actions">
+          <Link
+            href="/panel?perfil=1"
+            data-slot="button"
+            className={buttonClasses({ variant: "outline" })}
+          >
+            <UserIcon />
+            Mi perfil
+          </Link>
+          <Link
+            href="/panel/inmuebles/nuevo"
+            data-slot="button"
+            className={buttonClasses()}
+          >
+            <PlusIcon />
+            Publicar vivienda
+          </Link>
+        </div>
       </header>
 
       <div className="dash-stat-grid">
@@ -132,10 +187,93 @@ export default async function PanelPage() {
                 <stat.icon className="size-4" aria-hidden="true" />
               </span>
             </span>
-            <p className="dash-stat-value">{stat.value}</p>
+            <p className="dash-stat-value">{number.format(stat.value)}</p>
             <span className="dash-stat-note">{stat.note}</span>
           </Link>
         ))}
+      </div>
+
+      <div className="dash-grid">
+        <section
+          className="dash-overview-card activity-card"
+          aria-labelledby="dashboard-activity"
+        >
+          <header>
+            <h2 id="dashboard-activity">
+              <TrendingUpIcon size={17} aria-hidden="true" /> Actividad de los
+              últimos 7 días
+            </h2>
+            <span className="activity-total">
+              {activityTotal} {activityTotal === 1 ? "evento" : "eventos"}
+            </span>
+          </header>
+          <div className="activity-chart" role="img" aria-label="Mensajes y visitas recibidas por día">
+            {activity.map((day) => (
+              <div key={day.date} className="activity-day">
+                <div className="activity-bars">
+                  <span
+                    className="activity-bar"
+                    data-kind="messages"
+                    style={{
+                      height: `${day.messages ? Math.max(8, (day.messages / activityMax) * 100) : 2}%`,
+                    }}
+                    title={`${day.messages} mensajes`}
+                  />
+                  <span
+                    className="activity-bar"
+                    data-kind="visits"
+                    style={{
+                      height: `${day.visits ? Math.max(8, (day.visits / activityMax) * 100) : 2}%`,
+                    }}
+                    title={`${day.visits} visitas`}
+                  />
+                </div>
+                <span className="activity-day-label">{day.label}</span>
+              </div>
+            ))}
+          </div>
+          <div className="activity-legend">
+            <span data-kind="messages">
+              <i aria-hidden="true" /> Mensajes
+            </span>
+            <span data-kind="visits">
+              <i aria-hidden="true" /> Visitas
+            </span>
+            <span className="activity-empty">
+              {activityTotal === 0 ? "Sin movimiento todavía" : ""}
+            </span>
+          </div>
+        </section>
+
+        <section
+          className="dash-overview-card"
+          aria-labelledby="dashboard-properties"
+        >
+          <header>
+            <h2 id="dashboard-properties">
+              <Building2Icon size={17} aria-hidden="true" /> Mis publicaciones
+            </h2>
+            <Link href="/panel/inmuebles" className="text-link">
+              Gestionar
+            </Link>
+          </header>
+          <ul className="status-breakdown">
+            {statusBreakdown.map((item) => (
+              <li key={item.label}>
+                <Link href={item.href}>
+                  <span>{item.label}</span>
+                  <strong>{number.format(item.value)}</strong>
+                  <ChevronRightIcon size={15} aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p className="status-breakdown-note">
+            {portfolio.favorites === 1
+              ? "1 persona guardó una de tus viviendas."
+              : `${number.format(portfolio.favorites)} personas guardaron tus viviendas.`}
+          </p>
+        </section>
       </div>
 
       <div className="dash-grid dash-overview-grid">
@@ -220,15 +358,16 @@ export default async function PanelPage() {
           <CardHeader className="grid-cols-[1fr_auto] items-center">
             <CardTitle className="flex items-center gap-2 text-base">
               <BellIcon className="text-primary size-4" aria-hidden="true" />
-              Actividad reciente
+              Notificaciones
+              {unreadNotifications.length > 0 ? (
+                <span className="dash-notif-badge">
+                  {unreadNotifications.length}
+                </span>
+              ) : null}
             </CardTitle>
-            {notifications.some((item) => !item.readAt) ? (
-              <form action={markNotificationsReadAction}>
-                <Button type="submit" variant="ghost" size="sm">
-                  Marcar como leídas
-                </Button>
-              </form>
-            ) : null}
+            <Link href="/panel/notificaciones" className="text-link">
+              Ver todas
+            </Link>
           </CardHeader>
           <CardContent>
             {notifications.length === 0 ? (

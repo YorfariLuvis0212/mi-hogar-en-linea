@@ -5,6 +5,7 @@ import { ArrowUpRight } from "lucide-react";
 import { Suspense } from "react";
 import { NavbarSearch } from "@/components/search/navbar-search";
 import { MobileNav } from "./mobile-nav";
+import { NotificationBell } from "./notification-bell";
 import { PrimaryNav } from "./primary-nav";
 import { UserMenu } from "./user-menu";
 import { getSession } from "@/modules/identity/session";
@@ -16,6 +17,7 @@ const links = [
 const account = [
   { href: "/panel?perfil=1", label: "Mi perfil" },
   { href: "/panel", label: "Mi panel" },
+  { href: "/panel/notificaciones", label: "Notificaciones" },
   { href: "/panel/favoritos", label: "Favoritos" },
   { href: "/panel/mensajes", label: "Mensajes" },
 ];
@@ -37,12 +39,15 @@ export async function SiteHeader() {
             Publicar vivienda <ArrowUpRight size={16} />
           </Link>
           {session ? (
-            <UserMenu
-              name={session.user.name}
-              email={session.user.email}
-              seed={session.user.id}
-              photo={photo}
-            />
+            <>
+              <NotificationBell userId={session.user.id} />
+              <UserMenu
+                name={session.user.name}
+                email={session.user.email}
+                seed={session.user.id}
+                photo={photo}
+              />
+            </>
           ) : (
             <Link className="action login-link" href="/ingresar">
               Ingresar

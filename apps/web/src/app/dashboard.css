@@ -1522,7 +1522,7 @@
 
 .visit-item-link {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(8rem, 0.8fr) auto auto;
+  grid-template-columns: auto minmax(0, 1.2fr) minmax(8rem, 0.8fr) auto auto;
   align-items: start;
   gap: 0.35rem 0.8rem;
   padding: 0.7rem 0.85rem;
@@ -1686,21 +1686,27 @@
 
 @media (max-width: 40rem) {
   .visit-item-link {
-    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .visit-thumb {
+    align-self: start;
+    grid-column: 1;
+    grid-row: 1 / span 2;
   }
 
   .visit-item-link .visit-status {
-    grid-column: 2;
+    grid-column: 3;
     grid-row: 1;
   }
 
   .visit-item-link .visit-schedule {
-    grid-column: 1 / -1;
+    grid-column: 2 / -1;
+    grid-row: 2;
   }
 
   .visit-open {
-    grid-column: 3;
-    grid-row: 1;
+    display: none;
   }
 }
 
@@ -1723,4 +1729,932 @@
   .message-thread {
     max-height: 52vh;
   }
+}
+
+/* ------------------------------------------------------------------
+   Ronda FRONT-009: notificaciones, métricas, gestión y chat
+   ------------------------------------------------------------------ */
+
+/* Campanita de notificaciones */
+.notif-bell {
+  position: relative;
+  display: inline-grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+  place-items: center;
+  border-radius: var(--radius-control);
+  color: var(--text-secondary);
+  transition:
+    background-color 160ms ease-out,
+    color 160ms ease-out;
+}
+
+.notif-bell:hover {
+  background: var(--surface-muted);
+  color: var(--text-primary);
+}
+
+.notif-bell-count {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.28rem;
+  display: grid;
+  min-width: 1.1rem;
+  height: 1.1rem;
+  padding-inline: 0.2rem;
+  place-items: center;
+  border-radius: 999px;
+  border: 2px solid var(--surface-card);
+  background: var(--action-primary);
+  color: var(--primary-foreground);
+  font-size: 0.62rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.dash-topbar-actions {
+  gap: 0.35rem;
+}
+
+.dash-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.dash-notif-badge {
+  display: inline-grid;
+  min-width: 1.2rem;
+  height: 1.2rem;
+  padding-inline: 0.25rem;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--action-primary);
+  color: var(--primary-foreground);
+  font-size: 0.66rem;
+  font-weight: 800;
+}
+
+/* Módulo de notificaciones */
+.notif-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.notif-filter {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid var(--border-default);
+  border-radius: 999px;
+  padding-inline: 0.9rem;
+  background: var(--surface-card);
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  font-weight: 700;
+  transition:
+    border-color 160ms ease-out,
+    background-color 160ms ease-out,
+    color 160ms ease-out;
+}
+
+.notif-filter:hover {
+  border-color: var(--input);
+  color: var(--text-primary);
+}
+
+.notif-filter[data-active] {
+  border-color: var(--action-primary);
+  background: var(--brand-sage);
+  color: var(--action-primary-hover);
+}
+
+.notif-filter-count {
+  display: grid;
+  min-width: 1.2rem;
+  height: 1.2rem;
+  padding-inline: 0.25rem;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--action-primary);
+  color: var(--primary-foreground);
+  font-size: 0.66rem;
+  font-weight: 800;
+}
+
+.notif-days {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.notif-day {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.notif-day-title {
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.notif-list {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.notif-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.75rem 0.85rem;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-card);
+  padding: 0.8rem 0.9rem;
+  background: var(--surface-card);
+}
+
+.notif-row[data-unread] {
+  border-color: color-mix(in oklab, var(--action-primary) 35%, var(--border-default));
+  background: color-mix(in oklab, var(--brand-sage) 55%, var(--surface-card));
+}
+
+.notif-icon {
+  display: grid;
+  width: 2.4rem;
+  height: 2.4rem;
+  flex: none;
+  place-items: center;
+  border-radius: var(--radius-control);
+  background: var(--surface-muted);
+  color: var(--action-primary);
+}
+
+.notif-row[data-unread] .notif-icon {
+  background: var(--surface-card);
+}
+
+.notif-copy {
+  display: grid;
+  min-width: 0;
+  gap: 0.12rem;
+}
+
+.notif-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.92rem;
+  font-weight: 750;
+  line-height: 1.3;
+}
+
+.notif-new {
+  border-radius: 999px;
+  padding: 0.05rem 0.4rem;
+  background: var(--action-primary);
+  color: var(--primary-foreground);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.notif-body {
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.notif-copy time {
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+}
+
+.notif-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.2rem;
+}
+
+.notif-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1rem;
+  color: var(--action-primary-hover);
+  font-size: 0.82rem;
+  font-weight: 750;
+}
+
+.notif-open:hover {
+  text-decoration: underline;
+}
+
+.notif-mark {
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.notif-mark:hover {
+  color: var(--text-primary);
+  text-decoration: underline;
+}
+
+/* Actividad del panel */
+.activity-card {
+  display: grid;
+  gap: 0.2rem;
+  padding-bottom: 0.75rem;
+}
+
+.activity-total {
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.activity-chart {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 0.35rem;
+  height: 8.5rem;
+  padding: 0.5rem 0.85rem 0;
+}
+
+.activity-day {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.activity-bars {
+  display: flex;
+  height: 100%;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0.2rem;
+  border-bottom: 1px solid var(--border-default);
+}
+
+.activity-bar {
+  width: 0.7rem;
+  max-width: 45%;
+  border-radius: 0.32rem 0.32rem 0 0;
+  background: var(--action-primary);
+  transition: height 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.activity-bar[data-kind="visits"] {
+  background: color-mix(in oklab, var(--action-primary) 28%, var(--surface-muted));
+}
+
+.activity-day-label {
+  color: var(--text-secondary);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-align: center;
+  text-transform: capitalize;
+}
+
+.activity-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 1rem;
+  padding: 0.45rem 0.85rem 0;
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.activity-legend i {
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-right: 0.3rem;
+  border-radius: 2px;
+  background: var(--action-primary);
+}
+
+.activity-legend [data-kind="visits"] i {
+  background: color-mix(in oklab, var(--action-primary) 28%, var(--surface-muted));
+}
+
+.activity-empty {
+  margin-left: auto;
+}
+
+.status-breakdown {
+  display: grid;
+  padding-inline: 0.4rem;
+}
+
+.status-breakdown li + li {
+  border-top: 1px solid var(--border-default);
+}
+
+.status-breakdown a {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 0.45rem;
+  border-radius: 0.45rem;
+  font-size: 0.87rem;
+}
+
+.status-breakdown a:hover {
+  background: var(--surface-muted);
+}
+
+.status-breakdown strong {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.status-breakdown-note {
+  border-top: 1px solid var(--border-default);
+  padding: 0.6rem 0.85rem 0.7rem;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+}
+
+/* Gestión de inmuebles */
+.manage-tabs {
+  display: flex;
+  gap: 0.35rem;
+  overflow-x: auto;
+  padding-bottom: 0.2rem;
+  scrollbar-width: none;
+}
+
+.manage-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.manage-tab {
+  display: inline-flex;
+  min-height: 2.5rem;
+  flex: none;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid var(--border-default);
+  border-radius: 999px;
+  padding-inline: 0.85rem;
+  background: var(--surface-card);
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.manage-tab span {
+  display: grid;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding-inline: 0.25rem;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.manage-tab[data-active] {
+  border-color: var(--action-primary);
+  background: var(--brand-sage);
+  color: var(--action-primary-hover);
+}
+
+.manage-tab[data-active] span {
+  background: var(--surface-card);
+}
+
+.manage-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.manage-search {
+  display: flex;
+  min-width: min(100%, 16rem);
+  flex: 1 1 18rem;
+  align-items: center;
+  gap: 0.45rem;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-control);
+  padding: 0.2rem 0.3rem 0.2rem 0.7rem;
+  background: var(--surface-card);
+}
+
+.manage-search:focus-within {
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 22%, transparent);
+}
+
+.manage-search > svg {
+  flex: none;
+  color: var(--text-secondary);
+}
+
+.manage-search input {
+  min-width: 0;
+  flex: 1;
+  height: 2.3rem;
+  border: 0;
+  background: transparent;
+  font-size: 0.9rem;
+  outline: none;
+}
+
+.manage-sort {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.1rem;
+}
+
+.manage-sort-label {
+  margin-right: 0.2rem;
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.manage-sort-link {
+  border-radius: 999px;
+  padding: 0.35rem 0.55rem;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.manage-sort-link:hover {
+  color: var(--text-primary);
+}
+
+.manage-sort-link[data-active] {
+  background: var(--surface-muted);
+  color: var(--text-primary);
+}
+
+.manage-result-line {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
+.manage-result-line a {
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.property-manage-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.property-manage-price {
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+}
+
+.property-manage-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.75rem;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}
+
+.property-manage-stats span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.property-manage-rejection {
+  color: var(--destructive);
+  font-size: 0.75rem;
+}
+
+.property-manage-item h3 a:hover {
+  text-decoration: underline;
+}
+
+/* Visitas */
+.visit-thumb {
+  position: relative;
+  display: grid;
+  width: 3.25rem;
+  height: 3.25rem;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--radius-control);
+  background: var(--surface-muted);
+  color: var(--text-secondary);
+}
+
+.visit-summary {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+}
+
+/* Arrendamientos */
+.lease-summary-value {
+  font-size: 1.35rem;
+}
+
+.lease-panel {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-card);
+  padding: 0.9rem;
+  background: var(--surface-card);
+}
+
+.lease-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin-bottom: 0.7rem;
+}
+
+.lease-panel-head h2 {
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.lease-panel-head span {
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+}
+
+.lease-list {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.lease-card {
+  display: grid;
+  gap: 0.6rem;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-control);
+  padding: 0.8rem 0.9rem;
+  background: var(--surface-muted);
+}
+
+.lease-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.lease-card-head h3 {
+  font-size: 0.95rem;
+  font-weight: 750;
+}
+
+.lease-card-head p {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
+.lease-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.lease-facts dt {
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.lease-facts dd {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.lease-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Chat: vista previa del inmueble y estabilidad del compositor */
+.conversation-private {
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+}
+
+.conversation-property {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-card);
+  padding: 0.45rem 0.6rem;
+  background: var(--surface-card);
+  transition:
+    border-color 160ms ease-out,
+    background-color 160ms ease-out;
+}
+
+.conversation-property:hover {
+  border-color: var(--input);
+  background: var(--surface-muted);
+}
+
+.conversation-property-photo {
+  position: relative;
+  display: grid;
+  width: 3.4rem;
+  height: 3.4rem;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--radius-control);
+  background: var(--surface-muted);
+  color: var(--text-secondary);
+}
+
+.conversation-property-copy {
+  display: grid;
+  min-width: 0;
+  gap: 0.05rem;
+}
+
+.conversation-property-copy small {
+  color: var(--text-secondary);
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.conversation-property-copy strong {
+  overflow: hidden;
+  font-size: 0.9rem;
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.conversation-property-copy > span:last-child {
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+}
+
+.conversation-property-chevron {
+  flex: none;
+  margin-left: auto;
+  color: var(--text-secondary);
+}
+
+.message-composer {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.message-input[data-slot="textarea"] {
+  field-sizing: fixed;
+  height: 4.2rem;
+  min-height: 4.2rem;
+  max-height: 4.2rem;
+  overflow-y: auto;
+  padding-block: 0.55rem;
+  line-height: 1.45;
+  resize: none;
+}
+
+.message-composer[data-pending] .message-input {
+  opacity: 0.72;
+}
+
+@keyframes message-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.45rem) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.message-thread-list > li:nth-last-child(-n + 8) .message-bubble {
+  animation: message-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.message-bubble-row.is-mine .message-bubble {
+  transform-origin: bottom right;
+}
+
+.message-bubble-row.is-theirs .message-bubble {
+  transform-origin: bottom left;
+}
+
+/* Perfil en pestañas */
+.profile-edit {
+  gap: 1rem;
+}
+
+.profile-tabs {
+  display: flex;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--border-default);
+  padding-bottom: 0.5rem;
+}
+
+.profile-tab {
+  display: inline-flex;
+  min-height: 2.4rem;
+  align-items: center;
+  gap: 0.35rem;
+  border: 0;
+  border-radius: 999px;
+  padding-inline: 0.7rem;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.profile-tab:hover {
+  color: var(--text-primary);
+}
+
+.profile-tab[data-active] {
+  background: var(--brand-sage);
+  color: var(--action-primary-hover);
+}
+
+.profile-pane {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+}
+
+.profile-pane[hidden] {
+  display: none;
+}
+
+.profile-pane .profile-section:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.profile-dialog .panel-dialog-body {
+  overflow-y: auto;
+}
+
+@media (max-width: 52rem) {
+  .lease-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 40rem) {
+  .notif-row {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .notif-actions {
+    grid-column: 2;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.75rem;
+  }
+
+  .activity-chart {
+    height: 7rem;
+  }
+
+  .visit-thumb {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .message-thread-list > li .message-bubble {
+    animation: none;
+  }
+
+  .activity-bar {
+    transition: none;
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    translate: 0 100%;
+    opacity: 0.5;
+  }
+  to {
+    translate: 0 0;
+    opacity: 1;
+  }
+}
+
+@keyframes sheet-down {
+  from {
+    translate: 0 0;
+    opacity: 1;
+  }
+  to {
+    translate: 0 100%;
+    opacity: 0.4;
+  }
+}
+
+@media (max-width: 40rem) {
+  [data-slot="dialog-content"],
+  .panel-dialog[data-slot="dialog-content"],
+  .profile-dialog[data-slot="dialog-content"] {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: 92dvh;
+    translate: none;
+    transform: none;
+    border-radius: 1.35rem 1.35rem 0 0;
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+
+  [data-slot="dialog-content"][data-open] {
+    animation: sheet-up 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  [data-slot="dialog-content"][data-closed] {
+    animation: sheet-down 180ms ease-in both;
+  }
+
+  [data-slot="dialog-content"]::before {
+    content: "";
+    position: absolute;
+    top: 0.45rem;
+    left: 50%;
+    z-index: 1;
+    width: 2.5rem;
+    height: 0.28rem;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--foreground) 18%, transparent);
+    translate: -50% 0;
+    pointer-events: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="dialog-content"][data-open],
+  [data-slot="dialog-content"][data-closed] {
+    animation: none;
+  }
+}
+
+/* El resumen de cuenta se oculta dentro del modal cuando no hay ancho para
+   las dos columnas; el detalle vive en la pestaña Cuenta. */
+@container (max-width: 46rem) {
+  .profile-dialog .profile-account {
+    display: none;
+  }
+}
+
+.profile-email {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.profile-email svg {
+  flex: none;
+  color: var(--text-secondary);
 }

@@ -53,6 +53,7 @@ export function ProfileDialog({
           <div className="profile-settings">
             <ProfileForm
               defaultName={user.name}
+              email={user.email}
               defaultPhone={user.phone ?? ""}
               defaultAccountType={profile.accountType}
               defaultIntent={profile.intent}

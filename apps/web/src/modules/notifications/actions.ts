@@ -5,6 +5,12 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@mh/database";
 import { requireSession } from "@/modules/identity/session";
 
+function revalidateNotifications() {
+  revalidatePath("/panel/notificaciones");
+  revalidatePath("/panel");
+  revalidatePath("/admin");
+}
+
 /** Marca como leídas todas las notificaciones del usuario autenticado. */
 export async function markNotificationsReadAction(): Promise<void> {
   const session = await requireSession();
@@ -14,5 +20,21 @@ export async function markNotificationsReadAction(): Promise<void> {
     data: { readAt: new Date() },
   });
 
-  revalidatePath("/panel");
+  revalidateNotifications();
+}
+
+/** Marca como leída una notificación concreta del usuario autenticado. */
+export async function markNotificationReadAction(
+  formData: FormData,
+): Promise<void> {
+  const session = await requireSession();
+  const id = String(formData.get("id") ?? "").trim();
+  if (!id) return;
+
+  await prisma.notification.updateMany({
+    where: { id, userId: session.user.id, readAt: null },
+    data: { readAt: new Date() },
+  });
+
+  revalidateNotifications();
 }

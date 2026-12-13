@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { Suspense, type ReactNode } from "react";
 
 import { DashboardMobileNav } from "@/components/layout/dashboard-mobile-nav";
+import { NotificationBell } from "@/components/layout/notification-bell";
 import { PanelNav } from "@/components/layout/panel-nav";
 import { UserMenu } from "@/components/layout/user-menu";
 import { Wordmark } from "@/components/layout/wordmark";
@@ -68,6 +69,7 @@ export function DashboardShell({
                 <ArrowUpRight size={15} aria-hidden="true" />
               </Link>
             )}
+            <NotificationBell userId={user.id} />
             <UserMenu
               name={user.name}
               email={user.email}

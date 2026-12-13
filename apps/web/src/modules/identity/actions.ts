@@ -194,7 +194,8 @@ export async function updateProfileAction(
         phone: parsed.data.phone || null,
         image,
         accountType: parsed.data.accountType,
-        intent: parsed.data.intent,
+        // Una inmobiliaria publica inmuebles; no busca arriendo.
+        intent: isAgency ? "LIST" : parsed.data.intent,
         legalName: isAgency ? parsed.data.legalName || null : null,
         nit: isAgency ? parsed.data.nit || null : null,
         companyAddress: isAgency ? parsed.data.companyAddress || null : null,

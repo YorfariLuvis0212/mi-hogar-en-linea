@@ -77,7 +77,10 @@ test.describe("panel modal-first", () => {
     await expect(
       profileDialog.getByRole("heading", { name: "Mi perfil" }),
     ).toBeVisible();
-    await expect(profileDialog.getByText("Datos del perfil")).toBeVisible();
+    await expect(profileDialog.getByText("Foto de perfil")).toBeVisible();
+    await expect(
+      profileDialog.getByRole("tab", { name: "Cuenta" }),
+    ).toBeVisible();
     await expectNoViolations(page, "Perfil en modal");
     await page.keyboard.press("Escape");
     await expect(profileDialog).toBeHidden();

@@ -368,6 +368,7 @@ export type OwnerPropertyItem = PropertyListItem & {
   availability: string;
   rejectionReason: string | null;
   favoriteCount: number;
+  viewsCount: number;
 };
 
 export async function listPropertiesByOwner(
@@ -389,11 +390,63 @@ export async function listPropertiesByOwner(
     availability: row.availability,
     rejectionReason: row.rejectionReason,
     favoriteCount: row._count.favorites,
+    viewsCount: row.viewsCount,
   }));
 }
 
 export async function countPropertiesByOwner(ownerId: string): Promise<number> {
   return prisma.property.count({ where: { ownerId } });
+}
+
+export type OwnerPortfolioStats = {
+  total: number;
+  published: number;
+  review: number;
+  paused: number;
+  archived: number;
+  views: number;
+  favorites: number;
+};
+
+/** Métricas agregadas del portafolio de un propietario. */
+export async function ownerPortfolioStats(
+  ownerId: string,
+): Promise<OwnerPortfolioStats> {
+  const [properties, favorites] = await Promise.all([
+    prisma.property.findMany({
+      where: { ownerId },
+      select: {
+        moderationStatus: true,
+        availability: true,
+        viewsCount: true,
+      },
+    }),
+    prisma.favorite.count({ where: { property: { ownerId } } }),
+  ]);
+
+  let published = 0;
+  let review = 0;
+  let paused = 0;
+  let archived = 0;
+  let views = 0;
+
+  for (const property of properties) {
+    views += property.viewsCount;
+    if (property.moderationStatus === "ARCHIVED") archived += 1;
+    else if (property.moderationStatus !== "APPROVED") review += 1;
+    else if (property.availability === "PAUSED") paused += 1;
+    else published += 1;
+  }
+
+  return {
+    total: properties.length,
+    published,
+    review,
+    paused,
+    archived,
+    views,
+    favorites,
+  };
 }
 
 /** Datos editables de un inmueble, restringido a su propietario o moderadores. */

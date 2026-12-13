@@ -4,6 +4,7 @@ import { AppAvatar, avatarInitials } from "@/components/ui/app-avatar";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  BellIcon,
   HeartIcon,
   LayoutDashboardIcon,
   MessageSquareIcon,
@@ -89,6 +90,10 @@ export function UserMenu({
         <DropdownMenuItem render={<Link href="/panel" />}>
           <LayoutDashboardIcon />
           Mi panel
+        </DropdownMenuItem>
+        <DropdownMenuItem render={<Link href="/panel/notificaciones" />}>
+          <BellIcon />
+          Notificaciones
         </DropdownMenuItem>
         <DropdownMenuItem render={<Link href="/panel/favoritos" />}>
           <HeartIcon />

@@ -540,6 +540,51 @@ h4 {
   color: var(--action-primary-hover);
 }
 
+/* Accesos de la cuenta en la portada (mensajes, notificaciones, panel) */
+.hero-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.85rem;
+}
+
+.hero-shortcut {
+  display: inline-flex;
+  min-height: 2.6rem;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid var(--border-default);
+  border-radius: 999px;
+  padding-inline: 0.85rem;
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font-size: 0.84rem;
+  font-weight: 700;
+  transition:
+    border-color 160ms ease-out,
+    background-color 160ms ease-out,
+    transform 160ms ease-out;
+}
+
+.hero-shortcut:hover {
+  border-color: var(--action-primary);
+  background: var(--brand-sage);
+  transform: translateY(-1px);
+}
+
+.hero-shortcut-count {
+  display: grid;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding-inline: 0.25rem;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--action-primary);
+  color: var(--primary-foreground);
+  font-size: 0.66rem;
+  font-weight: 800;
+}
+
 /* ------------------------------------------------------------------
    Encabezados de sección
    ------------------------------------------------------------------ */

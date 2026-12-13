@@ -23,6 +23,8 @@ export type ConversationView = {
   id: string;
   propertyId: string;
   propertyTitle: string;
+  propertyCover: string | null;
+  propertyPrice: string;
   neighborhood: string;
   city: string;
   participants: { id: string; name: string; image: string | null }[];
@@ -101,7 +103,18 @@ export async function getConversationView(
     where: { id: conversationId, participants: { some: { userId } } },
     include: {
       property: {
-        select: { id: true, title: true, neighborhood: true, city: true },
+        select: {
+          id: true,
+          title: true,
+          neighborhood: true,
+          city: true,
+          price: true,
+          media: {
+            orderBy: { position: "asc" },
+            take: 1,
+            select: { url: true },
+          },
+        },
       },
       participants: {
         include: { user: { select: { id: true, name: true, image: true } } },
@@ -119,6 +132,8 @@ export async function getConversationView(
     id: row.id,
     propertyId: row.propertyId,
     propertyTitle: row.property.title,
+    propertyCover: row.property.media[0]?.url ?? null,
+    propertyPrice: row.property.price.toString(),
     neighborhood: row.property.neighborhood,
     city: row.property.city,
     participants: row.participants.map((participant) => ({
