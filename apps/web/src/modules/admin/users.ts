@@ -348,7 +348,7 @@ export const auditActionLabels: Record<string, string> = {
   USER_REGISTERED: "Cuenta creada",
 };
 
-const auditEntityLabels: Record<string, string> = {
+export const auditEntityLabels: Record<string, string> = {
   User: "Cuenta",
   Property: "Publicación",
   Report: "Reporte",

@@ -45,7 +45,7 @@ export function FavoriteButton({
       <Button
         type="button"
         variant={isFavorite ? "secondary" : "outline"}
-        className="w-full"
+        className="min-w-0 flex-1"
         onClick={handleClick}
         disabled={isPending}
         aria-pressed={isFavorite}
@@ -70,7 +70,7 @@ export function FavoriteButton({
       disabled={isPending}
       aria-pressed={isFavorite}
       aria-label={propertyTitle ? `Favorito: ${propertyTitle}` : "Favorito"}
-      title={isFavorite ? "Quitar de favoritos" : "Guardar en favoritos"}
+      data-tip={isFavorite ? "Quitar de favoritos" : "Guardar en favoritos"}
     >
       <AnimatedActionIcon
         icon="heart"

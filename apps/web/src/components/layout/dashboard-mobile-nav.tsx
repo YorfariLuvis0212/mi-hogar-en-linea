@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight, MenuIcon } from "lucide-react";
+import { ArrowUpRight, MenuIcon } from "lucide-react";
 import { useState } from "react";
 
 import { PanelNav } from "@/components/layout/panel-nav";
@@ -63,18 +63,10 @@ export function DashboardMobileNav({
         <div className="dash-drawer-foot">
           <Link
             className="dash-exit"
-            href={adminMode ? "/panel" : "/"}
+            href="/"
             onNavigate={() => setOpen(false)}
           >
-            {adminMode ? (
-              <>
-                <ArrowLeft size={16} aria-hidden="true" /> Mi panel
-              </>
-            ) : (
-              <>
-                Ver sitio público <ArrowUpRight size={16} aria-hidden="true" />
-              </>
-            )}
+            Ver sitio público <ArrowUpRight size={16} aria-hidden="true" />
           </Link>
           <SignOutButton className="dash-signout" />
         </div>

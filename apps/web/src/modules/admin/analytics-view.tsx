@@ -81,7 +81,7 @@ export function AdminActivity({
                         className="admin-chart-bar"
                         key={metrics[index].kind}
                         data-series={metrics[index].kind}
-                        title={`${bucket.range} · ${metrics[index].label} · ${value}`}
+                        data-tip={`${bucket.range} · ${metrics[index].label} · ${value}`}
                         style={{
                           height: value
                             ? `max(3px, ${(value / largest) * 100}%)`

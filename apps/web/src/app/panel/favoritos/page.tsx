@@ -17,7 +17,6 @@ export default async function FavoritesPage() {
   const header = (
     <header className="dash-page-head">
       <div>
-        <p className="section-kicker">Guardadas</p>
         <h1>Favoritos</h1>
         <p>
           {favorites.length === 1

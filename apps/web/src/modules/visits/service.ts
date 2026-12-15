@@ -63,3 +63,14 @@ export function listUpcomingConfirmedVisits(userId: string, limit = 4) {
     },
   });
 }
+
+/** Visitas confirmadas que aún no ocurren, como solicitante o anfitrión. */
+export function countUpcomingVisitsForUser(userId: string): Promise<number> {
+  return prisma.visit.count({
+    where: {
+      OR: [{ requesterId: userId }, { hostId: userId }],
+      status: "ACCEPTED",
+      scheduledAt: { gte: new Date() },
+    },
+  });
+}

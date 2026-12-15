@@ -72,7 +72,6 @@ export default async function LeasesPage() {
     <div className="dash-stack">
       <header className="dash-page-head">
         <div>
-          <p className="section-kicker">Contratos</p>
           <h1>Arrendamientos</h1>
           <p>
             Consulta los arrendamientos en los que participas y el estado de sus

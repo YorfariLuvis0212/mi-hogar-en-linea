@@ -147,7 +147,7 @@ export function PropertyForm({
             <FormField
               id="price"
               label="Canon mensual (COP)"
-              hint="Escribe el monto en pesos; se muestra con separadores y dos decimales."
+              hint="Escribe el monto en pesos; se muestran separadores de miles."
               error={errorFor("price")}
             >
               <CurrencyInput
@@ -155,7 +155,7 @@ export function PropertyForm({
                 name="price"
                 required
                 defaultValue={values.price}
-                placeholder="950.000,00"
+                placeholder="950.000"
               />
             </FormField>
           </div>

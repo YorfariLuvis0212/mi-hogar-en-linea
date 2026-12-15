@@ -43,7 +43,6 @@ export function ProfileDialog({
       <DialogContent className="panel-dialog profile-dialog">
         <div className="panel-dialog-body">
           <header className="panel-dialog-head">
-            <p className="panel-dialog-kicker">Tu cuenta</p>
             <DialogTitle className="panel-dialog-title">Mi perfil</DialogTitle>
             <DialogDescription>
               Actualiza tus datos, tu foto y la información con la que te verán las

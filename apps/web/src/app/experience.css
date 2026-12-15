@@ -873,6 +873,14 @@
   color: var(--action-primary);
 }
 
+/* En móvil, la siguiente foto asoma para que se entienda que se puede deslizar. */
+@media (max-width: 45.99rem) {
+  .detail-gallery-grid:not([data-count="1"]) .detail-gallery-tile {
+    flex-basis: 88%;
+    scroll-snap-align: start;
+  }
+}
+
 .detail-zoom {
   position: absolute;
   z-index: 1;
@@ -1125,18 +1133,19 @@
 }
 
 .facts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 0.4rem 0.55rem;
 }
 
 .facts > div {
-  display: flex;
+  display: inline-flex;
   min-width: 0;
   align-items: center;
   gap: 0.4rem;
   border-radius: 0.4rem;
-  padding: 0.34rem 0.55rem;
+  padding: 0.34rem 0.6rem;
   background: var(--surface-muted);
 }
 
@@ -1170,7 +1179,11 @@
 
 @media (max-width: 22rem) {
   .facts {
-    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .facts > div {
+    flex: 1 1 100%;
   }
 }
 
@@ -1226,7 +1239,11 @@
     position: sticky;
     top: 4.45rem;
   }
+}
 
+/* Mosaico de hasta tres fotos: tablet horizontal y portátiles, donde no hay
+   gesto de arrastre evidente. En móvil se conserva el carrusel deslizable. */
+@media (min-width: 46rem) {
   .detail-gallery-grid {
     display: grid;
     overflow: visible;

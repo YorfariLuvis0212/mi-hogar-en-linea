@@ -137,7 +137,6 @@ export default async function VisitsPage({
     <div className="dash-stack">
       <header className="dash-page-head">
         <div>
-          <p className="section-kicker">Agenda</p>
           <h1>Visitas</h1>
           <p>
             Organiza tus visitas y acuerda la dirección exacta por mensaje

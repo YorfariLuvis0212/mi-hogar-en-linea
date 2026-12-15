@@ -58,7 +58,6 @@ export default async function MessagesPage({
     >
       <header className="dash-page-head">
         <div>
-          <p className="section-kicker">Bandeja</p>
           <h1>Mensajes</h1>
           <p>
             Conversaciones con las personas interesadas en tus inmuebles o con

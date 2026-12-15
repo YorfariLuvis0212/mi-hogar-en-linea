@@ -1,9 +1,7 @@
 import Link from "next/link";
 import {
   ArrowUpRight,
-  Bell,
   Heart,
-  LayoutDashboard,
   MessageCircle,
   Search,
   ShieldCheck,
@@ -20,7 +18,6 @@ import {
 } from "@/modules/properties/service";
 import { getSession } from "@/modules/identity/session";
 import { loadInbox } from "@/modules/messaging/service";
-import { countUnreadNotifications } from "@/modules/notifications/service";
 import { publicMetadata } from "@/lib/public-metadata";
 
 export const metadata = publicMetadata(
@@ -96,13 +93,9 @@ export default async function Home() {
   ]);
   const account =
     session?.user.status === "ACTIVE"
-      ? await Promise.all([
-          loadInbox(session.user.id, 1),
-          countUnreadNotifications(session.user.id),
-        ])
+      ? await loadInbox(session.user.id, 1)
       : null;
-  const newMessages = account?.[0].unreadMessages ?? 0;
-  const newNotifications = account?.[1] ?? 0;
+  const newMessages = account?.unreadMessages ?? 0;
 
   return (
     <>
@@ -130,36 +123,6 @@ export default async function Home() {
               </Link>
             ))}
           </div>
-
-          {session?.user.status === "ACTIVE" ? (
-            <div className="hero-shortcuts">
-              <Link className="hero-shortcut" href="/panel/mensajes">
-                <MessageCircle size={16} aria-hidden="true" />
-                Mis mensajes
-                {newMessages > 0 ? (
-                  <span className="hero-shortcut-count">
-                    {newMessages > 9 ? "9+" : newMessages}
-                  </span>
-                ) : null}
-              </Link>
-              <Link
-                className="hero-shortcut"
-                href="/panel/notificaciones"
-              >
-                <Bell size={16} aria-hidden="true" />
-                Notificaciones
-                {newNotifications > 0 ? (
-                  <span className="hero-shortcut-count">
-                    {newNotifications > 9 ? "9+" : newNotifications}
-                  </span>
-                ) : null}
-              </Link>
-              <Link className="hero-shortcut" href="/panel">
-                <LayoutDashboard size={16} aria-hidden="true" />
-                Mi panel
-              </Link>
-            </div>
-          ) : null}
         </div>
       </section>
 
@@ -218,7 +181,6 @@ export default async function Home() {
       <section className="public-wrap home-cta-wrap">
         <div className="home-cta">
           <div>
-            <p className="section-kicker">Para propietarios</p>
             <h2>¿Tienes una vivienda para arrendar?</h2>
             <p>
               Publica gratis, recibe mensajes y organiza las visitas desde tu
@@ -235,6 +197,31 @@ export default async function Home() {
           </div>
         </div>
       </section>
+
+      {session?.user.status === "ACTIVE" ? (
+        <Link
+          className="chat-fab"
+          href="/panel/mensajes"
+          aria-label={
+            newMessages > 0
+              ? `Mensajes, ${newMessages} sin leer`
+              : "Mensajes"
+          }
+          data-tip={
+            newMessages > 0
+              ? `Mensajes · ${newMessages} sin leer`
+              : "Abrir mensajes"
+          }
+        >
+          <MessageCircle size={20} aria-hidden="true" />
+          <span className="chat-fab-label">Mensajes</span>
+          {newMessages > 0 ? (
+            <span className="chat-fab-count" aria-hidden="true">
+              {newMessages > 9 ? "9+" : newMessages}
+            </span>
+          ) : null}
+        </Link>
+      ) : null}
     </>
   );
 }

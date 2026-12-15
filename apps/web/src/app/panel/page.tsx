@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import {
+  ArrowUpRightIcon,
   BellIcon,
   Building2Icon,
   CalendarClockIcon,
@@ -9,6 +10,7 @@ import {
   HeartIcon,
   MessageSquareIcon,
   PlusIcon,
+  SearchIcon,
   TrendingUpIcon,
   UserIcon,
 } from "lucide-react";
@@ -18,18 +20,25 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDateTime } from "@/lib/format";
 import { loadActivityForUser } from "@/modules/dashboard/activity";
 import { countFavoritesForUser } from "@/modules/favorites/service";
+import { getPanelProfile } from "@/modules/identity/profile";
 import { requireSession } from "@/modules/identity/session";
 import { loadInbox } from "@/modules/messaging/service";
 import { ownerPortfolioStats } from "@/modules/properties/service";
-import { listNotificationsForUser } from "@/modules/notifications/service";
+import {
+  countUnreadNotifications,
+  listNotificationsForUser,
+} from "@/modules/notifications/service";
 import {
   countPendingVisitsForHost,
+  countUpcomingVisitsForUser,
   listUpcomingConfirmedVisits,
 } from "@/modules/visits/service";
 
 export const metadata: Metadata = { title: "Resumen" };
 
-const quickLinks = [
+const number = new Intl.NumberFormat("es-CO");
+
+const ownerQuickLinks = [
   {
     href: "/panel/inmuebles/nuevo",
     label: "Publicar una vivienda",
@@ -52,24 +61,35 @@ const quickLinks = [
   },
 ];
 
-const number = new Intl.NumberFormat("es-CO");
+const seekerQuickLinks = [
+  { href: "/inmuebles", label: "Explorar el catálogo", icon: SearchIcon },
+  { href: "/panel/favoritos", label: "Ver guardadas", icon: HeartIcon },
+  { href: "/panel/mensajes", label: "Revisar mensajes", icon: MessageSquareIcon },
+  { href: "/panel?perfil=1", label: "Actualizar mi perfil", icon: UserIcon },
+];
 
 export default async function PanelPage() {
   const session = await requireSession();
   const userId = session.user.id;
 
   const [
+    profile,
     portfolio,
     inbox,
     pendingVisits,
+    upcomingVisitCount,
+    unreadNotifications,
     favoriteCount,
     notifications,
     upcoming,
     activity,
   ] = await Promise.all([
+    getPanelProfile(userId),
     ownerPortfolioStats(userId),
     loadInbox(userId, 4),
     countPendingVisitsForHost(userId),
+    countUpcomingVisitsForUser(userId),
+    countUnreadNotifications(userId),
     countFavoritesForUser(userId),
     listNotificationsForUser(userId, 4),
     listUpcomingConfirmedVisits(userId),
@@ -77,7 +97,10 @@ export default async function PanelPage() {
   ]);
 
   const firstName = session.user.name.trim().split(/\s+/)[0] || "de nuevo";
-  const unreadNotifications = notifications.filter((item) => !item.readAt);
+  const hasPortfolio = portfolio.total > 0;
+  // Una cuenta que solo busca arriendo y no ha publicado ve el panel de quien
+  // busca vivienda, no métricas de vendedor en cero.
+  const isSeeker = profile.intent === "RENT" && !hasPortfolio;
   const activityMax = Math.max(
     1,
     ...activity.flatMap((day) => [day.messages, day.visits]),
@@ -86,44 +109,118 @@ export default async function PanelPage() {
     (sum, day) => sum + day.messages + day.visits,
     0,
   );
+  // El gráfico se apoya en el tooltip para dar cifras exactas; quien navega
+  // sin puntero (o con lector de pantalla) las recibe en la descripción.
+  const activitySummary = activity
+    .map(
+      (day) =>
+        `${day.label}: ${day.messages} ${
+          day.messages === 1 ? "mensaje" : "mensajes"
+        } y ${day.visits} ${day.visits === 1 ? "visita" : "visitas"}`,
+    )
+    .join("; ");
 
-  const stats = [
-    {
-      label: "Mis inmuebles",
-      value: portfolio.total,
-      note: `${portfolio.published} publicados`,
-      icon: Building2Icon,
-      href: "/panel/inmuebles",
-    },
-    {
-      label: "Vistas acumuladas",
-      value: portfolio.views,
-      note: "En mis publicaciones",
-      icon: EyeIcon,
-      href: "/panel/inmuebles",
-    },
-    {
-      label: "Mensajes sin leer",
-      value: inbox.unreadMessages,
-      note: "Por leer en tu bandeja",
-      icon: MessageSquareIcon,
-      href: "/panel/mensajes",
-    },
-    {
-      label: "Visitas pendientes",
-      value: pendingVisits,
-      note: "Por responder",
-      icon: CalendarClockIcon,
-      href: "/panel/visitas",
-    },
-    {
-      label: "Viviendas guardadas",
-      value: favoriteCount,
-      note: "En tus favoritos",
-      icon: HeartIcon,
-      href: "/panel/favoritos",
-    },
-  ];
+  const focus = isSeeker
+    ? inbox.unreadMessages > 0
+      ? {
+          key: "messages",
+          icon: MessageSquareIcon,
+          title: `${number.format(inbox.unreadMessages)} ${inbox.unreadMessages === 1 ? "mensaje sin leer" : "mensajes sin leer"}`,
+          note: "Responde a quien publica la vivienda.",
+          href: "/panel/mensajes",
+          action: "Responder",
+        }
+      : upcomingVisitCount > 0
+        ? {
+            key: "visits",
+            icon: CalendarClockIcon,
+            title: `${number.format(upcomingVisitCount)} ${upcomingVisitCount === 1 ? "visita confirmada" : "visitas confirmadas"}`,
+            note: "Revisa la fecha y el inmueble.",
+            href: "/panel/visitas",
+            action: "Ver agenda",
+          }
+        : null
+    : pendingVisits > 0
+      ? {
+          key: "visits",
+          icon: CalendarClockIcon,
+          title: `${number.format(pendingVisits)} ${pendingVisits === 1 ? "solicitud de visita espera" : "solicitudes de visita esperan"} respuesta`,
+          note: "Acepta o rechaza para que la persona sepa a qué atenerse.",
+          href: "/panel/visitas",
+          action: "Responder",
+        }
+      : portfolio.review > 0
+        ? {
+            key: "review",
+            icon: Building2Icon,
+            title: `${number.format(portfolio.review)} ${portfolio.review === 1 ? "publicación está" : "publicaciones están"} en revisión`,
+            note: "Te avisamos en cuanto estén aprobadas.",
+            href: "/panel/inmuebles?estado=revision",
+            action: "Ver estado",
+          }
+        : null;
+
+  const stats = isSeeker
+    ? [
+        {
+          label: "Viviendas guardadas",
+          value: favoriteCount,
+          note: "En tus favoritos",
+          icon: HeartIcon,
+          href: "/panel/favoritos",
+        },
+        {
+          label: "Mensajes sin leer",
+          value: inbox.unreadMessages,
+          note: "En tus conversaciones",
+          icon: MessageSquareIcon,
+          href: "/panel/mensajes",
+        },
+        {
+          label: "Visitas acordadas",
+          value: upcomingVisitCount,
+          note: "Próximas en tu agenda",
+          icon: CalendarClockIcon,
+          href: "/panel/visitas",
+        },
+        {
+          label: "Notificaciones sin leer",
+          value: unreadNotifications,
+          note: "Novedades de tu cuenta",
+          icon: BellIcon,
+          href: "/panel/notificaciones",
+        },
+      ]
+    : [
+        {
+          label: "Mis inmuebles",
+          value: portfolio.total,
+          note: `${portfolio.published} publicados`,
+          icon: Building2Icon,
+          href: "/panel/inmuebles",
+        },
+        {
+          label: "Vistas acumuladas",
+          value: portfolio.views,
+          note: "En mis publicaciones",
+          icon: EyeIcon,
+          href: "/panel/inmuebles",
+        },
+        {
+          label: "Mensajes sin leer",
+          value: inbox.unreadMessages,
+          note: "Por leer en tu bandeja",
+          icon: MessageSquareIcon,
+          href: "/panel/mensajes",
+        },
+        {
+          label: "Visitas por responder",
+          value: pendingVisits,
+          note: "Solicitudes recibidas",
+          icon: CalendarClockIcon,
+          href: "/panel/visitas",
+        },
+      ];
 
   const statusBreakdown = [
     {
@@ -148,14 +245,17 @@ export default async function PanelPage() {
     },
   ];
 
+  const quickLinks = isSeeker ? seekerQuickLinks : ownerQuickLinks;
+
   return (
     <div className="dash-stack">
       <header className="dash-page-head">
         <div>
-          <p className="section-kicker">Tu cuenta</p>
           <h1>Hola, {firstName}</h1>
           <p>
-            Revisa tus publicaciones, mensajes y visitas desde un solo lugar.
+            {isSeeker
+              ? "Encuentra tu próximo hogar y sigue tus conversaciones desde aquí."
+              : "Revisa tus publicaciones, mensajes y visitas desde un solo lugar."}
           </p>
         </div>
         <div className="dash-head-actions">
@@ -167,18 +267,49 @@ export default async function PanelPage() {
             <UserIcon />
             Mi perfil
           </Link>
-          <Link
-            href="/panel/inmuebles/nuevo"
-            data-slot="button"
-            className={buttonClasses()}
-          >
-            <PlusIcon />
-            Publicar vivienda
-          </Link>
+          {isSeeker ? (
+            <Link
+              href="/inmuebles"
+              data-slot="button"
+              className={buttonClasses()}
+            >
+              <SearchIcon />
+              Buscar vivienda
+            </Link>
+          ) : (
+            <Link
+              href="/panel/inmuebles/nuevo"
+              data-slot="button"
+              className={buttonClasses()}
+            >
+              <PlusIcon />
+              Publicar vivienda
+            </Link>
+          )}
         </div>
       </header>
 
-      <div className="dash-stat-grid">
+      {focus ? (
+        <section
+          className="dash-focus"
+          data-tone={focus.key}
+          aria-label="Pendiente"
+        >
+          <span className="dash-focus-icon" aria-hidden="true">
+            <focus.icon size={18} />
+          </span>
+          <div>
+            <strong>{focus.title}</strong>
+            <span>{focus.note}</span>
+          </div>
+          <Link className="dash-focus-action" href={focus.href}>
+            {focus.action}
+            <ArrowUpRightIcon size={15} aria-hidden="true" />
+          </Link>
+        </section>
+      ) : null}
+
+      <div className="dash-stat-grid" data-count={stats.length}>
         {stats.map((stat) => (
           <Link key={stat.label} href={stat.href} className="dash-stat">
             <span className="dash-stat-top">
@@ -207,7 +338,11 @@ export default async function PanelPage() {
               {activityTotal} {activityTotal === 1 ? "evento" : "eventos"}
             </span>
           </header>
-          <div className="activity-chart" role="img" aria-label="Mensajes y visitas recibidas por día">
+          <div
+            className="activity-chart"
+            role="img"
+            aria-label={`Mensajes y visitas recibidas por día. ${activitySummary}`}
+          >
             {activity.map((day) => (
               <div key={day.date} className="activity-day">
                 <div className="activity-bars">
@@ -217,7 +352,7 @@ export default async function PanelPage() {
                     style={{
                       height: `${day.messages ? Math.max(8, (day.messages / activityMax) * 100) : 2}%`,
                     }}
-                    title={`${day.messages} mensajes`}
+                    data-tip={`${day.messages} mensajes`}
                   />
                   <span
                     className="activity-bar"
@@ -225,7 +360,7 @@ export default async function PanelPage() {
                     style={{
                       height: `${day.visits ? Math.max(8, (day.visits / activityMax) * 100) : 2}%`,
                     }}
-                    title={`${day.visits} visitas`}
+                    data-tip={`${day.visits} visitas`}
                   />
                 </div>
                 <span className="activity-day-label">{day.label}</span>
@@ -245,35 +380,95 @@ export default async function PanelPage() {
           </div>
         </section>
 
-        <section
-          className="dash-overview-card"
-          aria-labelledby="dashboard-properties"
-        >
-          <header>
-            <h2 id="dashboard-properties">
-              <Building2Icon size={17} aria-hidden="true" /> Mis publicaciones
-            </h2>
-            <Link href="/panel/inmuebles" className="text-link">
-              Gestionar
-            </Link>
-          </header>
-          <ul className="status-breakdown">
-            {statusBreakdown.map((item) => (
-              <li key={item.label}>
-                <Link href={item.href}>
-                  <span>{item.label}</span>
-                  <strong>{number.format(item.value)}</strong>
-                  <ChevronRightIcon size={15} aria-hidden="true" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <p className="status-breakdown-note">
-            {portfolio.favorites === 1
-              ? "1 persona guardó una de tus viviendas."
-              : `${number.format(portfolio.favorites)} personas guardaron tus viviendas.`}
-          </p>
-        </section>
+        {isSeeker ? (
+          <section
+            className="dash-overview-card dash-start-card"
+            aria-labelledby="dashboard-discover"
+          >
+            <header>
+              <h2 id="dashboard-discover">
+                <SearchIcon size={17} aria-hidden="true" /> Buscar vivienda
+              </h2>
+              <Link href="/inmuebles" className="text-link">
+                Ver catálogo
+              </Link>
+            </header>
+            <p>
+              Filtra por barrio, presupuesto y número de habitaciones. Cuando
+              encuentres una, escribe a quien publica y agenda una visita.
+            </p>
+            <div className="dash-start-actions">
+              <Link href="/inmuebles" className={buttonClasses()}>
+                Explorar viviendas
+                <ArrowUpRightIcon size={16} aria-hidden="true" />
+              </Link>
+              <Link href="/panel/favoritos" className="text-link">
+                Ver guardadas
+              </Link>
+            </div>
+            <p className="dash-start-note">
+              La dirección exacta se comparte en privado, nunca en el listado.
+            </p>
+          </section>
+        ) : hasPortfolio ? (
+          <section
+            className="dash-overview-card"
+            aria-labelledby="dashboard-properties"
+          >
+            <header>
+              <h2 id="dashboard-properties">
+                <Building2Icon size={17} aria-hidden="true" /> Mis publicaciones
+              </h2>
+              <Link href="/panel/inmuebles" className="text-link">
+                Gestionar
+              </Link>
+            </header>
+            <ul className="status-breakdown">
+              {statusBreakdown.map((item) => (
+                <li key={item.label}>
+                  <Link href={item.href}>
+                    <span>{item.label}</span>
+                    <strong>{number.format(item.value)}</strong>
+                    <ChevronRightIcon size={15} aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <p className="status-breakdown-note">
+              {portfolio.favorites === 1
+                ? "1 persona guardó una de tus viviendas."
+                : `${number.format(portfolio.favorites)} personas guardaron tus viviendas.`}
+            </p>
+          </section>
+        ) : (
+          <section
+            className="dash-overview-card dash-start-card"
+            aria-labelledby="dashboard-first-property"
+          >
+            <header>
+              <h2 id="dashboard-first-property">
+                <Building2Icon size={17} aria-hidden="true" /> Publica tu
+                primera vivienda
+              </h2>
+            </header>
+            <p>
+              Publicar es gratis. Cuéntanos qué arriendas, sube fotos y recibe
+              mensajes de personas interesadas.
+            </p>
+            <div className="dash-start-actions">
+              <Link href="/panel/inmuebles/nuevo" className={buttonClasses()}>
+                <PlusIcon size={16} aria-hidden="true" />
+                Crear publicación
+              </Link>
+              <Link href="/como-funciona" className="text-link">
+                Cómo funciona
+              </Link>
+            </div>
+            <p className="dash-start-note">
+              La dirección exacta solo se comparte con quienes te escriben.
+            </p>
+          </section>
+        )}
       </div>
 
       <div className="dash-grid dash-overview-grid">
@@ -314,7 +509,11 @@ export default async function PanelPage() {
               ))}
             </ul>
           ) : (
-            <p>Aquí verás las conversaciones que inicies o recibas.</p>
+            <p>
+              {isSeeker
+                ? "Cuando escribas a quien publica una vivienda, la conversación aparecerá aquí."
+                : "Aquí verás las conversaciones que inicies o recibas."}
+            </p>
           )}
         </section>
         <section
@@ -348,7 +547,11 @@ export default async function PanelPage() {
               ))}
             </ul>
           ) : (
-            <p>Las visitas confirmadas con fecha aparecerán aquí.</p>
+            <p>
+              {isSeeker
+                ? "Agenda una visita desde la ficha de la vivienda y la verás aquí."
+                : "Las visitas confirmadas con fecha aparecerán aquí."}
+            </p>
           )}
         </section>
       </div>
@@ -359,9 +562,9 @@ export default async function PanelPage() {
             <CardTitle className="flex items-center gap-2 text-base">
               <BellIcon className="text-primary size-4" aria-hidden="true" />
               Notificaciones
-              {unreadNotifications.length > 0 ? (
+              {unreadNotifications > 0 ? (
                 <span className="dash-notif-badge">
-                  {unreadNotifications.length}
+                  {unreadNotifications > 9 ? "9+" : unreadNotifications}
                 </span>
               ) : null}
             </CardTitle>

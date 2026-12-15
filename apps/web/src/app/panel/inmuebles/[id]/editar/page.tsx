@@ -32,7 +32,6 @@ export default async function EditPropertyPage({
     <div className="dash-stack">
       <header className="dash-page-head">
         <div>
-          <p className="section-kicker">Publicaciones</p>
           <h1>Editar inmueble</h1>
           <p>
             Los cambios devuelven la publicación a revisión antes de volver al

@@ -9,6 +9,9 @@ function revalidateNotifications() {
   revalidatePath("/panel/notificaciones");
   revalidatePath("/panel");
   revalidatePath("/admin");
+  // La campanita vive en la cabecera de todo el sitio y en el shell del panel:
+  // invalida el layout para que el contador no quede desfasado.
+  revalidatePath("/", "layout");
 }
 
 /** Marca como leídas todas las notificaciones del usuario autenticado. */

@@ -71,13 +71,13 @@ export function appliedPropertyFilters(
       "precioMin",
       filters.minPrice == null
         ? ""
-        : `Desde ${formatCurrency(filters.minPrice)}`,
+        : `Desde ${formatCurrency(Math.ceil(filters.minPrice))}`,
     ],
     [
       "precioMax",
       filters.maxPrice == null
         ? ""
-        : `Hasta ${formatCurrency(filters.maxPrice)}`,
+        : `Hasta ${formatCurrency(Math.floor(filters.maxPrice))}`,
     ],
     [
       "habitaciones",

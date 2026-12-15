@@ -162,8 +162,10 @@ export function ProfileForm({
     }
   }
 
+  // Una inmobiliaria publica viviendas: no busca arriendo ni ofrece «ambas
+  // cosas». La misma regla se aplica en el registro y en el servidor.
   const visibleIntents = isAgency
-    ? intents.filter((option) => option.value !== "RENT")
+    ? intents.filter((option) => option.value === "LIST")
     : intents;
 
   return (

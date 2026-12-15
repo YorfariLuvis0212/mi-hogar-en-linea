@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { Suspense, type ReactNode } from "react";
 
 import { DashboardMobileNav } from "@/components/layout/dashboard-mobile-nav";
@@ -36,16 +36,8 @@ export function DashboardShell({
         </div>
         <PanelNav isAdmin={isAdmin} mode={mode} />
         <div className="dash-sidebar-foot">
-          <Link className="dash-exit" href={adminMode ? "/panel" : "/"}>
-            {adminMode ? (
-              <>
-                <ArrowLeft size={16} aria-hidden="true" /> Mi panel
-              </>
-            ) : (
-              <>
-                Ver sitio público <ArrowUpRight size={16} aria-hidden="true" />
-              </>
-            )}
+          <Link className="dash-exit" href="/">
+            Ver sitio público <ArrowUpRight size={16} aria-hidden="true" />
           </Link>
           <SignOutButton className="dash-signout" />
         </div>
@@ -76,6 +68,7 @@ export function DashboardShell({
               seed={user.id}
               photo={verifiedPhoto(user.image ?? null)?.src}
               profileInPlace={!adminMode && Boolean(profile)}
+              adminMode={adminMode}
             />
           </div>
         </header>

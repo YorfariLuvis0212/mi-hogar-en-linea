@@ -1,12 +1,13 @@
-import Link from "next/link";
-import { BellIcon } from "lucide-react";
-
-import { cn } from "@/lib/utils";
-import { countUnreadNotifications } from "@/modules/notifications/service";
+import { NotificationBellMenu } from "./notification-bell-menu";
+import {
+  countUnreadNotifications,
+  listNotificationsForUser,
+} from "@/modules/notifications/service";
 
 /**
- * Campanita de notificaciones. Es un Server Component: el contador se lee en
- * cada render para no mostrar datos desfasados.
+ * Campanita de notificaciones. Es un Server Component: el contador y las
+ * últimas notificaciones se leen en cada render para no mostrar datos
+ * desfasados. Al pulsarla abre un panel con lo reciente, como el menú de perfil.
  */
 export async function NotificationBell({
   userId,
@@ -15,25 +16,12 @@ export async function NotificationBell({
   userId: string;
   className?: string;
 }) {
-  const unread = await countUnreadNotifications(userId);
-  const label =
-    unread > 0
-      ? `Notificaciones, ${unread} sin leer`
-      : "Notificaciones, todo al día";
+  const [unread, items] = await Promise.all([
+    countUnreadNotifications(userId),
+    listNotificationsForUser(userId, 6),
+  ]);
 
   return (
-    <Link
-      href="/panel/notificaciones"
-      className={cn("notif-bell", className)}
-      aria-label={label}
-      title={label}
-    >
-      <BellIcon size={19} aria-hidden="true" />
-      {unread > 0 ? (
-        <span className="notif-bell-count" aria-hidden="true">
-          {unread > 9 ? "9+" : unread}
-        </span>
-      ) : null}
-    </Link>
+    <NotificationBellMenu items={items} unread={unread} className={className} />
   );
 }

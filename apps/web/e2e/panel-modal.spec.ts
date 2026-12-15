@@ -7,6 +7,22 @@ const axeTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 async function expectNoViolations(page: Page, screen: string) {
   await expect(page).toHaveTitle(/\S/, { timeout: 10_000 });
+  // Una animación de entrada mezcla el color del texto con el fondo y axe mide
+  // ese fotograma intermedio (un globo verde al 80 % daba 4,33:1). Se esperan
+  // las animaciones finitas para medir el estado final.
+  await page.evaluate(async () => {
+    const running = document
+      .getAnimations()
+      .filter((animation) => {
+        const end = animation.effect?.getComputedTiming().endTime;
+        return typeof end === "number" && Number.isFinite(end);
+      })
+      .map((animation) => animation.finished.catch(() => undefined));
+    await Promise.race([
+      Promise.all(running),
+      new Promise((resolve) => setTimeout(resolve, 1_500)),
+    ]);
+  });
   const results = await new AxeBuilder({ page }).withTags(axeTags).analyze();
   const summary = results.violations
     .map(

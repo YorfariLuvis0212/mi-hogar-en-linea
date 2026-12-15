@@ -94,7 +94,8 @@ export async function registerAction(
         where: { id: userId },
         data: {
           accountType,
-          intent,
+          // Una inmobiliaria publica inmuebles; no busca arriendo ni «ambas».
+          intent: accountType === "AGENCY" ? "LIST" : intent,
           legalName: legalName || null,
           nit: nit || null,
           termsAcceptedAt: new Date(),
@@ -105,7 +106,10 @@ export async function registerAction(
         action: "USER_REGISTERED",
         entity: "User",
         entityId: userId,
-        metadata: { accountType, intent },
+        metadata: {
+          accountType,
+          intent: accountType === "AGENCY" ? "LIST" : intent,
+        },
       });
     } catch (error) {
       console.error("No se pudo completar el perfil inicial:", error);

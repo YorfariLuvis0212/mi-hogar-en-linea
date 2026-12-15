@@ -140,7 +140,6 @@ export default async function PanelPropertiesPage({
     <div className="dash-stack">
       <header className="dash-page-head">
         <div>
-          <p className="section-kicker">Publicaciones</p>
           <h1>Mis inmuebles</h1>
           <p>
             Busca, filtra y administra cada publicación sin perder de vista su
@@ -338,11 +337,11 @@ export default async function PanelPropertiesPage({
                         {property.neighborhood}, {property.city}
                       </p>
                       <p className="property-manage-stats">
-                        <span title="Vistas">
+                        <span data-tip="Vistas">
                           <EyeIcon size={14} aria-hidden="true" />
                           {property.viewsCount}
                         </span>
-                        <span title="Guardados">
+                        <span data-tip="Guardados">
                           <HeartIcon size={14} aria-hidden="true" />
                           {property.favoriteCount}
                         </span>

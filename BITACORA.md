@@ -1440,6 +1440,94 @@ hoja inferior en móvil, barras de desplazamiento propias y cierre de sesión op
 - Las vistas del seed son datos de demostración deterministas, no tráfico real.
 - Las notificaciones son internas de la aplicación; no hay correo ni push.
 
+### 2026-12-13 — FRONT-010 Paneles por rol, moderación y barrido de UX/UI en todas las vistas
+
+- Tipo: `feat`, `fix`, `docs`.
+- Dominio: Frontend (`apps/web`): portada, catálogo, ficha, acceso, panel, administración.
+- Responsable: Erick Manuel Moreno Palacios (D3).
+- Referencia: rama `feat/front-009-panel-notificaciones`.
+- Estado: Implementado y validado localmente.
+
+#### Objetivo
+
+Cerrar la ronda de pulido aplicando criterios de UX/UI a todas las vistas: que cada
+panel responda al rol de quien lo usa (quien busca, quien publica, quien modera), que
+los datos se lean sin adornos, que las imágenes rotas no dejen huecos y que la
+jerarquía tipográfica no repita etiquetas sobre los títulos.
+
+#### Mediciones previas y resultado
+
+| Elemento | Antes | Después |
+| --- | --- | --- |
+| Galería de la ficha a 918 px | Carrusel horizontal: las fotos 2 y 3 quedaban en `x=893` y `x=1770`, fuera del lienzo | Mosaico de tres piezas desde 46 rem; en móvil la siguiente foto asoma al 88 % para indicar que se desliza |
+| Imagen con URL caída | Recuadro verde vacío, sin aviso | Sonda con `404`: el bloque pasa a «Sin foto disponible» con icono |
+| Importes | `$ 950.000,00` en fichas, tarjetas y filtros; la ayuda del formulario prometía «dos decimales» | `$ 950.000` en toda la app; el campo de precio agrupa miles y conserva el valor numérico que espera la validación |
+| Tarjetas de resumen del panel | 5 tarjetas: en 900–1000 px quedaba una huérfana en una segunda fila | 4 tarjetas por rol (quien busca: guardadas, mensajes, visitas, avisos; quien publica: inmuebles, vistas, mensajes, visitas por responder) |
+| Actividad de 7 días | Las barras de visitas usaban 28 % del verde sobre blanco (≈1,4:1) | Dorado `#a37f2c` (≈3,7:1) para visitas; el verde de marca se mantiene para mensajes |
+| Buscador de la portada | Entre 640 y 960 px el botón «Buscar» ocupaba media fila y dejaba un hueco | Ocupa la fila completa en ese rango y vuelve a su columna en escritorio |
+| Kickers sobre los títulos | 9 etiquetas («Publicaciones», «Bandeja», «Agenda», «Actividad», «Guardadas», «Contratos», «Para propietarios», «Tu cuenta») | Eliminadas; el `h1`/`h2` carga solo con la jerarquía que le corresponde |
+| Cuenta de administración en `/panel` | Panel de vendedor con todo en cero | El menú de cuenta conserva Administración/Auditoría y el panel sigue siendo el de la cuenta, sin métricas de vendedor inventadas |
+| Rejillas de administración | «Requiere tu atención» medía 3 columnas para 4 tarjetas (huérfana) y «Salud» 2 para 3 (hueco) | Atención en 2×2 a 912 px y en fila a 1440; salud en 2 columnas con la tercera a todo el ancho; 1 columna a 390 |
+| Fechas en las colas de administración | `14/12/202` y `6` en dos líneas: la fecha se partía a mitad de año | `white-space: nowrap` y anchos 50/20/30 en el resumen; a menos de 34 rem la fecha pasa bajo el título y la columna se oculta |
+| Gráfico de 7 días del panel | `role="img"` describía el gráfico sin cifras; el tooltip solo existe con puntero | La descripción enumera cada día («sáb: 1 mensaje y 0 visitas…»), legible sin ratón y con lector de pantalla |
+
+#### Cambios realizados
+
+- `/admin`: `modules/admin/dashboard.ts` consolida colas, salud y actividad;
+  `dashboard-view.tsx` presenta «Requiere tu atención», publicaciones y reportes en
+  cola, salud de la plataforma (moderación, reportes, cuentas y confianza), indicadores
+  del período con variación, gráfico de evolución y decisiones recientes. La página
+  `/admin` solo obtiene el rango y renderiza la vista.
+- `/admin` (rejillas): columnas explícitas por consulta de contenedor —atención 4 y
+  salud 3 desde 64 rem, 2 columnas con la tercera tarjeta de salud a todo el ancho
+  entre 40 y 64 rem, una columna por debajo— y fechas sin partir en las tablas de cola.
+- `/panel`: `getPanelProfile` (con `cache`) alimenta la intención de la cuenta; la
+  persona que solo busca arriendo ve un panel de búsqueda (favoritos, mensajes,
+  visitas, avisos y tarjetas de exploración) y quien publica ve su cartera. La vista
+  detecta pendientes (mensajes, visitas, revisión) y las pone en primer lugar.
+- Campana de notificaciones: desplegable con recientes, «Ver todas» y «Marcar leídas»
+  (`notification-bell-menu.tsx`), en cabecera pública y topbar de panel/administración.
+- Tooltips propios (`components/ui/tooltip-layer.tsx`) con `data-tip`, montados en
+  `providers.tsx`; sin dependencia de `title`.
+- Portada: fuera «Mis mensajes», «Notificaciones» y «Mi panel» del hero; el chat queda
+  como botón flotante (`.chat-fab`) con contador de mensajes sin leer.
+- Ficha: `.facts` en píldoras al contenido; mosaico de galería desde 46 rem; respaldo
+  de imagen (`verified-photo.tsx` con `onError`); «Guardar» y «Compartir» en la misma
+  fila.
+- Formularios y dinero: `formatCurrency` sin centavos, `CurrencyInput` en pesos enteros
+  y ayuda coherente; campos a 16 px en móvil para evitar zoom.
+- Accesibilidad y estados: foco visible uniforme para enlaces y `summary`, objetivos
+  táctiles de 44 px en punteros gruesos, `error.tsx` y `global-error.tsx` con
+  reintento, esqueleto de carga para `/admin` y `route-state-actions`.
+- Limpieza de estilos: `ease-spring` sin rebote, `.section-kicker` retirado y ajustes
+  de espaciado en cabeceras de panel.
+
+#### Validación
+
+| Verificación | Resultado | Evidencia |
+| --- | --- | --- |
+| `pnpm lint` | PASS | Sin errores ni advertencias |
+| `pnpm typecheck` | PASS | `tsc --noEmit` sin errores |
+| `pnpm test:run` | PASS | 4 archivos, 18 pruebas |
+| `pnpm build` | PASS | Build de producción con todas las rutas |
+| E2E de producción | PASS | 22/22, incluida accesibilidad con axe (WCAG 2.2 AA) |
+| E2E tras la ronda | PASS | 22/22 con fixture renovado; el escaneo espera las animaciones finitas (axe medía un globo al 80 % de opacidad: 4,33:1) |
+| Rejilla y fechas de administración | PASS | Medido a 1440 (4 y 3 columnas), 912 (2 + tercera a todo el ancho) y 390 (1 columna, fecha bajo el título) |
+| Detector Impeccable | PASS | Sin hallazgos en `src/app`, `src/modules` y `src/components` |
+| Capturas de revisión | PASS | Portada, catálogo, ficha, panel por rol, bandeja, perfil, admin, ayuda |
+| Respaldo de imagen | PASS | URL forzada a `404`; el bloque muestra «Sin foto disponible» |
+
+#### Limitaciones
+
+- El mosaico de la galería y la hoja inferior de los modales son decisiones de
+  CSS; no se probaron en dispositivos físicos de gama baja.
+- El panel de administración sigue usando datos de demostración para las series
+  temporales; no hay analítica de producción.
+- La intención de cuenta se lee del perfil; una cuenta que cambia de intención ve el
+  panel nuevo al recargar, no en vivo.
+- Siguen fuera de alcance el chat único por usuario y el indicador «escribiendo…» por
+  las razones registradas en FRONT-009.
+
 ## 5. Pendientes conocidos (sin registrar como terminados)
 
 

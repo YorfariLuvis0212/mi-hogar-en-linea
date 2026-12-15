@@ -4,10 +4,13 @@ import { AppAvatar, avatarInitials } from "@/components/ui/app-avatar";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  ArrowUpRightIcon,
   BellIcon,
   HeartIcon,
   LayoutDashboardIcon,
   MessageSquareIcon,
+  ScrollTextIcon,
+  ShieldCheckIcon,
   UserRoundIcon,
 } from "lucide-react";
 
@@ -28,6 +31,7 @@ type UserMenuProps = {
   photo?: string;
   email: string;
   profileInPlace?: boolean;
+  adminMode?: boolean;
 };
 
 export function UserMenu({
@@ -36,6 +40,7 @@ export function UserMenu({
   seed,
   photo,
   profileInPlace = false,
+  adminMode = false,
 }: UserMenuProps) {
   const router = useRouter();
 
@@ -76,33 +81,56 @@ export function UserMenu({
           </span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        {profileInPlace ? (
-          <DropdownMenuItem onClick={openProfile}>
-            <UserRoundIcon />
-            Mi perfil
-          </DropdownMenuItem>
+        {adminMode ? (
+          <>
+            <DropdownMenuItem render={<Link href="/admin" />}>
+              <ShieldCheckIcon />
+              Administración
+            </DropdownMenuItem>
+            <DropdownMenuItem render={<Link href="/admin/auditoria" />}>
+              <ScrollTextIcon />
+              Auditoría
+            </DropdownMenuItem>
+            <DropdownMenuItem render={<Link href="/panel/notificaciones" />}>
+              <BellIcon />
+              Notificaciones
+            </DropdownMenuItem>
+            <DropdownMenuItem render={<Link href="/" />}>
+              <ArrowUpRightIcon />
+              Ver sitio público
+            </DropdownMenuItem>
+          </>
         ) : (
-          <DropdownMenuItem render={<Link href="/panel?perfil=1" />}>
-            <UserRoundIcon />
-            Mi perfil
-          </DropdownMenuItem>
+          <>
+            {profileInPlace ? (
+              <DropdownMenuItem onClick={openProfile}>
+                <UserRoundIcon />
+                Mi perfil
+              </DropdownMenuItem>
+            ) : (
+              <DropdownMenuItem render={<Link href="/panel?perfil=1" />}>
+                <UserRoundIcon />
+                Mi perfil
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuItem render={<Link href="/panel" />}>
+              <LayoutDashboardIcon />
+              Mi panel
+            </DropdownMenuItem>
+            <DropdownMenuItem render={<Link href="/panel/notificaciones" />}>
+              <BellIcon />
+              Notificaciones
+            </DropdownMenuItem>
+            <DropdownMenuItem render={<Link href="/panel/favoritos" />}>
+              <HeartIcon />
+              Favoritos
+            </DropdownMenuItem>
+            <DropdownMenuItem render={<Link href="/panel/mensajes" />}>
+              <MessageSquareIcon />
+              Mensajes
+            </DropdownMenuItem>
+          </>
         )}
-        <DropdownMenuItem render={<Link href="/panel" />}>
-          <LayoutDashboardIcon />
-          Mi panel
-        </DropdownMenuItem>
-        <DropdownMenuItem render={<Link href="/panel/notificaciones" />}>
-          <BellIcon />
-          Notificaciones
-        </DropdownMenuItem>
-        <DropdownMenuItem render={<Link href="/panel/favoritos" />}>
-          <HeartIcon />
-          Favoritos
-        </DropdownMenuItem>
-        <DropdownMenuItem render={<Link href="/panel/mensajes" />}>
-          <MessageSquareIcon />
-          Mensajes
-        </DropdownMenuItem>
         <DropdownMenuSeparator />
         <SignOutMenuItem />
       </DropdownMenuContent>

@@ -43,7 +43,7 @@ describe("búsqueda pública", () => {
     expect(query.href).toBe(
       "/inmuebles?precioMax=950000.50&orden=menor-precio",
     );
-    expect(price.label).toMatch(/950\.000,50/);
+    expect(price.label).toMatch(/950\.000$/);
     expect(
       appliedPropertyFilters({
         orden: "menor-precio",

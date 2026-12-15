@@ -28,7 +28,7 @@
   --shadow-soft:
     0 1px 2px rgb(35 53 44 / 5%), 0 10px 24px -16px rgb(35 53 44 / 21%);
   --shadow-lift: 0 8px 20px -12px rgb(35 53 44 / 27%);
-  --ease-spring: cubic-bezier(0.22, 1.2, 0.36, 1);
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-soft: cubic-bezier(0.28, 0.8, 0.3, 1);
 }
 
@@ -540,49 +540,98 @@ h4 {
   color: var(--action-primary-hover);
 }
 
-/* Accesos de la cuenta en la portada (mensajes, notificaciones, panel) */
-.hero-shortcuts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-  margin-top: 0.85rem;
-}
-
-.hero-shortcut {
+/* Acceso flotante al chat privado en la portada */
+.chat-fab {
+  position: fixed;
+  z-index: 40;
+  right: clamp(0.9rem, 3vw, 1.8rem);
+  bottom: calc(clamp(1rem, 3vw, 1.8rem) + env(safe-area-inset-bottom, 0px));
   display: inline-flex;
-  min-height: 2.6rem;
+  min-height: 3.1rem;
   align-items: center;
-  gap: 0.4rem;
-  border: 1px solid var(--border-default);
+  gap: 0.5rem;
+  border: 1px solid var(--brand-forest-dark);
   border-radius: 999px;
-  padding-inline: 0.85rem;
-  background: var(--surface-card);
-  color: var(--text-primary);
-  font-size: 0.84rem;
-  font-weight: 700;
+  padding: 0.55rem 0.95rem 0.55rem 0.75rem;
+  background: var(--brand-forest);
+  color: var(--brand-cream);
+  box-shadow: 0 16px 34px -18px rgb(35 53 44 / 70%);
+  font-size: 0.86rem;
+  font-weight: 800;
   transition:
-    border-color 160ms ease-out,
     background-color 160ms ease-out,
+    box-shadow 160ms ease-out,
     transform 160ms ease-out;
+  animation: chat-fab-in 320ms cubic-bezier(0.22, 1, 0.36, 1) 480ms both;
 }
 
-.hero-shortcut:hover {
-  border-color: var(--action-primary);
-  background: var(--brand-sage);
-  transform: translateY(-1px);
+.chat-fab:hover {
+  background: var(--brand-forest-dark);
+  box-shadow: 0 20px 38px -16px rgb(35 53 44 / 80%);
+  transform: translateY(-2px);
 }
 
-.hero-shortcut-count {
+.chat-fab:focus-visible {
+  outline: 2px solid var(--brand-gold);
+  outline-offset: 3px;
+}
+
+.chat-fab > svg {
+  flex: none;
+}
+
+.chat-fab-count {
   display: grid;
-  min-width: 1.25rem;
-  height: 1.25rem;
-  padding-inline: 0.25rem;
+  min-width: 1.3rem;
+  height: 1.3rem;
+  padding-inline: 0.22rem;
   place-items: center;
   border-radius: 999px;
-  background: var(--action-primary);
-  color: var(--primary-foreground);
-  font-size: 0.66rem;
+  background: var(--brand-gold);
+  color: var(--brand-ink);
+  font-size: 0.68rem;
   font-weight: 800;
+}
+
+@keyframes chat-fab-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 30rem) {
+  .chat-fab {
+    width: 3.35rem;
+    min-height: 3.35rem;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .chat-fab-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .chat-fab-count {
+    position: absolute;
+    top: -0.28rem;
+    right: -0.2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-fab {
+    animation: none;
+  }
 }
 
 /* ------------------------------------------------------------------
@@ -602,18 +651,6 @@ h4 {
 .section-heading > div,
 .results-head > h2 {
   min-width: 0;
-}
-
-.section-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0 0 0.45rem;
-  color: var(--action-primary);
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
 
 .section-heading h2,
@@ -1035,7 +1072,7 @@ h4 {
 
 .home-cta h2 {
   max-inline-size: 30ch;
-  margin: 0.35rem 0 0.8rem;
+  margin: 0 0 0.8rem;
   color: var(--text-primary);
   font-size: clamp(1.45rem, 2.8vw, 2.25rem);
   font-weight: 800;
@@ -1548,6 +1585,7 @@ h4 {
   }
 
   .home-search .action {
+    grid-column: 1 / -1;
     height: 48px;
   }
 
@@ -1573,6 +1611,7 @@ h4 {
   }
 
   .home-search .action {
+    grid-column: auto;
     width: auto;
     padding-inline: 1.5rem;
   }

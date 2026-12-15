@@ -84,7 +84,6 @@ export default async function NotificationsPage({
     <div className="dash-stack notif-page">
       <header className="dash-page-head">
         <div>
-          <p className="section-kicker">Actividad</p>
           <h1>Notificaciones</h1>
           <p>
             Mensajes, visitas y avisos de tu cuenta en un solo lugar.
