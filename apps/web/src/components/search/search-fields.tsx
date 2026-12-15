@@ -3,6 +3,7 @@ import { Search } from "lucide-react";
 
 import { CurrencyInput } from "@/components/forms/currency-input";
 import { FieldSelect } from "@/components/forms/field-select";
+import { SearchBox } from "@/components/search/search-box";
 import { SectorInput } from "@/components/search/sector-input";
 import {
   first,
@@ -62,18 +63,32 @@ export function SearchFields({
       aria-label="Buscar viviendas en arriendo"
       className={full ? "filters-form" : "home-search"}
     >
-      {value("q") && <input type="hidden" name="q" value={value("q")} />}
+      {full && value("q") && (
+        <input type="hidden" name="q" value={value("q")} />
+      )}
       {!showOrder && value("orden") && (
         <input type="hidden" name="orden" value={value("orden")} />
       )}
-      <div className="search-field">
-        <label htmlFor={fieldId("sector")}>Barrio o sector</label>
-        <SectorInput
-          id={fieldId("sector")}
-          sectors={sectors}
-          defaultValue={value("sector").replace(/-/g, " ")}
-        />
-      </div>
+      {full ? (
+        <div className="search-field">
+          <label htmlFor={fieldId("sector")}>Barrio o sector</label>
+          <SectorInput
+            id={fieldId("sector")}
+            sectors={sectors}
+            defaultValue={value("sector").replace(/-/g, " ")}
+          />
+        </div>
+      ) : (
+        <div className="search-field search-field-query">
+          <label htmlFor={fieldId("q")}>Buscar por título o barrio</label>
+          <SearchBox
+            id={fieldId("q")}
+            variant="hero"
+            ariaLabel="Buscar por título o barrio"
+            placeholder="Título, barrio o sector"
+          />
+        </div>
+      )}
       <div className="search-field">
         <label htmlFor={fieldId("tipo")} id={fieldId("tipo") + "-label"}>
           Tipo de vivienda

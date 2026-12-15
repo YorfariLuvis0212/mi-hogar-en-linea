@@ -224,15 +224,15 @@
 }
 
 .admin-overview .admin-table th:first-child {
-  width: 50%;
+  width: 46%;
 }
 
 .admin-overview .admin-table th:nth-child(2) {
-  width: 20%;
+  width: 26%;
 }
 
 .admin-overview .admin-table th:last-child {
-  width: 30%;
+  width: 28%;
 }
 
 .admin-row-title,
@@ -401,6 +401,16 @@
   white-space: nowrap;
 }
 
+.admin-metric-change[data-direction="down"] {
+  color: var(--destructive);
+  background: color-mix(in oklab, var(--destructive) 12%, transparent);
+}
+
+.admin-metric-change[data-direction="flat"] {
+  color: var(--text-secondary);
+  background: var(--surface-muted);
+}
+
 .admin-analysis {
   display: grid;
   align-items: start;
@@ -410,6 +420,25 @@
 
 .admin-chart {
   padding: 0.35rem 0.85rem 0.65rem;
+}
+
+.admin-chart-plot {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: 0.4rem;
+}
+
+.admin-chart-axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding-bottom: 1.15rem;
+  color: var(--text-secondary);
+  font-size: 0.66rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
 }
 
 .admin-chart-grid {

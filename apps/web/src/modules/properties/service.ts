@@ -1,5 +1,6 @@
 import { prisma, Prisma } from "@mh/database";
 import { PROPERTY_TYPES, type PropertyTypeValue } from "@mh/contracts";
+import { foldText } from "@/lib/highlight";
 import { propertySearchTerms, type PropertySuggestion } from "./search-terms";
 
 /**
@@ -130,6 +131,8 @@ function buildWhere(filters: PropertySearchFilters): Prisma.PropertyWhereInput {
 
 function searchText(filters: PropertySearchFilters, terms: string[]) {
   const type = PROPERTY_TYPES.find((value) => filters.type === value);
+  const accents = "áéíóúüñÁÉÍÓÚÜÑ";
+  const plain = "aeiouunaeiouun";
   const scope = [
     Prisma.sql`p."moderationStatus" = 'APPROVED' AND p.availability = 'AVAILABLE' AND u.status = 'ACTIVE'`,
     excludeDemoOwners
@@ -146,11 +149,9 @@ function searchText(filters: PropertySearchFilters, terms: string[]) {
     filters.bathrooms ? Prisma.sql`p.bathrooms >= ${filters.bathrooms}` : null,
     filters.parking ? Prisma.sql`p."parkingSpaces" > 0` : null,
     filters.neighborhood
-      ? Prisma.sql`lower(p.neighborhood) = lower(${filters.neighborhood})`
+      ? Prisma.sql`lower(translate(p.neighborhood, ${accents}, ${plain})) = ${foldText(filters.neighborhood)}`
       : null,
   ].filter((part) => part !== null);
-  const accents = "áéíóúüñÁÉÍÓÚÜÑ";
-  const plain = "aeiouunaeiouun";
   const phrase = terms.join(" ");
   const lexemes = terms.map(
     (term) => Prisma.sql`strpos(searchable, ${term}) > 0`,
@@ -250,6 +251,12 @@ export async function searchProperties(
   const pageSize = Math.min(24, Math.max(1, filters.pageSize ?? 12));
   if (filters.q) return searchByText(filters, page, pageSize);
   const where = buildWhere(filters);
+  if (filters.neighborhood) {
+    // Prisma no compara sin tildes; se resuelven los nombres reales y se
+    // filtra por ellos para que «medano» encuentre «Médano».
+    const names = await matchingNeighborhoods(filters.neighborhood);
+    if (names.length) where.neighborhood = { in: names };
+  }
 
   const [rows, total] = await Promise.all([
     prisma.property.findMany({
@@ -297,6 +304,71 @@ export async function listNeighborhoods(limit = 20): Promise<string[]> {
     select: { neighborhood: true },
   });
   return rows.map((row) => row.neighborhood);
+}
+
+async function matchingNeighborhoods(value: string): Promise<string[]> {
+  const folded = foldText(value.trim());
+  if (!folded) return [];
+  const rows = await prisma.property.findMany({
+    where: PUBLIC_WHERE,
+    distinct: ["neighborhood"],
+    select: { neighborhood: true },
+  });
+  return rows
+    .filter((row) => foldText(row.neighborhood) === folded)
+    .map((row) => row.neighborhood);
+}
+
+export type NeighborhoodPrice = {
+  neighborhood: string;
+  median: number;
+  from: number;
+  count: number;
+};
+
+/**
+ * Precio mediano y mínimo por barrio con la oferta publicada. Es la lectura
+ * que la portada necesita: cuánto cuesta y desde cuánto, sin inventar series.
+ */
+export async function listNeighborhoodPrices(
+  limit = 5,
+): Promise<NeighborhoodPrice[]> {
+  const rows = await prisma.property.findMany({
+    where: PUBLIC_WHERE,
+    select: { neighborhood: true, price: true },
+  });
+  const groups = new Map<string, number[]>();
+  for (const row of rows) {
+    const price = Number(row.price);
+    if (!Number.isFinite(price)) continue;
+    const prices = groups.get(row.neighborhood) ?? [];
+    prices.push(price);
+    groups.set(row.neighborhood, prices);
+  }
+  return [...groups.entries()]
+    .map(([neighborhood, prices]) => {
+      prices.sort((a, b) => a - b);
+      const middle = Math.floor(prices.length / 2);
+      const median =
+        prices.length % 2 === 1
+          ? prices[middle]
+          : Math.round((prices[middle - 1] + prices[middle]) / 2);
+      return {
+        neighborhood,
+        median,
+        from: prices[0],
+        count: prices.length,
+      };
+    })
+    .sort(
+      (a, b) =>
+        a.median - b.median || a.neighborhood.localeCompare(b.neighborhood),
+    )
+    .slice(0, limit);
+}
+
+export function countPublicProperties(): Promise<number> {
+  return prisma.property.count({ where: PUBLIC_WHERE });
 }
 
 export type PropertyDetail = {

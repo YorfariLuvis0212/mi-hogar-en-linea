@@ -208,6 +208,151 @@ h4 {
   background: var(--brand-sage);
 }
 
+/* Buscador compartido: campo, estado de búsqueda y sugerencias */
+.search-box-shell {
+  position: relative;
+  min-width: 0;
+}
+
+.search-input {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-control);
+  background: var(--surface-card);
+  transition:
+    border-color 160ms var(--ease-soft),
+    box-shadow 160ms var(--ease-soft);
+}
+
+.search-input:hover {
+  border-color: color-mix(in oklab, var(--action-primary) 45%, var(--input));
+}
+
+.search-input:focus-within,
+.search-input[data-busy="true"] {
+  border-color: var(--action-primary);
+  box-shadow: 0 0 0 3px
+    color-mix(in oklab, var(--action-primary) 18%, transparent);
+}
+
+.search-input-icon {
+  flex: none;
+  margin-inline: 0.75rem 0.15rem;
+  color: var(--text-secondary);
+}
+
+.search-input:focus-within .search-input-icon,
+.search-input[data-busy="true"] .search-input-icon {
+  color: var(--action-primary);
+}
+
+.search-input input {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  padding: 0.25rem 0.35rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--display-face);
+  font-size: 0.98rem;
+  font-weight: 600;
+  outline: none;
+  cursor: text;
+}
+
+.search-input input::placeholder {
+  color: var(--text-secondary);
+}
+
+.search-input input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.search-input .search-clear {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
+  margin-right: 0.15rem;
+  place-items: center;
+  border-radius: calc(var(--radius-control) - 0.2rem);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease-out,
+    color 150ms ease-out;
+}
+
+.search-input .search-clear:hover {
+  color: var(--action-primary-hover);
+  background: var(--brand-sage);
+}
+
+.search-input .search-spinner {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  margin-inline: 0.2rem;
+  border: 2px solid color-mix(in oklab, var(--action-primary) 28%, transparent);
+  border-top-color: var(--action-primary);
+  border-radius: 50%;
+  animation: search-spin 700ms linear infinite;
+}
+
+@keyframes search-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .search-input .search-spinner {
+    animation: none;
+  }
+}
+
+.search-mark {
+  border-radius: 0.18rem;
+  padding-inline: 0.06em;
+  background: var(--brand-gold-soft);
+  color: var(--text-primary);
+  font-weight: 800;
+}
+
+.nav-search .search-box-shell {
+  flex: 1;
+  align-self: stretch;
+}
+
+.nav-search .search-input {
+  height: 100%;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.nav-search .search-input input {
+  height: 100%;
+  padding: 0 0.25rem 0 0.75rem;
+  font-size: 0.87rem;
+}
+
+.nav-search .search-input-icon {
+  display: none;
+}
+
+.nav-search .search-input .search-clear {
+  width: 2rem;
+  height: 2rem;
+  margin-right: 0;
+}
+
 .nav-actions {
   display: flex;
   align-items: center;
@@ -431,6 +576,18 @@ h4 {
   line-height: 1.65;
 }
 
+.hero-facts {
+  margin: 0.6rem 0 0;
+  color: #4f5e55;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.hero-facts strong {
+  color: var(--text-primary);
+  font-weight: 800;
+}
+
 /* ------------------------------------------------------------------
    Buscador
    ------------------------------------------------------------------ */
@@ -453,6 +610,27 @@ h4 {
   align-items: end;
 }
 
+.home-search .search-field-query {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.search-box-shell[data-variant="hero"] {
+  z-index: 2;
+}
+
+.search-box-shell[data-variant="hero"]:focus-within {
+  z-index: 8;
+}
+
+.search-box-shell[data-variant="hero"] .nav-search-popup {
+  max-height: min(20rem, 55vh);
+}
+
+.search-box-shell[data-variant="hero"] .nav-suggestion-copy {
+  font-size: 0.9rem;
+}
+
 .home-search label,
 .filters-form label {
   display: flex;
@@ -464,8 +642,10 @@ h4 {
   font-weight: 800;
 }
 
-.home-search :is(input, [data-slot="select-trigger"]),
-.filters-form :is(input, [data-slot="select-trigger"], textarea) {
+.home-search .search-field > :is(input, [data-slot="select-trigger"]),
+.filters-form
+  .search-field
+  > :is(input, [data-slot="select-trigger"], textarea) {
   width: 100%;
   min-width: 0;
   min-height: 48px;
@@ -482,13 +662,19 @@ h4 {
     box-shadow 0.25s var(--ease-soft);
 }
 
-.home-search :is(input, [data-slot="select-trigger"]):hover,
-.filters-form :is(input, [data-slot="select-trigger"], textarea):hover {
+.home-search .search-field > :is(input, [data-slot="select-trigger"]):hover,
+.filters-form
+  .search-field
+  > :is(input, [data-slot="select-trigger"], textarea):hover {
   background-color: #fdfaf3;
 }
 
-.home-search :is(input, [data-slot="select-trigger"]):focus-visible,
-.filters-form :is(input, [data-slot="select-trigger"], textarea):focus-visible {
+.home-search
+  .search-field
+  > :is(input, [data-slot="select-trigger"]):focus-visible,
+.filters-form
+  .search-field
+  > :is(input, [data-slot="select-trigger"], textarea):focus-visible {
   outline: 3px solid var(--action-primary);
   outline-offset: 2px;
 }
@@ -503,8 +689,8 @@ h4 {
   width: 100%;
 }
 
-.home-search input::placeholder,
-.filters-form input::placeholder,
+.home-search .search-field > input::placeholder,
+.filters-form .search-field > input::placeholder,
 .filters-form textarea::placeholder {
   color: var(--text-secondary);
   opacity: 1;
@@ -514,7 +700,7 @@ h4 {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.4rem 0.45rem;
   margin-top: 1rem;
   font-size: 0.8rem;
 }
@@ -528,15 +714,22 @@ h4 {
 .sectors a {
   display: inline-flex;
   align-items: center;
-  min-height: 32px;
-  padding-inline: 0.4rem;
-  color: var(--action-primary);
+  min-height: 2.75rem;
+  padding: 0.25rem 0.8rem;
+  border: 1px solid var(--border-default);
+  border-radius: 999px;
+  background: var(--surface-card);
+  color: var(--action-primary-hover);
   font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+  text-decoration: none;
+  transition:
+    border-color 150ms ease-out,
+    background-color 150ms ease-out;
 }
 
 .sectors a:hover {
+  border-color: var(--action-primary);
+  background: var(--surface-muted);
   color: var(--action-primary-hover);
 }
 
@@ -987,6 +1180,97 @@ h4 {
   color: var(--action-primary);
 }
 
+.section-note {
+  max-inline-size: 62ch;
+  margin: 0.25rem 0 0;
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+/* ------------------------------------------------------------------
+   Portada: precios por barrio
+   ------------------------------------------------------------------ */
+
+.home-prices {
+  padding-block: 0 var(--section-space);
+}
+
+.price-bars {
+  display: grid;
+  margin: 0.85rem 0 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-soft);
+  overflow: hidden;
+}
+
+.price-bars li + li {
+  border-top: 1px solid var(--border-default);
+}
+
+.price-bars a {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.75rem 0.95rem;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 150ms ease-out;
+}
+
+.price-bars a:hover {
+  background: var(--surface-muted);
+}
+
+.price-bar-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+}
+
+.price-bar-name {
+  font-size: 0.95rem;
+  font-weight: 750;
+}
+
+.price-bar-value {
+  font-size: 0.98rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.price-bar-value small {
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.price-bar-track {
+  display: block;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+.price-bar-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--action-primary);
+}
+
+.price-bar-foot {
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+}
+
 /* ------------------------------------------------------------------
    Portada: pasos
    ------------------------------------------------------------------ */
@@ -1033,6 +1317,15 @@ h4 {
   background: var(--brand-sage);
   color: var(--action-primary);
   transition: transform 0.35s var(--ease-spring);
+}
+
+.step-number {
+  color: color-mix(in oklab, var(--action-primary) 68%, var(--surface-card));
+  font-size: 1.6rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  line-height: 1;
 }
 
 .step-grid h3 {
@@ -1589,6 +1882,10 @@ h4 {
     height: 48px;
   }
 
+  .inventory-section .inventory {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .step-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1603,11 +1900,25 @@ h4 {
   }
 }
 
+@media (min-width: 48rem) {
+  .home-search {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .home-search .search-field-query {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (min-width: 60rem) {
   .home-search {
     grid-template-columns:
-      minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 0.9fr)
+      minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, 0.9fr)
       minmax(0, 0.8fr) auto;
+  }
+
+  .home-search .search-field-query {
+    grid-column: auto;
   }
 
   .home-search .action {
@@ -1675,7 +1986,7 @@ h4 {
 
 @media (min-width: 75rem) {
   .inventory-section .inventory {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 

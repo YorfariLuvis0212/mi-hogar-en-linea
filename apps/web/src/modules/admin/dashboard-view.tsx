@@ -126,10 +126,7 @@ export function AdminDashboardView({
             plataforma.
           </p>
         </div>
-        <nav
-          className="admin-period-control"
-          aria-label="Periodo de actividad"
-        >
+        <nav className="admin-period-control" aria-label="Periodo de actividad">
           {adminPeriods.map((period) => (
             <Link
               key={period}
@@ -154,28 +151,30 @@ export function AdminDashboardView({
           </div>
         </header>
         <div className="admin-attention-grid">
-          {priorities.map(({ id, label, count, href, icon: Icon, tone, hint }) => (
-            <Link
-              key={id}
-              href={href}
-              className="admin-attention-card"
-              data-tone={tone}
-            >
-              <span className="admin-attention-icon">
-                <Icon size={18} aria-hidden="true" />
-              </span>
-              <span className="admin-attention-copy">
-                <span className="admin-attention-label">{label}</span>
-                <strong>{number.format(count)}</strong>
-                <span className="admin-attention-meta">{hint}</span>
-              </span>
-              <ArrowRight
-                className="admin-attention-go"
-                size={16}
-                aria-hidden="true"
-              />
-            </Link>
-          ))}
+          {priorities.map(
+            ({ id, label, count, href, icon: Icon, tone, hint }) => (
+              <Link
+                key={id}
+                href={href}
+                className="admin-attention-card"
+                data-tone={tone}
+              >
+                <span className="admin-attention-icon">
+                  <Icon size={18} aria-hidden="true" />
+                </span>
+                <span className="admin-attention-copy">
+                  <span className="admin-attention-label">{label}</span>
+                  <strong>{number.format(count)}</strong>
+                  <span className="admin-attention-meta">{hint}</span>
+                </span>
+                <ArrowRight
+                  className="admin-attention-go"
+                  size={16}
+                  aria-hidden="true"
+                />
+              </Link>
+            ),
+          )}
         </div>
       </section>
 
@@ -283,8 +282,8 @@ export function AdminDashboardView({
             <dl className="admin-health-facts">
               <div>
                 <dt>
-                  <CheckCircle2 size={14} aria-hidden="true" /> Resueltos ({days}{" "}
-                  días)
+                  <CheckCircle2 size={14} aria-hidden="true" /> Resueltos (
+                  {days} días)
                 </dt>
                 <dd>{number.format(resolution.resolved)}</dd>
               </div>
@@ -386,10 +385,12 @@ export function AdminDashboardView({
       >
         <header className="admin-section-heading">
           <div>
-            <h2 id="admin-activity-section-title">Actividad de la plataforma</h2>
+            <h2 id="admin-activity-section-title">
+              Actividad de la plataforma
+            </h2>
             <p>
-              Altas, publicaciones, visitas y reportes de los últimos {days}{" "}
-              días.
+              Altas, publicaciones, visitas y reportes del{" "}
+              {analytics.range.from} al {analytics.range.to} ({days} días).
             </p>
           </div>
         </header>

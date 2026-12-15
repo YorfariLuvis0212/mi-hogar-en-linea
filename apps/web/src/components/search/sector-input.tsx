@@ -1,6 +1,9 @@
 "use client";
 
 import { Autocomplete } from "@base-ui/react/autocomplete";
+import { useState } from "react";
+
+import { foldText, highlightSegments } from "@/lib/highlight";
 
 export function SectorInput({
   id,
@@ -11,12 +14,18 @@ export function SectorInput({
   sectors: string[];
   defaultValue: string;
 }) {
+  const [query, setQuery] = useState(defaultValue);
+
   return (
     <Autocomplete.Root
       name="sector"
       items={sectors}
-      defaultValue={defaultValue}
+      value={query}
+      onValueChange={(value) => setQuery(value)}
       openOnInputClick
+      filter={(sector, input) =>
+        foldText(String(sector)).includes(foldText(input))
+      }
     >
       <Autocomplete.Input
         id={id}
@@ -34,10 +43,21 @@ export function SectorInput({
                   value={sector}
                   className="sector-option"
                 >
-                  {sector}
+                  {highlightSegments(sector, query).map((segment, index) =>
+                    segment.match ? (
+                      <mark className="search-mark" key={index}>
+                        {segment.text}
+                      </mark>
+                    ) : (
+                      <span key={index}>{segment.text}</span>
+                    ),
+                  )}
                 </Autocomplete.Item>
               )}
             </Autocomplete.List>
+            <Autocomplete.Empty>
+              <p className="sector-empty">Sin barrios con ese nombre.</p>
+            </Autocomplete.Empty>
           </Autocomplete.Popup>
         </Autocomplete.Positioner>
       </Autocomplete.Portal>

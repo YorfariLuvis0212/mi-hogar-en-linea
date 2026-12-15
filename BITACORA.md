@@ -1528,6 +1528,77 @@ jerarquía tipográfica no repita etiquetas sobre los títulos.
 - Siguen fuera de alcance el chat único por usuario y el indicador «escribiendo…» por
   las razones registradas en FRONT-009.
 
+### 2026-12-14 - FRONT-011 Buscador compartido, badge de revisión, lectura de gráficas y portada
+
+- Tipo: `fix`, `feat`.
+- Dominio: Frontend completo (`apps/web`): público, paneles y administración.
+- Responsable: Área D3 (frontend y experiencia).
+- Referencia: rama `feat/front-009-panel-notificaciones`, PR #8.
+- Estado: Integrado en el árbol de trabajo; validado localmente.
+
+#### Objetivo
+
+Corregir el fondo del badge «En revisión», completar la experiencia del buscador
+compartido (estado de búsqueda, botón X con foco, sugerencias resaltadas, debounce y
+búsqueda sin tildes), ajustar las gráficas para leer datos y mejorar la portada.
+
+#### Mediciones previas y resultado
+
+| Elemento | Antes | Después |
+| --- | --- | --- |
+| Badge «En revisión» en `/admin` | Columna de estado de 20 %: la celda quedaba en ~67 px y el chip de 75 px se desbordaba | Columnas 46/26/28: la celda útil mide 86 px a 912 px y 119 px a 1440; el chip cabe y el fondo cubre todo el texto |
+| Filtro de sector sin tildes | `medano` devolvía 0 y `cesar conto` devolvía 0 | `medano` devuelve 2 y `cesar conto` devuelve 3 (igual que con tilde); `SectorInput` filtra sin distinguir tildes |
+| Búsqueda de texto en portada | El hero solo ofrecía sector, tipo, precio y habitaciones | El hero incluye el buscador de texto compartido con sugerencias; enviado con Enter encuentra `medano` (2 resultados) |
+| Búsqueda en el navbar | Sin estado de espera ni resaltado de coincidencias | Borde activo, spinner con `aria-busy`, un solo request tras 250 ms de pausa (medido: 1 request al escribir «cesar conto»), X que borra y conserva el foco, coincidencias resaltadas sin distinguir tildes |
+| Gráfica del panel | Sin rango de fechas, escala ni comparación | Rango «Del 8 de dic – 14 de dic», delta con signo y flecha frente a los 7 días anteriores, eje con máximo y cero, tooltips con día y cifra |
+| Gráfica de administración | Variación sin dirección ni porcentaje, sin eje | Flechas y signo por dirección, porcentaje cuando hay periodo anterior, rango «desde/hasta» en el encabezado y eje con máximo/cero; la tabla de cifras por fecha se mantiene |
+| Portada | 5 destacados en 5 columnas (huérfana visual a 1440), sin lectura de precios, pasos sin numerar | 6 destacados en 3×2 / 2×3 / 1 columna, chips de sectores táctiles, bloque «Precio de arriendo por barrio» con mediana, precio mínimo y conteo, pasos numerados |
+
+#### Cambios realizados
+
+- `lib/highlight.ts` + pruebas: `foldText` y `highlightSegments` normalizan tildes y
+  mayúsculas y devuelven el texto en tramos marcados sobre la grafía original
+  (`medano` resalta «Médano»).
+- `components/search/search-box.tsx`: buscador cliente reutilizable (input con rol
+  combobox, popup de sugerencias, navegación con flechas, caché por consulta, debounce
+  de 250 ms con `AbortController`, botón X que devuelve el foco, `aria-busy` y spinner).
+  Lo usan `NavbarSearch` (catálogo y ficha) y el hero de `SearchFields` (`full=false`).
+- `components/search/sector-input.tsx`: filtro del autocomplete y resaltado sin tildes.
+- `modules/properties/service.ts`: comparación de barrio sin tildes en SQL
+  (`translate`) y en Prisma (nombres reales del barrio); `listNeighborhoodPrices`
+  calcula mediana y mínimo por barrio con la oferta pública; `countPublicProperties`.
+- `modules/dashboard/activity.ts` y `app/panel/page.tsx`: reporte de actividad con
+  rango de fechas, total del periodo anterior y tooltips por día.
+- `modules/admin/analytics.ts`, `analytics-view.tsx` y `dashboard-view.tsx`: rango del
+  periodo, variación con dirección y porcentaje, eje del gráfico y tooltips formateados.
+- `app/page.tsx` y `app/public.css`: buscador de texto en el hero, chips de sectores,
+  rejilla de 6 destacados sin huérfanas, sección de precios por barrio y numeración de
+  pasos; estilos del buscador compartido y del badge de administración.
+- `app/dashboard.css`: estilos de rango, delta, eje y gráfico de actividad del panel.
+- `app/admin.css`: columnas de la tabla de resumen (46/26/28), variación por dirección
+  y eje del gráfico de administración.
+
+#### Validación
+
+| Verificación | Resultado | Evidencia |
+| --- | --- | --- |
+| `pnpm lint` | PASS | Sin errores ni advertencias |
+| `pnpm typecheck` | PASS | `tsc --noEmit` sin errores |
+| `pnpm test:run` | PASS | 5 archivos, 22 pruebas (incluye `highlight.test.ts`) |
+| `pnpm build` | PASS | Build de producción con todas las rutas |
+| E2E de producción | PASS | 22/22 con fixture renovado; axe WCAG 2.2 AA sin violaciones |
+| Revisión visual | PASS | Portada, catálogo, panel y administración a 1440, 912 y 390; sin desbordamiento horizontal; badge «En revisión» contenido en su celda |
+| Buscador | PASS | Un request tras escribir sin pausa; sugerencias resaltadas; X borra y devuelve el foco; sector `medano` encuentra «Médano» |
+| Detector Impeccable | PASS | Sin hallazgos en `src/app`, `src/modules`, `src/components` y `src/lib` |
+
+#### Limitaciones
+
+- No existe historial de precios en el esquema: la portada muestra la mediana y el
+  precio mínimo actuales por barrio, no una serie temporal inventada.
+- La búsqueda sin tildes de barrio resuelve los nombres distintos de una consulta
+  exacta; para coincidencias parciales de barrio se usa la búsqueda de texto.
+- El chat único por usuario y el indicador «escribiendo…» siguen fuera de alcance.
+
 ## 5. Pendientes conocidos (sin registrar como terminados)
 
 

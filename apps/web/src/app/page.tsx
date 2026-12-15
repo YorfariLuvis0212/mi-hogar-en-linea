@@ -9,16 +9,21 @@ import {
 
 import { SearchFields } from "@/components/search/search-fields";
 import { InventoryState } from "@/components/feedback/inventory-state";
+import { formatCurrency } from "@/lib/format";
 import { JsonLd } from "@/lib/structured-data";
 import { absoluteUrl, siteDescription, siteName, siteUrl } from "@/lib/site";
 import { PublicCards } from "@/modules/properties/public-cards";
 import {
+  countPublicProperties,
   getFeaturedProperties,
+  listNeighborhoodPrices,
   listNeighborhoods,
 } from "@/modules/properties/service";
 import { getSession } from "@/modules/identity/session";
 import { loadInbox } from "@/modules/messaging/service";
 import { publicMetadata } from "@/lib/public-metadata";
+
+const number = new Intl.NumberFormat("es-CO");
 
 export const metadata = publicMetadata(
   "/",
@@ -86,11 +91,14 @@ const structuredData = [
 ];
 
 export default async function Home() {
-  const [items, sectors, session] = await Promise.all([
-    getFeaturedProperties(5).catch(() => null),
-    listNeighborhoods(5).catch(() => []),
+  const [items, sectors, prices, total, session] = await Promise.all([
+    getFeaturedProperties(6).catch(() => null),
+    listNeighborhoods().catch(() => []),
+    listNeighborhoodPrices(5).catch(() => []),
+    countPublicProperties().catch(() => null),
     getSession(),
   ]);
+  const priceMax = Math.max(1, ...prices.map((row) => row.median));
   const account =
     session?.user.status === "ACTIVE"
       ? await loadInbox(session.user.id, 1)
@@ -109,6 +117,19 @@ export default async function Home() {
               Busca por barrio y presupuesto. Habla directamente con quien
               publica.
             </p>
+            {total ? (
+              <p className="hero-facts">
+                <strong>{number.format(total)}</strong>{" "}
+                {total === 1 ? "vivienda publicada" : "viviendas publicadas"}
+                {sectors.length > 0 ? (
+                  <>
+                    {" "}
+                    en <strong>{number.format(sectors.length)}</strong>{" "}
+                    {sectors.length === 1 ? "barrio" : "barrios"}
+                  </>
+                ) : null}
+              </p>
+            ) : null}
           </div>
 
           <div className="search-box">
@@ -151,6 +172,56 @@ export default async function Home() {
         </p>
       </section>
 
+      {prices.length > 1 ? (
+        <section
+          className="public-wrap home-prices"
+          aria-labelledby="home-prices-title"
+        >
+          <div className="section-heading">
+            <div>
+              <h2 id="home-prices-title">Precio de arriendo por barrio</h2>
+              <p className="section-note">
+                Mediana de las viviendas publicadas hoy y precio más bajo del
+                barrio.
+              </p>
+            </div>
+            <Link className="text-link" href="/inmuebles">
+              Comparar en el catálogo <ArrowUpRight size={16} />
+            </Link>
+          </div>
+          <ul className="price-bars">
+            {prices.map((row) => (
+              <li key={row.neighborhood}>
+                <Link
+                  href={
+                    "/inmuebles?sector=" + encodeURIComponent(row.neighborhood)
+                  }
+                >
+                  <span className="price-bar-head">
+                    <span className="price-bar-name">{row.neighborhood}</span>
+                    <strong className="price-bar-value">
+                      {formatCurrency(row.median)}
+                      <small> / mes</small>
+                    </strong>
+                  </span>
+                  <span className="price-bar-track" aria-hidden="true">
+                    <i
+                      style={{
+                        width: `${Math.max(6, (row.median / priceMax) * 100)}%`,
+                      }}
+                    />
+                  </span>
+                  <span className="price-bar-foot">
+                    Desde {formatCurrency(row.from)} · {row.count}{" "}
+                    {row.count === 1 ? "vivienda" : "viviendas"}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       <section className="public-wrap home-steps">
         <div className="section-heading">
           <div>
@@ -161,13 +232,16 @@ export default async function Home() {
           </Link>
         </div>
         <ol className="step-grid">
-          {steps.map((step) => {
+          {steps.map((step, index) => {
             const Icon = step.icon;
             return (
               <li key={step.title}>
                 <div className="step-top">
                   <span className="step-icon">
                     <Icon size={21} aria-hidden="true" />
+                  </span>
+                  <span className="step-number" aria-hidden="true">
+                    {String(index + 1).padStart(2, "0")}
                   </span>
                 </div>
                 <h3>{step.title}</h3>
@@ -203,9 +277,7 @@ export default async function Home() {
           className="chat-fab"
           href="/panel/mensajes"
           aria-label={
-            newMessages > 0
-              ? `Mensajes, ${newMessages} sin leer`
-              : "Mensajes"
+            newMessages > 0 ? `Mensajes, ${newMessages} sin leer` : "Mensajes"
           }
           data-tip={
             newMessages > 0

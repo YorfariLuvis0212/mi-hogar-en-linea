@@ -2160,7 +2160,11 @@
 }
 
 .notif-row[data-unread] {
-  border-color: color-mix(in oklab, var(--action-primary) 35%, var(--border-default));
+  border-color: color-mix(
+    in oklab,
+    var(--action-primary) 35%,
+    var(--border-default)
+  );
   background: color-mix(in oklab, var(--brand-sage) 55%, var(--surface-card));
 }
 
@@ -2265,13 +2269,61 @@
   font-weight: 700;
 }
 
+.activity-range {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.55rem;
+  margin: 0;
+  padding: 0.1rem 0.85rem 0;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.activity-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  color: var(--text-secondary);
+  font-weight: 750;
+}
+
+.activity-delta[data-direction="up"] {
+  color: var(--action-primary-hover);
+}
+
+.activity-delta[data-direction="down"] {
+  color: var(--destructive);
+}
+
+.activity-plot {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: 0.35rem;
+  padding: 0.5rem 0.85rem 0 0.55rem;
+}
+
+.activity-scale {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding-bottom: 1.17rem;
+  color: var(--text-secondary);
+  font-size: 0.62rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
 .activity-chart {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   align-items: stretch;
   gap: 0.35rem;
   height: 8.5rem;
-  padding: 0.5rem 0.85rem 0;
+  padding: 0;
 }
 
 .activity-day {

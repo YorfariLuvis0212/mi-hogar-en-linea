@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import {
+  ArrowDownRightIcon,
   ArrowUpRightIcon,
   BellIcon,
   Building2Icon,
@@ -9,6 +10,7 @@ import {
   EyeIcon,
   HeartIcon,
   MessageSquareIcon,
+  MinusIcon,
   PlusIcon,
   SearchIcon,
   TrendingUpIcon,
@@ -37,6 +39,12 @@ import {
 export const metadata: Metadata = { title: "Resumen" };
 
 const number = new Intl.NumberFormat("es-CO");
+const dayFormatter = new Intl.DateTimeFormat("es-CO", {
+  day: "numeric",
+  month: "short",
+  timeZone: "America/Bogota",
+});
+const dayFromKey = (key: string) => new Date(`${key}T12:00:00-05:00`);
 
 const ownerQuickLinks = [
   {
@@ -64,7 +72,11 @@ const ownerQuickLinks = [
 const seekerQuickLinks = [
   { href: "/inmuebles", label: "Explorar el catálogo", icon: SearchIcon },
   { href: "/panel/favoritos", label: "Ver guardadas", icon: HeartIcon },
-  { href: "/panel/mensajes", label: "Revisar mensajes", icon: MessageSquareIcon },
+  {
+    href: "/panel/mensajes",
+    label: "Revisar mensajes",
+    icon: MessageSquareIcon,
+  },
   { href: "/panel?perfil=1", label: "Actualizar mi perfil", icon: UserIcon },
 ];
 
@@ -82,7 +94,7 @@ export default async function PanelPage() {
     favoriteCount,
     notifications,
     upcoming,
-    activity,
+    activityReport,
   ] = await Promise.all([
     getPanelProfile(userId),
     ownerPortfolioStats(userId),
@@ -101,14 +113,14 @@ export default async function PanelPage() {
   // Una cuenta que solo busca arriendo y no ha publicado ve el panel de quien
   // busca vivienda, no métricas de vendedor en cero.
   const isSeeker = profile.intent === "RENT" && !hasPortfolio;
+  const activity = activityReport.days;
   const activityMax = Math.max(
     1,
     ...activity.flatMap((day) => [day.messages, day.visits]),
   );
-  const activityTotal = activity.reduce(
-    (sum, day) => sum + day.messages + day.visits,
-    0,
-  );
+  const activityTotal = activityReport.total;
+  const activityDelta = activityTotal - activityReport.previousTotal;
+  const activityRange = `${dayFormatter.format(dayFromKey(activityReport.from))} – ${dayFormatter.format(dayFromKey(activityReport.to))}`;
   // El gráfico se apoya en el tooltip para dar cifras exactas; quien navega
   // sin puntero (o con lector de pantalla) las recibe en la descripción.
   const activitySummary = activity
@@ -338,34 +350,60 @@ export default async function PanelPage() {
               {activityTotal} {activityTotal === 1 ? "evento" : "eventos"}
             </span>
           </header>
-          <div
-            className="activity-chart"
-            role="img"
-            aria-label={`Mensajes y visitas recibidas por día. ${activitySummary}`}
-          >
-            {activity.map((day) => (
-              <div key={day.date} className="activity-day">
-                <div className="activity-bars">
-                  <span
-                    className="activity-bar"
-                    data-kind="messages"
-                    style={{
-                      height: `${day.messages ? Math.max(8, (day.messages / activityMax) * 100) : 2}%`,
-                    }}
-                    data-tip={`${day.messages} mensajes`}
-                  />
-                  <span
-                    className="activity-bar"
-                    data-kind="visits"
-                    style={{
-                      height: `${day.visits ? Math.max(8, (day.visits / activityMax) * 100) : 2}%`,
-                    }}
-                    data-tip={`${day.visits} visitas`}
-                  />
+          <p className="activity-range">
+            Del {activityRange}
+            <span
+              className="activity-delta"
+              data-direction={
+                activityDelta > 0 ? "up" : activityDelta < 0 ? "down" : "flat"
+              }
+            >
+              {activityDelta === 0 ? (
+                <MinusIcon size={13} aria-hidden="true" />
+              ) : activityDelta > 0 ? (
+                <ArrowUpRightIcon size={13} aria-hidden="true" />
+              ) : (
+                <ArrowDownRightIcon size={13} aria-hidden="true" />
+              )}
+              {activityDelta === 0
+                ? "Igual que los 7 días anteriores"
+                : `${activityDelta > 0 ? "+" : "−"}${Math.abs(activityDelta)} frente a los 7 días anteriores`}
+            </span>
+          </p>
+          <div className="activity-plot">
+            <div className="activity-scale" aria-hidden="true">
+              <span>{activityMax}</span>
+              <span>0</span>
+            </div>
+            <div
+              className="activity-chart"
+              role="img"
+              aria-label={`Mensajes y visitas recibidas del ${activityRange}. ${activitySummary}`}
+            >
+              {activity.map((day) => (
+                <div key={day.date} className="activity-day">
+                  <div className="activity-bars">
+                    <span
+                      className="activity-bar"
+                      data-kind="messages"
+                      style={{
+                        height: `${day.messages ? Math.max(8, (day.messages / activityMax) * 100) : 2}%`,
+                      }}
+                      data-tip={`${day.label}: ${day.messages} ${day.messages === 1 ? "mensaje" : "mensajes"}`}
+                    />
+                    <span
+                      className="activity-bar"
+                      data-kind="visits"
+                      style={{
+                        height: `${day.visits ? Math.max(8, (day.visits / activityMax) * 100) : 2}%`,
+                      }}
+                      data-tip={`${day.label}: ${day.visits} ${day.visits === 1 ? "visita" : "visitas"}`}
+                    />
+                  </div>
+                  <span className="activity-day-label">{day.label}</span>
                 </div>
-                <span className="activity-day-label">{day.label}</span>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
           <div className="activity-legend">
             <span data-kind="messages">
