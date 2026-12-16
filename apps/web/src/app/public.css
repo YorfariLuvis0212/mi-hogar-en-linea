@@ -624,7 +624,7 @@ h4 {
 }
 
 .search-box-shell[data-variant="hero"] .nav-search-popup {
-  max-height: min(20rem, 55vh);
+  max-height: min(22rem, 55vh);
 }
 
 .search-box-shell[data-variant="hero"] .nav-suggestion-copy {
@@ -2356,8 +2356,26 @@ h4 {
   color: var(--action-primary);
 }
 
+.nav-suggestion-thumb {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: var(--surface-muted);
+  color: var(--text-secondary);
+}
+
+.nav-suggestion-thumb img {
+  object-fit: cover;
+}
+
 .nav-suggestion-copy {
   display: grid;
+  flex: 1 1 auto;
   min-width: 0;
   gap: 0.1rem;
   font-size: 0.85rem;

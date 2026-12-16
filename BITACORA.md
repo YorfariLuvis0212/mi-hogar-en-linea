@@ -1599,6 +1599,69 @@ búsqueda sin tildes), ajustar las gráficas para leer datos y mejorar la portad
   exacta; para coincidencias parciales de barrio se usa la búsqueda de texto.
 - El chat único por usuario y el indicador «escribiendo…» siguen fuera de alcance.
 
+### 2026-12-15 - FRONT-012 Portada de la vivienda en las sugerencias del buscador
+
+- Tipo: `feat`.
+- Dominio: Frontend completo (`apps/web`): buscador compartido de portada y catálogo.
+- Responsable: Área D3 (frontend y experiencia).
+- Referencia: rama `feat/front-009-panel-notificaciones`, PR #8.
+- Estado: Integrado en el árbol de trabajo; validado localmente.
+
+#### Objetivo
+
+Al escribir en el buscador, las sugerencias mostraban solo título, barrio y precio.
+Reconocer una vivienda por su foto es más rápido que leer el título, así que cada
+sugerencia incorpora la portada que ya usa la tarjeta del catálogo.
+
+#### Mediciones
+
+| Elemento | Antes | Después |
+| --- | --- | --- |
+| Sugerencias con foto | 0 de 5 | 5 de 5; la miniatura mide 44 px y la imagen se sirve a 44 px (`sizes="44px"`) |
+| Alto del popup en la portada a 390 px | 318 px útiles para 324 px de contenido: la última fila quedaba cortada | `max-height` del hero a `min(22rem, 55vh)`: 324 px útiles para 324 px de contenido, sin recorte |
+| Popup en el navbar a 390 px | 322 px útiles | 322 px útiles; las cinco filas caben |
+| Desbordamiento horizontal | — | Ninguno a 1440, 912 y 390 |
+| Plan de la consulta de sugerencias | — | `EXPLAIN ANALYZE`: `SubPlan` con `loops=5` (una por sugerencia) e `Index Scan` sobre `property_media_propertyId_position_idx`; ejecución 0,14 ms con 31 viviendas |
+
+#### Cambios realizados
+
+- `modules/properties/service.ts`: la consulta de sugerencias resuelve la portada con
+  una subconsulta sobre `property_media` ordenada por `position`, en la proyección
+  final. Medido con `EXPLAIN ANALYZE`: la subconsulta se ejecuta 5 veces, una por
+  fila devuelta, tanto en la proyección como dentro del CTE (PostgreSQL lo inlinea);
+  se deja en la proyección para no depender de ese inline y no propagar la columna
+  por `inventory` y `matches`.
+- `modules/properties/search-terms.ts`: `PropertySuggestion` añade `coverUrl`.
+- `components/search/search-box.tsx`: cada opción muestra una miniatura de 44 px con
+  `next/image`; pasa por `verifiedPhoto`, así que solo se pinta una imagen autorizada
+  y, si no hay foto o falla la carga, aparece un icono de casa sobre fondo neutro. La
+  miniatura es decorativa (`aria-hidden`, `alt=""`) porque el título ya nombra la
+  vivienda.
+- `app/public.css`: estilos de `.nav-suggestion-thumb` (44 px, esquinas redondeadas,
+  `object-fit: cover`), `.nav-suggestion-copy` con `flex: 1 1 auto` para que el texto
+  ocupe el espacio libre y el alto del popup del hero a `22rem`.
+
+#### Validación
+
+| Verificación | Resultado | Evidencia |
+| --- | --- | --- |
+| `pnpm lint` | PASS | Sin errores ni advertencias |
+| `pnpm typecheck` | PASS | `tsc --noEmit` sin errores |
+| `pnpm test:run` | PASS | 5 archivos, 22 pruebas |
+| `pnpm build` | PASS | Build de producción |
+| E2E de producción | PASS | 22/22 con fixture renovado |
+| axe con el popup abierto | PASS | 0 violaciones |
+| Teclado | PASS | Flechas recorren las cinco sugerencias con la foto a la vista |
+| Revisión visual | PASS | Portada y catálogo a 1440, 912 y 390; cinco filas visibles sin recorte |
+
+#### Limitaciones
+
+- Solo se muestra la portada: la galería completa pertenece a la ficha.
+- Las fotos cargadas por el anunciante viajan como data URL y no pasan por el
+  optimizador; para eso existe el límite de 2,5 MB de `verifiedPhoto`.
+- La miniatura se resuelve con la misma URL que la tarjeta, no con un derivado de
+  menor tamaño guardado en la base.
+
 ## 5. Pendientes conocidos (sin registrar como terminados)
 
 

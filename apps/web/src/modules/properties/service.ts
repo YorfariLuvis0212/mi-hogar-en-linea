@@ -189,9 +189,17 @@ export async function suggestProperties(query: string) {
   const terms = propertySearchTerms(query);
   if (terms.join("").length < 2) return [];
   const search = searchText({}, terms);
+  // La portada se resuelve en la proyección final. Medido con EXPLAIN ANALYZE:
+  // el plan ejecuta la subconsulta 5 veces, una por fila devuelta, tanto aquí
+  // como dentro del CTE (PostgreSQL lo inlinea). Se deja en la proyección para
+  // no depender de que el CTE se inlinee y no propagar la columna.
   return prisma.$queryRaw<Omit<PropertySuggestion, "href">[]>`
     ${search}
-    SELECT id, title, neighborhood, price::text FROM matches
+    SELECT id, title, neighborhood, price::text,
+      (SELECT pm.url FROM property_media pm
+        WHERE pm."propertyId" = matches.id
+        ORDER BY pm.position ASC LIMIT 1) AS "coverUrl"
+    FROM matches
     ORDER BY ${relevantSearchOrder} LIMIT 5
   `;
 }

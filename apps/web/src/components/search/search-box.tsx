@@ -1,11 +1,13 @@
 "use client";
 
-import { ArrowUpRight, Search, X } from "lucide-react";
+import { ArrowUpRight, House, Search, X } from "lucide-react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 
 import { formatCurrency } from "@/lib/format";
 import { highlightSegments } from "@/lib/highlight";
+import { verifiedPhoto } from "@/lib/verified-media";
 import type { PropertySuggestion } from "@/modules/properties/search-terms";
 
 type SuggestionResult = {
@@ -211,46 +213,56 @@ export function SearchBox({
           </p>
           {items.length ? (
             <ul id={listId} role="listbox" aria-label="Viviendas sugeridas">
-              {items.map((item, index) => (
-                <li
-                  key={item.id}
-                  id={listId + "-" + index}
-                  role="option"
-                  aria-selected={index === active}
-                  onMouseMove={() => setActive(index)}
-                  onMouseDown={(event) => event.preventDefault()}
-                  onClick={() => go(item.href)}
-                >
-                  <span className="nav-suggestion-copy">
-                    <strong>
-                      {highlightSegments(item.title, term).map(
-                        (segment, part) =>
-                          segment.match ? (
-                            <mark className="search-mark" key={part}>
-                              {segment.text}
-                            </mark>
-                          ) : (
-                            <span key={part}>{segment.text}</span>
-                          ),
+              {items.map((item, index) => {
+                const photo = verifiedPhoto(item.coverUrl);
+                return (
+                  <li
+                    key={item.id}
+                    id={listId + "-" + index}
+                    role="option"
+                    aria-selected={index === active}
+                    onMouseMove={() => setActive(index)}
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => go(item.href)}
+                  >
+                    <span className="nav-suggestion-thumb" aria-hidden="true">
+                      {photo ? (
+                        <Image src={photo.src} alt="" fill sizes="44px" />
+                      ) : (
+                        <House size={16} />
                       )}
-                    </strong>
-                    <span>
-                      {highlightSegments(item.neighborhood, term).map(
-                        (segment, part) =>
-                          segment.match ? (
-                            <mark className="search-mark" key={part}>
-                              {segment.text}
-                            </mark>
-                          ) : (
-                            <span key={part}>{segment.text}</span>
-                          ),
-                      )}{" "}
-                      · {formatCurrency(item.price)} / mes
                     </span>
-                  </span>
-                  <ArrowUpRight size={15} aria-hidden="true" />
-                </li>
-              ))}
+                    <span className="nav-suggestion-copy">
+                      <strong>
+                        {highlightSegments(item.title, term).map(
+                          (segment, part) =>
+                            segment.match ? (
+                              <mark className="search-mark" key={part}>
+                                {segment.text}
+                              </mark>
+                            ) : (
+                              <span key={part}>{segment.text}</span>
+                            ),
+                        )}
+                      </strong>
+                      <span>
+                        {highlightSegments(item.neighborhood, term).map(
+                          (segment, part) =>
+                            segment.match ? (
+                              <mark className="search-mark" key={part}>
+                                {segment.text}
+                              </mark>
+                            ) : (
+                              <span key={part}>{segment.text}</span>
+                            ),
+                        )}{" "}
+                        · {formatCurrency(item.price)} / mes
+                      </span>
+                    </span>
+                    <ArrowUpRight size={15} aria-hidden="true" />
+                  </li>
+                );
+              })}
             </ul>
           ) : null}
         </div>
