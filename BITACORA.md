@@ -1747,6 +1747,72 @@ permitía marcar el sector sobre un mapa.
 - La ficha enlaza a Google Maps en una pestaña nueva; no incrusta un mapa para no
   cargar teselas de terceros en cada visita.
 
+### 2026-12-17 - FRONT-015 Pulido del perfil público del anunciante: paginación, jerarquía y salida de error
+
+#### Objetivo
+
+Cerrar los hallazgos de la revisión UX/UI de `/anunciantes/[id]`: la nota «Mostramos
+las 12 publicaciones más recientes» dejaba sin salida al resto de viviendas, el
+encabezado competía en jerarquía con la sección y el avatar repetía el nombre del
+anunciante en lectores de pantalla. También faltaba un estado de error propio y una
+salida clara cuando el perfil no existe.
+
+#### Mediciones
+
+| Elemento                                             | Antes                                                                                         | Después                                                                                              |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Viviendas visibles (Pacífico / María Córdoba)        | 12 de 16 y 12 de 14, sin forma de ver el resto                                                | 12 + 4 y 12 + 2 con `?pagina=2` y ancla `#viviendas`; fixture E2E 12 + 1                             |
+| Jerarquía tipográfica (1440 / 390 px)                | h1 32 px; h2 28,8 / 21,6 px                                                                   | h1 32 / 23,2 px; h2 24 / 19,5 px                                                                     |
+| Avatar del perfil                                    | `role=img` con etiqueta «Avatar de Inmobiliaria Pacífico» que repetía el h1                   | Decorativo (`aria-hidden=true`, sin etiqueta)                                                        |
+| Bloque de identidad                                  | Nombre, bio y stats sueltos sobre el fondo a 1397 px; stat «Viviendas en arriendo» redundante | Tarjeta con borde, radio y padding; datos solo con «Razón social»; total en el h2 «16 viviendas en arriendo» |
+| Anunciante inexistente                               | 404 genérico «No encontramos esta página»                                                     | 404 con «Anunciante no disponible», «Explorar viviendas» e «Ir al inicio»                            |
+| `?pagina=` inválido, repetido, vacío o fuera de rango | No existía                                                                                    | 307 a la URL canónica o a la última página; `?pagina=2` responde 200                                 |
+| Peor caso (nombre, razón social y bio con URL larga) | Sin cobertura                                                                                 | 0 px de desbordamiento horizontal a 1440, 390 y 320 px                                               |
+| axe y consola en el perfil                           | -                                                                                             | 0 violaciones (página 1 y 2); sin errores de consola                                                 |
+
+#### Cambios realizados
+
+- `modules/properties/service.ts`: `getAdvertiserProfile(id, page)` pagina de 12 en 12
+  (`ADVERTISER_PAGE_SIZE`), devuelve `page` y `pageCount` y conserva el orden por fecha
+  de publicación y las mismas reglas de visibilidad y privacidad.
+- `app/anunciantes/[id]/page.tsx`: valida `pagina` con el mismo criterio que el catálogo,
+  redirige con 307 a la URL canónica cuando no aplica y carga perfil y sesión en
+  paralelo. Sustituye la nota de truncado por `Pagination` con ancla `#viviendas`,
+  elimina el stat redundante, titula la sección con el total («16 viviendas en
+  arriendo»), usa avatar decorativo y `PublicCards eagerFirst`. Los metadatos de la
+  página 2 incluyen su propio título y canonical.
+- `app/experience.css`: tarjeta de identidad sobre `surface-card`, badges, metadatos
+  con iconos, bio con `overflow-wrap: anywhere`, fila de razón social, escala del h2
+  de sección y separación de la paginación.
+- `app/anunciantes/[id]/not-found.tsx` y `error.tsx`: estados propios del segmento con
+  acciones claras («Explorar viviendas», «Ir al inicio», «Volver a intentar»).
+- `prisma/seed-e2e.ts` y `e2e/public.spec.ts`: el fixture suma 12 publicaciones para
+  superar la página de 12; la prueba pública recorre paginación, página fuera de
+  rango, parámetro inválido, 404 y enlace de salida al catálogo.
+- Se descartó añadir `loading.tsx`: con el header que espera la sesión no se muestra
+  en navegación cliente y, al iniciar el streaming, convierte el 404 y los 307 en
+  respuestas 200 con `noindex`/meta refresh. Se midió antes de retirarlo y se
+  conservaron los códigos HTTP reales.
+
+#### Validación
+
+| Verificación      | Resultado | Evidencia                                                               |
+| ----------------- | --------- | ----------------------------------------------------------------------- |
+| `pnpm lint`       | PASS      | Sin errores ni advertencias                                             |
+| `pnpm typecheck`  | PASS      | `tsc --noEmit` sin errores                                              |
+| `pnpm test:run`   | PASS      | 6 archivos, 26 pruebas                                                  |
+| `pnpm build`      | PASS      | Build de producción                                                     |
+| E2E de producción | PASS      | 24/24 con fixture renovado                                              |
+| axe WCAG 2.2 AA   | PASS      | Perfil y página 2 sin violaciones; 0 errores de consola en la auditoría |
+| Revisión visual   | PASS      | 1440, 912 y 390; peor caso a 390 y 320 sin desbordamiento                |
+
+#### Decisiones y limitaciones
+
+- Se actualiza D-133: el perfil pagina sus viviendas activas de 12 en 12 con `?pagina=`
+  y responde 404 real cuando el anunciante no existe o no tiene oferta visible.
+- El perfil sigue sin exponer teléfono, correo, NIT ni dirección comercial; la
+  ubicación pública es solo ciudad/barrio.
+
 ## 5. Pendientes conocidos (sin registrar como terminados)
 
 

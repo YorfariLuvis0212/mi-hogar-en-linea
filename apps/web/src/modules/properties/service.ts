@@ -417,16 +417,23 @@ export type AdvertiserProfile = {
   advertiser: PublicAdvertiser;
   listings: PropertyListItem[];
   total: number;
+  page: number;
+  pageCount: number;
 };
+
+/** Tamaño de página del perfil público; coincide con el del catálogo. */
+export const ADVERTISER_PAGE_SIZE = 12;
 
 /**
  * Perfil público de quien publica. No expone teléfono, correo, NIT ni la
  * dirección comercial: solo lo que ya describe al anunciante (nombre, tipo de
- * cuenta, verificación, presentación y ciudad/barrio) y sus viviendas activas.
- * Si no tiene publicaciones visibles, el perfil no existe para el público.
+ * cuenta, verificación, presentación y ciudad/barrio) y sus viviendas activas,
+ * de 12 en 12. Si no tiene publicaciones visibles, el perfil no existe para el
+ * público.
  */
 export async function getAdvertiserProfile(
   id: string,
+  page = 1,
 ): Promise<AdvertiserProfile | null> {
   const user = await prisma.user.findFirst({
     where: { id, status: "ACTIVE", ...demoOwnerFilter },
@@ -446,16 +453,18 @@ export async function getAdvertiserProfile(
   if (!user) return null;
 
   const where = { ...PUBLIC_WHERE, ownerId: id };
+  const currentPage = Math.max(1, Math.floor(page) || 1);
   const [rows, total] = await Promise.all([
     prisma.property.findMany({
       where,
       include: LIST_INCLUDE,
       orderBy: [{ publishedAt: "desc" }, { id: "asc" }],
-      take: 12,
+      skip: (currentPage - 1) * ADVERTISER_PAGE_SIZE,
+      take: ADVERTISER_PAGE_SIZE,
     }),
     prisma.property.count({ where }),
   ]);
-  if (!rows.length) return null;
+  if (!total) return null;
 
   return {
     advertiser: {
@@ -472,6 +481,8 @@ export async function getAdvertiserProfile(
     },
     listings: rows.map(toListItem),
     total,
+    page: currentPage,
+    pageCount: Math.max(1, Math.ceil(total / ADVERTISER_PAGE_SIZE)),
   };
 }
 
