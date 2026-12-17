@@ -41,8 +41,9 @@ Implementado y verificado:
 - Catálogo: portada, listado con filtros, paginación y ficha con galería en mosaico y
   lightbox.
 - Experiencia pública: buscador único por vista (hero en la portada; navbar limitado en
-  catálogo y ficha) y menú móvil con identidad, grupos, estado activo y CTA de
-  publicación.
+  catálogo y ficha), menú móvil con identidad, grupos, estado activo y CTA de
+  publicación, perfil público del anunciante en `/anunciantes/[id]` con sus viviendas
+  activas y enlace al sector aproximado en un mapa desde la ficha.
 - Mensajería interna privada entre participantes, con bandeja dividida (lista y
   conversación en la misma vista).
 - Visitas: solicitud y respuesta (aceptar, rechazar, cancelar, completar), con el
@@ -320,3 +321,4 @@ ruta y primeras tareas en [docs/team/roles.md](./docs/team/roles.md).
 | D-130 | El despliegue continuo corre tras `CI` en verde en `main`, omite el despliegue si faltan secretos de Vercel y documenta configuración, migraciones y rollback en `docs/architecture/deploy.md`. |
 | D-131 | El catálogo excluye a los propietarios `@demo.mihogar.co` en producción salvo que se arranque con `MH_SHOW_DEMO=1`, un interruptor solo para revisión visual local que nunca debe definirse en un despliegue real. El seed suma 26 viviendas de vitrina para probar densidad y paginación. |
 | D-132 | Las notificaciones son por usuario y se consultan en `/panel/notificaciones`; la campanita con contador vive en la cabecera pública, en la topbar de panel y administración y en los menús de cuenta. El panel resume vistas reales (`Property.viewsCount`), actividad de 7 días y estado de las publicaciones; el listado de inmuebles se pagina y filtra en el servidor. El chat fija el alto del compositor para no mover el hilo y muestra una tarjeta del inmueble con portada y precio. Los modales se presentan como hoja inferior hasta 40 rem y el perfil se organiza en pestañas; una inmobiliaria no elige «Buscar arriendo». El indicador «escribiendo…» y un chat único por usuario quedan fuera hasta que exista tiempo real y un cambio de esquema. |
+| D-133 | El anunciante tiene perfil público en `/anunciantes/[id]` (nombre, tipo, verificación, presentación, ciudad/barrio, antigüedad y viviendas activas; sin contacto ni dirección) y solo existe si tiene oferta visible. La ubicación se marca con Leaflet + OpenStreetMap en el formulario (sin clave) y la ficha abre el sector en Google Maps redondeando a tres decimales (~110 m); `addressLine` sigue siendo privada y nada se publica sin coordenadas marcadas. |

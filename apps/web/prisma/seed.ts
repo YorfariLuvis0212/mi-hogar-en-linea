@@ -685,6 +685,42 @@ async function seedUser(user: DemoUser) {
   });
 }
 
+/**
+ * Referencias aproximadas de los barrios del seed. El pin es una guía del
+ * sector: la dirección exacta sigue viviendo en `addressLine`, que no se
+ * publica.
+ */
+const neighborhoodPoints: Record<string, [number, number]> = {
+  Centro: [5.6947, -76.6581],
+  Kennedy: [5.7065, -76.6528],
+  Cabí: [5.6889, -76.661],
+  "Villa Nueva": [5.7002, -76.654],
+  Rincón: [5.693, -76.665],
+  "La Yesquita": [5.6975, -76.6605],
+  "César Conto": [5.702, -76.656],
+  "La Libertad": [5.6905, -76.6555],
+  "El Poblado": [5.686, -76.664],
+  "Cristo Rey": [5.6955, -76.6645],
+  "El Jardín": [5.699, -76.662],
+  "Las Américas": [5.7045, -76.66],
+  Miraflores: [5.708, -76.657],
+  "Zona Norte": [5.711, -76.653],
+  "San Francisco": [5.696, -76.6628],
+  "Santa Ana": [5.6985, -76.657],
+  "La Esperanza": [5.7015, -76.6505],
+  Médano: [5.6895, -76.657],
+  Claret: [5.6965, -76.6635],
+};
+
+/** Pin determinista dentro del barrio para que las viviendas no se solapen. */
+function demoPoint(neighborhood: string, index: number) {
+  const [lat, lng] = neighborhoodPoints[neighborhood] ?? [5.6947, -76.6581];
+  return {
+    latitude: Number((lat + ((index % 5) - 2) * 0.0011).toFixed(6)),
+    longitude: Number((lng + ((index % 7) - 3) * 0.0013).toFixed(6)),
+  };
+}
+
 async function main() {
   if (process.env.NODE_ENV === "production") {
     throw new Error("El seed no puede ejecutarse en producción.");
@@ -733,6 +769,7 @@ async function main() {
   for (const [email, list] of Object.entries(propertiesByOwner)) {
     const owner = await prisma.user.findUniqueOrThrow({ where: { email } });
     for (const [index, item] of list.entries()) {
+      const point = demoPoint(item.neighborhood, index);
       await prisma.property.create({
         data: {
           ownerId: owner.id,
@@ -747,6 +784,8 @@ async function main() {
           city: "Quibdó",
           neighborhood: item.neighborhood,
           addressLine: item.addressLine,
+          latitude: point.latitude,
+          longitude: point.longitude,
           moderationStatus: item.moderationStatus ?? "APPROVED",
           availability: item.availability ?? "AVAILABLE",
           publishedAt: item.moderationStatus === "APPROVED" ? at(-20) : null,

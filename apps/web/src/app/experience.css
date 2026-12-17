@@ -1037,6 +1037,75 @@
   font-weight: 800;
 }
 
+a.owner {
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 150ms ease-out;
+}
+
+a.owner:hover {
+  border-color: var(--action-primary);
+}
+
+a.owner:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.owner-arrow {
+  flex: none;
+  margin-left: auto;
+  color: var(--action-primary);
+}
+
+.detail-map {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 0.5rem;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-control);
+  padding: 0.55rem 0.65rem;
+  color: inherit;
+  text-decoration: none;
+  transition:
+    background-color 150ms ease-out,
+    border-color 150ms ease-out;
+}
+
+.detail-map:hover {
+  border-color: var(--action-primary);
+  background: var(--surface-muted);
+}
+
+.detail-map > svg:first-child {
+  flex: none;
+  color: var(--action-primary);
+}
+
+.detail-map > span {
+  min-width: 0;
+}
+
+.detail-map strong {
+  display: block;
+  font-size: 0.86rem;
+  font-weight: 750;
+}
+
+.detail-map small {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  line-height: 1.35;
+}
+
+.detail-map > svg:last-child {
+  flex: none;
+  margin-left: auto;
+  color: var(--text-secondary);
+}
+
 .detail-contact .button-row {
   gap: 0.4rem;
 }
@@ -1276,4 +1345,98 @@
     aspect-ratio: auto;
     scroll-snap-align: none;
   }
+}
+
+/* ------------------------------------------------------------------
+   Perfil público del anunciante
+   ------------------------------------------------------------------ */
+
+.advertiser-page {
+  padding-block: clamp(1.1rem, 2vw, 1.8rem) var(--section-space);
+}
+
+.advertiser-head {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.8rem, 1.6vw, 1.1rem);
+  margin-top: 0.85rem;
+}
+
+.advertiser-id {
+  min-width: 0;
+}
+
+.advertiser-id h1 {
+  margin: 0;
+  font-size: clamp(1.45rem, 1.15rem + 1.1vw, 2rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+
+.advertiser-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.4rem 0 0;
+}
+
+.advertiser-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-pill);
+  padding: 0.18rem 0.6rem;
+  background: var(--surface-card);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 750;
+}
+
+.advertiser-verified {
+  border-color: color-mix(in oklab, var(--action-primary) 35%, transparent);
+  background: var(--brand-sage);
+  color: var(--action-primary-hover);
+}
+
+.advertiser-meta {
+  margin: 0.4rem 0 0;
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+}
+
+.advertiser-bio {
+  max-inline-size: 66ch;
+  margin: 1.1rem 0 0;
+  line-height: 1.6;
+}
+
+.advertiser-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(1rem, 3vw, 2.2rem);
+  margin: 1.1rem 0 0;
+  border-block: 1px solid var(--border-default);
+  padding-block: 0.8rem;
+}
+
+.advertiser-stats dt {
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  font-weight: 750;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.advertiser-stats dd {
+  margin: 0.15rem 0 0;
+  font-size: 1.02rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.advertiser-listings {
+  margin-top: clamp(1.3rem, 2.2vw, 2rem);
 }

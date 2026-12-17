@@ -877,8 +877,7 @@ h4 {
 
 .inventory-section .listing .property-photo {
   width: 100%;
-  max-height: 7.1rem;
-  aspect-ratio: 2 / 1;
+  aspect-ratio: 16 / 10;
 }
 
 .inventory-section .listing-body {
@@ -1186,89 +1185,6 @@ h4 {
   color: var(--text-secondary);
   font-size: 0.88rem;
   line-height: 1.5;
-}
-
-/* ------------------------------------------------------------------
-   Portada: precios por barrio
-   ------------------------------------------------------------------ */
-
-.home-prices {
-  padding-block: 0 var(--section-space);
-}
-
-.price-bars {
-  display: grid;
-  margin: 0.85rem 0 0;
-  padding: 0;
-  list-style: none;
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-card);
-  background: var(--surface-card);
-  box-shadow: var(--shadow-soft);
-  overflow: hidden;
-}
-
-.price-bars li + li {
-  border-top: 1px solid var(--border-default);
-}
-
-.price-bars a {
-  display: grid;
-  gap: 0.4rem;
-  padding: 0.75rem 0.95rem;
-  color: inherit;
-  text-decoration: none;
-  transition: background-color 150ms ease-out;
-}
-
-.price-bars a:hover {
-  background: var(--surface-muted);
-}
-
-.price-bar-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.25rem 0.75rem;
-}
-
-.price-bar-name {
-  font-size: 0.95rem;
-  font-weight: 750;
-}
-
-.price-bar-value {
-  font-size: 0.98rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.price-bar-value small {
-  color: var(--text-secondary);
-  font-size: 0.74rem;
-  font-weight: 600;
-}
-
-.price-bar-track {
-  display: block;
-  height: 0.5rem;
-  border-radius: 999px;
-  background: var(--surface-muted);
-  overflow: hidden;
-}
-
-.price-bar-track i {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--action-primary);
-}
-
-.price-bar-foot {
-  color: var(--text-secondary);
-  font-size: 0.78rem;
 }
 
 /* ------------------------------------------------------------------

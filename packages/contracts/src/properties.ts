@@ -34,27 +34,42 @@ export const MODERATION_LABELS = {
   ARCHIVED: "Archivada",
 } as const;
 
-export const propertySchema = z.object({
-  title: z.string().trim().min(6, "Mínimo 6 caracteres").max(120),
-  description: z
-    .string()
-    .trim()
-    .min(20, "Describe el inmueble (mínimo 20 caracteres)")
-    .max(4000),
-  type: z.enum(PROPERTY_TYPES),
-  price: z.coerce
-    .number()
-    .positive("El precio debe ser mayor que cero")
-    .max(1_000_000_000),
-  bedrooms: z.coerce.number().int().min(0).max(30).default(0),
-  bathrooms: z.coerce.number().int().min(0).max(30).default(0),
-  parkingSpaces: z.coerce.number().int().min(0).max(30).default(0),
-  areaM2: z.coerce.number().int().min(0).max(5000).optional(),
-  city: z.string().trim().min(2).max(80).default("Quibdó"),
-  neighborhood: z.string().trim().min(2, "Indica el barrio").max(80),
-  addressLine: z.string().trim().max(160).optional().or(z.literal("")),
-  imageUrls: z.string().optional(),
-});
+/** Coordenada opcional: el formulario envía cadena vacía cuando no hay pin. */
+const coordinate = (min: number, max: number, message: string) =>
+  z.preprocess(
+    (value) =>
+      value === "" || value === null || value === undefined ? undefined : value,
+    z.coerce.number().min(min, message).max(max, message).optional(),
+  );
+
+export const propertySchema = z
+  .object({
+    title: z.string().trim().min(6, "Mínimo 6 caracteres").max(120),
+    description: z
+      .string()
+      .trim()
+      .min(20, "Describe el inmueble (mínimo 20 caracteres)")
+      .max(4000),
+    type: z.enum(PROPERTY_TYPES),
+    price: z.coerce
+      .number()
+      .positive("El precio debe ser mayor que cero")
+      .max(1_000_000_000),
+    bedrooms: z.coerce.number().int().min(0).max(30).default(0),
+    bathrooms: z.coerce.number().int().min(0).max(30).default(0),
+    parkingSpaces: z.coerce.number().int().min(0).max(30).default(0),
+    areaM2: z.coerce.number().int().min(0).max(5000).optional(),
+    city: z.string().trim().min(2).max(80).default("Quibdó"),
+    neighborhood: z.string().trim().min(2, "Indica el barrio").max(80),
+    addressLine: z.string().trim().max(160).optional().or(z.literal("")),
+    latitude: coordinate(-90, 90, "La latitud debe estar entre -90 y 90"),
+    longitude: coordinate(-180, 180, "La longitud debe estar entre -180 y 180"),
+    imageUrls: z.string().optional(),
+  })
+  .refine((data) => (data.latitude == null) === (data.longitude == null), {
+    message: "Marca la ubicación en el mapa con latitud y longitud",
+    path: ["latitude"],
+  });
 
 export type PropertyInput = z.infer<typeof propertySchema>;
 

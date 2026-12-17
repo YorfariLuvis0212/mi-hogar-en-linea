@@ -4,11 +4,13 @@ import { useActionState, useState } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { FormField } from "@/components/forms/form-field";
+import { LocationPicker } from "@/components/forms/location-picker";
 import { SubmitButton } from "@/components/forms/submit-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CurrencyInput } from "@/components/forms/currency-input";
 import { PhotoUploader } from "@/components/forms/photo-uploader";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { FieldSelect } from "@/components/forms/field-select";
 import { Textarea } from "@/components/ui/textarea";
 import { initialFormState } from "@/lib/form";
@@ -34,6 +36,8 @@ export type PropertyFormValues = {
   city: string;
   neighborhood: string;
   addressLine: string | null;
+  latitude: number | null;
+  longitude: number | null;
   imageUrls: string;
 };
 
@@ -49,6 +53,8 @@ const EMPTY_VALUES: PropertyFormValues = {
   city: "Quibdó",
   neighborhood: "",
   addressLine: "",
+  latitude: null,
+  longitude: null,
   imageUrls: "",
 };
 
@@ -261,6 +267,26 @@ export function PropertyForm({
               placeholder="Calle 25 # 4-30, apto 302"
             />
           </FormField>
+
+          <div className="space-y-1.5">
+            <Label id="location-label">Ubicación en el mapa</Label>
+            <LocationPicker
+              initial={
+                values.latitude != null && values.longitude != null
+                  ? { lat: values.latitude, lng: values.longitude }
+                  : null
+              }
+            />
+            <p className="text-muted-foreground text-xs">
+              El pin se publica como referencia del sector y ayuda a abrir la
+              ubicación en un mapa. La dirección exacta sigue siendo privada.
+            </p>
+            {errorFor("latitude") ? (
+              <p className="text-destructive text-xs" role="alert">
+                {errorFor("latitude")}
+              </p>
+            ) : null}
+          </div>
         </CardContent>
       </Card>
 

@@ -63,6 +63,8 @@ export default async function EditPropertyPage({
           city: property.city,
           neighborhood: property.neighborhood,
           addressLine: property.addressLine,
+          latitude: property.latitude,
+          longitude: property.longitude,
           imageUrls,
         }}
       />

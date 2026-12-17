@@ -98,6 +98,8 @@ async function main() {
       city: "Quibdó",
       neighborhood: "Malecón",
       addressLine: "Calle 25 # 4-35, Apto 501",
+      latitude: 5.6919,
+      longitude: -76.6583,
       moderationStatus: "APPROVED",
       availability: "AVAILABLE",
       publishedAt: new Date(),

@@ -2992,3 +2992,67 @@
   flex: none;
   color: var(--text-secondary);
 }
+
+/* ------------------------------------------------------------------
+   Formulario de inmueble: selector de ubicación
+   ------------------------------------------------------------------ */
+
+.location-picker {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.location-map {
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+  height: clamp(13rem, 32vh, 18rem);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-control);
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+.location-pin {
+  border: 0;
+  background: transparent;
+}
+
+.location-pin::after {
+  display: block;
+  width: 14px;
+  height: 14px;
+  margin: 4px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 2px 6px #1d2f2340;
+  content: "";
+}
+
+.location-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.location-readout,
+.location-message {
+  margin: 0;
+  font-size: 0.82rem;
+}
+
+.location-readout {
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.location-message {
+  color: var(--action-primary);
+  font-weight: 650;
+}
+
+.location-map .leaflet-control-attribution {
+  font-size: 0.65rem;
+}

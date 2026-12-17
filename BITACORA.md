@@ -1662,6 +1662,91 @@ sugerencia incorpora la portada que ya usa la tarjeta del catálogo.
 - La miniatura se resuelve con la misma URL que la tarjeta, no con un derivado de
   menor tamaño guardado en la base.
 
+### 2026-12-17 - FRONT-013 Portada sin precios por barrio, tarjetas proporcionadas, perfil público del anunciante y ubicación con mapa
+
+- Tipo: `feat`, `fix`.
+- Dominio: Frontend completo (`apps/web`): portada, ficha, perfil del anunciante y formulario de publicación.
+- Responsable: Área D3 (frontend y experiencia).
+- Referencia: rama `feat/front-009-panel-notificaciones`, PR #8.
+- Estado: Integrado en el árbol de trabajo; validado localmente.
+
+#### Objetivo
+
+Cerrar cuatro hallazgos de la revisión visual: la portada mostraba una sección de
+precios por barrio que el producto decidió retirar, las tarjetas de «Viviendas
+recientes» se veían estiradas, el anunciante no tenía perfil público al que llegar y
+la ficha no ofrecía ninguna forma de abrir la ubicación en un mapa. Publicar tampoco
+permitía marcar el sector sobre un mapa.
+
+#### Mediciones
+
+| Elemento                                 | Antes                                       | Después                                                                                             |
+| ---------------------------------------- | ------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Portada: «Precio de arriendo por barrio» | Sección presente con 5 filas, nota y enlace | Retirada del DOM; `listNeighborhoodPrices` y sus estilos eliminados                                 |
+| Portada: portada de la tarjeta a 1440 px | 441 × 114 px (3,88:1); tarjeta de 250 px    | 441 × 276 px (16:10); tarjeta de 413 px                                                             |
+| Portada: portada de la tarjeta a 912 px  | 420 × 114 px (3,7:1)                        | 420 × 263 px (16:10)                                                                                |
+| Portada: tarjeta horizontal a 390 px     | 117 × 140 px                                | Sin cambios: 117 × 140 px (el cambio solo afecta a la rejilla ancha)                                |
+| Perfil del anunciante                    | No existía                                  | `/anunciantes/[id]`: 16 viviendas de Inmobiliaria Pacífico, 12 más recientes con nota de total      |
+| Mapa en el formulario                    | Sin selector                                | Leaflet + OSM; 10 teselas cargadas, pin escribiendo latitud/longitud                                |
+| Enlace al mapa en la ficha               | No existía                                  | `https://www.google.com/maps/search/?api=1&query=lat,lng` con coordenadas redondeadas a 3 decimales |
+| axe (ficha y perfil)                     | —                                           | 0 violaciones a 1440, 912 y 390                                                                     |
+| Desbordamiento horizontal                | —                                           | 0 px en portada, ficha y perfil a 1440, 912 y 390                                                   |
+
+#### Cambios realizados
+
+- `app/page.tsx` y `public.css`: se retira la sección de precios por barrio con su nota,
+  enlace y filas; se elimina `listNeighborhoodPrices` de `service.ts` (sin otros
+  consumidores) y sus estilos.
+- `public.css`: la portada de las tarjetas de la portada pasa de `2/1` con
+  `max-height` a `16/10`, la misma proporción que el catálogo en su rejilla ancha.
+- `app/anunciantes/[id]/page.tsx` y `getAdvertiserProfile`: perfil público con nombre,
+  tipo de cuenta, verificación, presentación, ciudad/barrio, antigüedad, razón social
+  (solo inmobiliarias) y sus viviendas activas. No expone correo, teléfono, NIT ni
+  dirección comercial; si no tiene publicaciones visibles responde 404.
+- `app/inmuebles/[slug]/page.tsx`: el bloque del anunciante es un enlace al perfil y,
+  bajo «Canon mensual / Disponible», aparece «Ver ubicación en el mapa» con el sector
+  aproximado. El avatar del bloque es decorativo para no duplicar el nombre en el
+  nombre accesible del enlace.
+- `components/forms/location-picker.tsx`: selector Leaflet cargado en cliente con
+  teselas de OpenStreetMap (sin clave), pin arrastrable, «Usar mi ubicación» y
+  «Quitar pin». La rueda no hace zoom para no secuestrar el desplazamiento y la
+  coordenada viaja en dos campos ocultos.
+- `packages/contracts/src/properties.ts`: `latitude`/`longitude` opcionales con
+  conversión desde cadena vacía y validación de rango; el esquema exige que ambas
+  lleguen juntas.
+- `modules/properties/actions.ts`, `property-form.tsx` y la página de edición:
+  persisten y precargan las coordenadas.
+- `prisma/seed.ts` y `prisma/seed-e2e.ts`: pines deterministas por barrio para que la
+  vitrina y el fixture tengan ubicación.
+- Dependencias: `leaflet` y `@types/leaflet` en `@mh/web`.
+- Pruebas: `property-schema.test.ts` cubre pin válido, campos vacíos, una sola
+  coordenada y rangos; E2E público recorre ficha → mapa → perfil del anunciante y axe
+  mide también el perfil.
+
+#### Validación
+
+| Verificación      | Resultado | Evidencia                                                                 |
+| ----------------- | --------- | ------------------------------------------------------------------------- |
+| `pnpm lint`       | PASS      | Sin errores ni advertencias                                               |
+| `pnpm typecheck`  | PASS      | `tsc --noEmit` sin errores                                                |
+| `pnpm test:run`   | PASS      | 6 archivos, 26 pruebas                                                    |
+| `pnpm build`      | PASS      | Build de producción                                                       |
+| E2E de producción | PASS      | 23/23 con fixture renovado                                                |
+| axe WCAG 2.2 AA   | PASS      | Portada, catálogo, ficha y perfil del anunciante sin violaciones          |
+| Revisión visual   | PASS      | Portada, ficha, perfil y formulario a 1440, 912 y 390; sin desbordamiento |
+
+#### Decisiones y limitaciones
+
+- D-133: perfil público del anunciante en `/anunciantes/[id]` y pin del sector con
+  Leaflet + OpenStreetMap; el enlace público al mapa redondea a tres decimales (~110 m)
+  para no publicar la ubicación exacta (D-108).
+- El perfil solo lista publicaciones visibles; un anunciante sin oferta activa no tiene
+  perfil público.
+- El mapa del formulario no busca direcciones por texto: se marca el punto sobre el
+  mapa o con la ubicación del navegador.
+- La ficha enlaza a Google Maps en una pestaña nueva; no incrusta un mapa para no
+  cargar teselas de terceros en cada visita.
+
 ## 5. Pendientes conocidos (sin registrar como terminados)
 
 

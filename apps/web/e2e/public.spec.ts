@@ -59,6 +59,35 @@ test.describe("sitio público", () => {
     expect(jsonLd).toContain('"priceCurrency":"COP"');
   });
 
+  test("la ficha enlaza el sector en el mapa y el perfil del anunciante", async ({
+    page,
+  }) => {
+    await page.goto("/inmuebles");
+
+    const card = page
+      .locator(".inventory .listing")
+      .filter({ hasText: "Apartamento de prueba en el Malecón" })
+      .first();
+    await card.locator("h3 a").click();
+
+    const map = page.getByRole("link", { name: /ver ubicación en el mapa/i });
+    await expect(map).toHaveAttribute(
+      "href",
+      "https://www.google.com/maps/search/?api=1&query=5.692,-76.658",
+    );
+    await expect(map).toHaveAttribute("target", "_blank");
+
+    await page.locator("a.owner").click();
+    await expect(page).toHaveURL(/\/anunciantes\/[^/]+$/);
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Anunciante de prueba" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Viviendas de Anunciante de prueba" }),
+    ).toBeVisible();
+    await expect(page.locator(".inventory .listing").first()).toBeVisible();
+  });
+
   test("la búsqueda por texto filtra y muestra el filtro aplicado", async ({
     page,
   }) => {

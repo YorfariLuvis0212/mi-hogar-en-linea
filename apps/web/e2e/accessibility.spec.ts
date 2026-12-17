@@ -51,6 +51,11 @@ test.describe("accesibilidad WCAG 2.2 AA", () => {
     await page.locator(".inventory .listing h3 a").first().click();
     await expect(page).toHaveURL(/\/inmuebles\/[^/]+--/);
     await expectNoViolations(page, "Ficha de vivienda");
+
+    await page.locator("a.owner").click();
+    await expect(page).toHaveURL(/\/anunciantes\/[^/]+$/);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expectNoViolations(page, "Perfil del anunciante");
   });
 
   test("ingreso y registro", async ({ page }) => {

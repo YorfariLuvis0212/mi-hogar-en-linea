@@ -327,54 +327,6 @@ async function matchingNeighborhoods(value: string): Promise<string[]> {
     .map((row) => row.neighborhood);
 }
 
-export type NeighborhoodPrice = {
-  neighborhood: string;
-  median: number;
-  from: number;
-  count: number;
-};
-
-/**
- * Precio mediano y mínimo por barrio con la oferta publicada. Es la lectura
- * que la portada necesita: cuánto cuesta y desde cuánto, sin inventar series.
- */
-export async function listNeighborhoodPrices(
-  limit = 5,
-): Promise<NeighborhoodPrice[]> {
-  const rows = await prisma.property.findMany({
-    where: PUBLIC_WHERE,
-    select: { neighborhood: true, price: true },
-  });
-  const groups = new Map<string, number[]>();
-  for (const row of rows) {
-    const price = Number(row.price);
-    if (!Number.isFinite(price)) continue;
-    const prices = groups.get(row.neighborhood) ?? [];
-    prices.push(price);
-    groups.set(row.neighborhood, prices);
-  }
-  return [...groups.entries()]
-    .map(([neighborhood, prices]) => {
-      prices.sort((a, b) => a - b);
-      const middle = Math.floor(prices.length / 2);
-      const median =
-        prices.length % 2 === 1
-          ? prices[middle]
-          : Math.round((prices[middle - 1] + prices[middle]) / 2);
-      return {
-        neighborhood,
-        median,
-        from: prices[0],
-        count: prices.length,
-      };
-    })
-    .sort(
-      (a, b) =>
-        a.median - b.median || a.neighborhood.localeCompare(b.neighborhood),
-    )
-    .slice(0, limit);
-}
-
 export function countPublicProperties(): Promise<number> {
   return prisma.property.count({ where: PUBLIC_WHERE });
 }
@@ -397,6 +349,9 @@ export type PropertyDetail = {
   owner: { id: string; name: string; image: string | null };
   /** Dirección exacta: solo para el propietario o un moderador. */
   addressLine: string | null;
+  /** Referencia del sector para el enlace al mapa; pública. */
+  latitude: number | null;
+  longitude: number | null;
 };
 
 export async function getPropertyDetail(
@@ -440,6 +395,83 @@ export async function getPropertyDetail(
       .map((media) => ({ url: media.url, altText: media.altText })),
     owner: row.owner,
     addressLine: isOwner || isModerator ? (row.addressLine ?? null) : null,
+    latitude: row.latitude,
+    longitude: row.longitude,
+  };
+}
+
+export type PublicAdvertiser = {
+  id: string;
+  name: string;
+  image: string | null;
+  accountType: "PERSON" | "AGENCY";
+  verified: boolean;
+  legalName: string | null;
+  bio: string | null;
+  city: string | null;
+  neighborhood: string | null;
+  memberSince: string;
+};
+
+export type AdvertiserProfile = {
+  advertiser: PublicAdvertiser;
+  listings: PropertyListItem[];
+  total: number;
+};
+
+/**
+ * Perfil público de quien publica. No expone teléfono, correo, NIT ni la
+ * dirección comercial: solo lo que ya describe al anunciante (nombre, tipo de
+ * cuenta, verificación, presentación y ciudad/barrio) y sus viviendas activas.
+ * Si no tiene publicaciones visibles, el perfil no existe para el público.
+ */
+export async function getAdvertiserProfile(
+  id: string,
+): Promise<AdvertiserProfile | null> {
+  const user = await prisma.user.findFirst({
+    where: { id, status: "ACTIVE", ...demoOwnerFilter },
+    select: {
+      id: true,
+      name: true,
+      image: true,
+      accountType: true,
+      verifiedAt: true,
+      legalName: true,
+      bio: true,
+      city: true,
+      neighborhood: true,
+      createdAt: true,
+    },
+  });
+  if (!user) return null;
+
+  const where = { ...PUBLIC_WHERE, ownerId: id };
+  const [rows, total] = await Promise.all([
+    prisma.property.findMany({
+      where,
+      include: LIST_INCLUDE,
+      orderBy: [{ publishedAt: "desc" }, { id: "asc" }],
+      take: 12,
+    }),
+    prisma.property.count({ where }),
+  ]);
+  if (!rows.length) return null;
+
+  return {
+    advertiser: {
+      id: user.id,
+      name: user.name,
+      image: user.image,
+      accountType: user.accountType,
+      verified: user.verifiedAt !== null,
+      legalName: user.accountType === "AGENCY" ? user.legalName : null,
+      bio: user.bio,
+      city: user.city,
+      neighborhood: user.neighborhood,
+      memberSince: user.createdAt.toISOString(),
+    },
+    listings: rows.map(toListItem),
+    total,
   };
 }
 
