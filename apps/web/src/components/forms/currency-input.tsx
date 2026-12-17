@@ -20,22 +20,9 @@ type CurrencyInputProps = {
   "aria-describedby"?: string;
 };
 
-function splitRaw(raw: string) {
-  const clean = raw.replace(/[^\d,]/g, "");
-  const [integer = "", decimals = ""] = clean.split(",");
-  return {
-    integer: integer.replace(/^0+(?=\d)/, ""),
-    decimals: decimals.slice(0, 2),
-  };
-}
-
-/**
- * Los valores de base de datos y algunos importes copiados usan punto decimal.
- * Una terminación de tres cifras se mantiene como separador de miles.
- */
-function localizeCanonical(raw: string) {
-  const trimmed = raw.trim();
-  return /^\d+\.\d{1,2}$/.test(trimmed) ? trimmed.replace(".", ",") : trimmed;
+/** Solo dígitos: los cánones de arriendo se pactan en pesos enteros. */
+function onlyDigits(raw: string) {
+  return raw.replace(/\D/g, "").replace(/^0+(?=\d)/, "");
 }
 
 function group(integer: string) {
@@ -43,13 +30,12 @@ function group(integer: string) {
 }
 
 function editValue(raw: string) {
-  const { integer, decimals } = splitRaw(raw);
-  const display = integer ? `${group(integer)},${decimals.padEnd(2, "0")}` : "";
-  return { integer, decimals, display };
+  const integer = onlyDigits(raw);
+  return { integer, display: integer ? group(integer) : "" };
 }
 
 function caretInFormattedValue(raw: string, cursor: number, formatted: string) {
-  let remaining = raw.slice(0, cursor).replace(/[^\d,]/g, "").length;
+  let remaining = raw.slice(0, cursor).replace(/\D/g, "").length;
   let position = 0;
   for (; position < formatted.length && remaining > 0; position += 1) {
     if (formatted[position] !== ".") remaining -= 1;
@@ -57,12 +43,19 @@ function caretInFormattedValue(raw: string, cursor: number, formatted: string) {
   return position;
 }
 
+/** El valor guardado puede traer decimales heredados; se redondea a pesos. */
+function fromStoredValue(value: string) {
+  if (!value.trim()) return "";
+  const numeric = Number(value.replace(",", "."));
+  return Number.isFinite(numeric) ? String(Math.round(numeric)) : "";
+}
+
 /**
  * Campo de precio en pesos colombianos.
  *
- * El valor visible se agrupa por miles y conserva dos decimales; el valor que
- * viaja al formulario es un número limpio (`950000.00`). Así el formato de
- * lectura no altera la validación ni la persistencia.
+ * El valor visible se agrupa por miles y no muestra centavos, igual que los
+ * importes del resto del producto. El valor que viaja al formulario conserva
+ * la forma numérica que espera la validación (`950000.00`).
  */
 export function CurrencyInput({
   id,
@@ -73,7 +66,7 @@ export function CurrencyInput({
   ...accessibility
 }: CurrencyInputProps) {
   const [amount, setAmount] = useState(() =>
-    editValue(localizeCanonical(defaultValue)),
+    editValue(fromStoredValue(defaultValue)),
   );
   const input = useRef<HTMLInputElement>(null);
   const caret = useRef<number | null>(null);
@@ -93,24 +86,6 @@ export function CurrencyInput({
 
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
     const field = event.currentTarget;
-    const separator = amount.display.indexOf(",");
-    const inputType =
-      "inputType" in event.nativeEvent ? event.nativeEvent.inputType : "";
-    if (separator !== -1) {
-      const typedSeparator =
-        field.value === amount.display.replace(",", ",,") ||
-        field.value === amount.display.replace(",", ".,");
-      const removedSeparator =
-        typeof inputType === "string" &&
-        inputType.startsWith("delete") &&
-        field.value === amount.display.replace(",", "");
-      if (typedSeparator || removedSeparator) {
-        caret.current =
-          separator + (inputType === "deleteContentBackward" ? 0 : 1);
-        setAmount({ ...amount });
-        return;
-      }
-    }
     update(field.value, field.selectionStart ?? field.value.length);
   }
 
@@ -118,11 +93,9 @@ export function CurrencyInput({
     const field = event.currentTarget;
     if (field.selectionStart !== 0 || field.selectionEnd !== field.value.length)
       return;
-    const pasted = event.clipboardData.getData("text").trim();
-    const localized = localizeCanonical(pasted);
-    if (localized === pasted) return;
+    const pasted = event.clipboardData.getData("text");
     event.preventDefault();
-    update(localized, localized.length);
+    update(pasted, pasted.length);
   }
 
   return (
@@ -130,17 +103,13 @@ export function CurrencyInput({
       <input
         type="hidden"
         name={name}
-        value={
-          amount.integer
-            ? `${amount.integer}.${amount.decimals.padEnd(2, "0")}`
-            : ""
-        }
+        value={amount.integer ? `${amount.integer}.00` : ""}
       />
       <Input
         ref={input}
         id={id}
         type="text"
-        inputMode="decimal"
+        inputMode="numeric"
         autoComplete="off"
         value={amount.display}
         maxLength={28}

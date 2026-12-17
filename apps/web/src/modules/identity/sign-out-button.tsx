@@ -14,8 +14,15 @@ function useSignOut() {
 
   async function handleSignOut() {
     setPending(true);
-    await signOut();
-    router.push("/");
+    try {
+      await signOut();
+    } catch {
+      // Si el servidor no responde no navegamos: seguiría autenticado.
+      setPending(false);
+      return;
+    }
+    // Refresca el árbol del servidor para que no quede HTML autenticado.
+    router.replace("/");
     router.refresh();
   }
 

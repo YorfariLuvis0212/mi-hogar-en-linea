@@ -1,4 +1,12 @@
-import { Building2, CalendarClock, Flag, UsersRound } from "lucide-react";
+import {
+  ArrowDownRight,
+  ArrowUpRight,
+  Building2,
+  CalendarClock,
+  Flag,
+  Minus,
+  UsersRound,
+} from "lucide-react";
 
 import { type loadAdminAnalytics } from "./analytics";
 
@@ -19,8 +27,20 @@ export function AdminPeriodMetrics({ metrics }: Pick<Analytics, "metrics">) {
         <p>Variación frente al periodo anterior de igual duración.</p>
       </header>
       <dl className="admin-period-metrics">
-        {metrics.map(({ kind, label, total, change }) => {
+        {metrics.map(({ kind, label, total, previous, change }) => {
           const Icon = icons[kind];
+          const direction = change > 0 ? "up" : change < 0 ? "down" : "flat";
+          const Arrow =
+            direction === "up"
+              ? ArrowUpRight
+              : direction === "down"
+                ? ArrowDownRight
+                : Minus;
+          const percent =
+            previous > 0
+              ? Math.round((Math.abs(change) / previous) * 100)
+              : null;
+          const amount = number.format(Math.abs(change));
           return (
             <div key={kind} className="admin-period-metric">
               <dt>
@@ -28,11 +48,16 @@ export function AdminPeriodMetrics({ metrics }: Pick<Analytics, "metrics">) {
               </dt>
               <dd>
                 <strong>{number.format(total)}</strong>
-                <span className="admin-metric-change">
+                <span
+                  className="admin-metric-change"
+                  data-direction={direction}
+                >
+                  <Arrow size={14} aria-hidden="true" />
                   {change === 0
                     ? "Sin variación"
-                    : (change > 0 ? "+" : "−") +
-                      number.format(Math.abs(change))}
+                    : (change > 0 ? "+" : "−") + amount}
+                  {change !== 0 && percent !== null ? ` (${percent} %)` : ""}
+                  <span className="sr-only"> frente al periodo anterior</span>
                 </span>
               </dd>
             </div>
@@ -49,6 +74,11 @@ export function AdminActivity({
 }: Pick<Analytics, "metrics" | "buckets">) {
   const largest = Math.max(1, ...buckets.flatMap(({ values }) => values));
   const hasActivity = metrics.some(({ total }) => total > 0);
+  const totals = metrics
+    .map(({ label, total }) => `${label}: ${number.format(total)}`)
+    .join(", ");
+  const first = buckets[0]?.range ?? "";
+  const last = buckets[buckets.length - 1]?.range ?? "";
   return (
     <section
       className="admin-card admin-activity"
@@ -59,40 +89,51 @@ export function AdminActivity({
       </header>
       {hasActivity ? (
         <>
-          <div className="admin-chart" aria-hidden="true">
+          <div className="admin-chart">
             <div
-              className="admin-chart-grid"
-              style={{
-                gridTemplateColumns: `repeat(${buckets.length}, minmax(0, 1fr))`,
-              }}
+              className="admin-chart-plot"
+              role="img"
+              aria-label={`Evolución entre ${first} y ${last}. Totales del periodo: ${totals}. Las cifras por fecha están en la tabla siguiente.`}
             >
-              {buckets.map((bucket) => (
-                <div className="admin-chart-group" key={bucket.key}>
-                  <div className="admin-chart-bars">
-                    {[25, 50, 75].map((position) => (
-                      <span
-                        className="admin-chart-rule"
-                        key={position}
-                        style={{ top: `${position}%` }}
-                      />
-                    ))}
-                    {bucket.values.map((value, index) => (
-                      <span
-                        className="admin-chart-bar"
-                        key={metrics[index].kind}
-                        data-series={metrics[index].kind}
-                        title={`${bucket.range} · ${metrics[index].label} · ${value}`}
-                        style={{
-                          height: value
-                            ? `max(3px, ${(value / largest) * 100}%)`
-                            : 0,
-                        }}
-                      />
-                    ))}
+              <div className="admin-chart-axis" aria-hidden="true">
+                <span>{number.format(largest)}</span>
+                <span>0</span>
+              </div>
+              <div
+                className="admin-chart-grid"
+                aria-hidden="true"
+                style={{
+                  gridTemplateColumns: `repeat(${buckets.length}, minmax(0, 1fr))`,
+                }}
+              >
+                {buckets.map((bucket) => (
+                  <div className="admin-chart-group" key={bucket.key}>
+                    <div className="admin-chart-bars">
+                      {[25, 50, 75].map((position) => (
+                        <span
+                          className="admin-chart-rule"
+                          key={position}
+                          style={{ top: `${position}%` }}
+                        />
+                      ))}
+                      {bucket.values.map((value, index) => (
+                        <span
+                          className="admin-chart-bar"
+                          key={metrics[index].kind}
+                          data-series={metrics[index].kind}
+                          data-tip={`${bucket.range} · ${metrics[index].label} · ${number.format(value)}`}
+                          style={{
+                            height: value
+                              ? `max(3px, ${(value / largest) * 100}%)`
+                              : 0,
+                          }}
+                        />
+                      ))}
+                    </div>
+                    <span>{bucket.label}</span>
                   </div>
-                  <span>{bucket.label}</span>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
             <ul className="admin-chart-legend">
               {metrics.map(({ kind, label }) => (

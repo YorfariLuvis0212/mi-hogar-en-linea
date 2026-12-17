@@ -1,5 +1,12 @@
+import Image from "next/image";
 import { Suspense } from "react";
-import { ArrowRight, CalendarClock, ChevronDown, Search } from "lucide-react";
+import {
+  ArrowRight,
+  CalendarClock,
+  ChevronDown,
+  ImageOff,
+  Search,
+} from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -36,6 +43,19 @@ function VisitList({ visits }: { visits: VisitItem[] }) {
             className="visit-item-link"
             href={`/panel/visitas?visita=${encodeURIComponent(visit.id)}`}
           >
+            <span className="visit-thumb">
+              {visit.propertyCover ? (
+                <Image
+                  src={visit.propertyCover}
+                  alt=""
+                  fill
+                  sizes="56px"
+                  className="object-cover"
+                />
+              ) : (
+                <ImageOff size={16} aria-hidden="true" />
+              )}
+            </span>
             <div className="visit-description">
               <h3>{visit.propertyTitle}</h3>
               <p>
@@ -107,6 +127,12 @@ export default async function VisitsPage({
     { id: "en-espera", title: "En espera de respuesta", visits: sent },
   ].filter((section) => section.visits.length > 0);
 
+  const summary = [
+    { label: "Por responder", value: received.length, note: "Necesitan tu respuesta" },
+    { label: "Confirmadas", value: confirmed.length, note: "En tu agenda" },
+    { label: "Historial", value: history.length, note: "Cerradas" },
+  ];
+
   return (
     <div className="dash-stack">
       <header className="dash-page-head">
@@ -117,13 +143,20 @@ export default async function VisitsPage({
             privado.
           </p>
         </div>
+        <Link
+          href="/inmuebles"
+          data-slot="button"
+          className={buttonClasses({ variant: "outline" })}
+        >
+          <Search size={16} aria-hidden="true" /> Explorar viviendas
+        </Link>
       </header>
 
       {visits.length === 0 ? (
         <EmptyState
           icon={<CalendarClock size={20} />}
           title="Aún no tienes visitas"
-          description="Puedes solicitar una visita desde la ficha de la vivienda."
+          description="Puedes solicitar una visita desde la ficha de la vivienda y coordinar el día con quien publica."
           action={
             <Link
               href="/inmuebles"
@@ -135,34 +168,46 @@ export default async function VisitsPage({
           }
         />
       ) : (
-        <div className="visits-agenda">
-          {sections.map((section) => (
-            <section
-              key={section.id}
-              className="visit-group"
-              aria-labelledby={section.id}
-            >
-              <header>
-                <h2 id={section.id}>{section.title}</h2>
-                <span>{section.visits.length}</span>
-              </header>
-              <VisitList visits={section.visits} />
-            </section>
-          ))}
-          {history.length > 0 && (
-            <details
-              className="visit-group visit-history"
-              open={sections.length === 0}
-            >
-              <summary>
-                <span>Historial</span>
-                <span className="visit-history-count">{history.length}</span>
-                <ChevronDown size={17} aria-hidden="true" />
-              </summary>
-              <VisitList visits={history} />
-            </details>
-          )}
-        </div>
+        <>
+          <div className="dash-stat-grid visit-summary">
+            {summary.map((item) => (
+              <div key={item.label} className="dash-stat">
+                <span className="dash-stat-top">{item.label}</span>
+                <p className="dash-stat-value">{item.value}</p>
+                <span className="dash-stat-note">{item.note}</span>
+              </div>
+            ))}
+          </div>
+
+          <div className="visits-agenda">
+            {sections.map((section) => (
+              <section
+                key={section.id}
+                className="visit-group"
+                aria-labelledby={section.id}
+              >
+                <header>
+                  <h2 id={section.id}>{section.title}</h2>
+                  <span>{section.visits.length}</span>
+                </header>
+                <VisitList visits={section.visits} />
+              </section>
+            ))}
+            {history.length > 0 && (
+              <details
+                className="visit-group visit-history"
+                open={sections.length === 0}
+              >
+                <summary>
+                  <span>Historial</span>
+                  <span className="visit-history-count">{history.length}</span>
+                  <ChevronDown size={17} aria-hidden="true" />
+                </summary>
+                <VisitList visits={history} />
+              </details>
+            )}
+          </div>
+        </>
       )}
 
       {selectedVisit ? (

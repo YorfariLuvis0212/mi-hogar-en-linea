@@ -17,14 +17,20 @@ export default async function FavoritesPage() {
   const header = (
     <header className="dash-page-head">
       <div>
-        <p className="section-kicker">Guardadas</p>
         <h1>Favoritos</h1>
         <p>
           {favorites.length === 1
-            ? "1 vivienda guardada"
-            : `${favorites.length} viviendas guardadas`}
+            ? "1 vivienda guardada para comparar y contactar cuando quieras."
+            : `${favorites.length} viviendas guardadas para comparar y contactar cuando quieras.`}
         </p>
       </div>
+      <Link
+        href="/inmuebles"
+        data-slot="button"
+        className={buttonClasses({ variant: "outline" })}
+      >
+        <Search size={16} aria-hidden="true" /> Explorar viviendas
+      </Link>
     </header>
   );
 
@@ -35,7 +41,7 @@ export default async function FavoritesPage() {
         <EmptyState
           icon={<HeartIcon className="size-5" />}
           title="No tienes inmuebles guardados"
-          description="Guarda los inmuebles que te interesen para compararlos y contactar después."
+          description="Guarda los inmuebles que te interesen para compararlos y contactar después. Los encontrarás aquí, sin perder el hilo."
           action={
             <Link
               href="/inmuebles"

@@ -7,9 +7,10 @@ import {
 } from "@/lib/format";
 
 describe("formato es-CO", () => {
-  it("formatea pesos colombianos con dos decimales", () => {
-    expect(formatCurrency(950000)).toMatch(/950\.000,00/);
-    expect(formatCurrency("1600000.5")).toMatch(/1\.600\.000,50/);
+  it("formatea pesos colombianos sin centavos", () => {
+    expect(formatCurrency(950000)).toMatch(/950\.000/);
+    expect(formatCurrency(1600000.5)).toMatch(/1\.600\.001/);
+    expect(formatCurrency(950000)).not.toMatch(/,00/);
   });
 
   it("devuelve guion para valores no numéricos", () => {

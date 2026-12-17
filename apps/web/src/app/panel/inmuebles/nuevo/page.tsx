@@ -12,7 +12,6 @@ export default function NewPropertyPage() {
     <div className="dash-stack">
       <header className="dash-page-head">
         <div>
-          <p className="section-kicker">Publicaciones</p>
           <h1>Publicar inmueble</h1>
           <p>
             Completa la información. Podrás editarla mientras la publicación esté

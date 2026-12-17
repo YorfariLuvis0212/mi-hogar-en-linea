@@ -3,7 +3,7 @@ import "dotenv/config";
 import { prisma } from "@mh/database";
 
 import { auth } from "../src/lib/auth";
-import { DEMO_PROPERTY_PHOTOS } from "../src/lib/demo-photos";
+import { DEMO_PHOTO_URLS, DEMO_PROPERTY_PHOTOS } from "../src/lib/demo-photos";
 
 /**
  * Datos de apoyo para la suite E2E contra el build de producción.
@@ -98,6 +98,8 @@ async function main() {
       city: "Quibdó",
       neighborhood: "Malecón",
       addressLine: "Calle 25 # 4-35, Apto 501",
+      latitude: 5.6919,
+      longitude: -76.6583,
       moderationStatus: "APPROVED",
       availability: "AVAILABLE",
       publishedAt: new Date(),
@@ -112,6 +114,55 @@ async function main() {
       },
     },
   });
+
+  // Doce publicaciones antiguas más para que el perfil del anunciante supere la
+  // página de 12 y la suite E2E cubra la paginación real del perfil.
+  const extraNeighborhoods = [
+    "Centro",
+    "César Conto",
+    "La Yesquita",
+    "Zona Norte",
+  ];
+  const baseTime = Date.now();
+  await Promise.all(
+    Array.from({ length: 12 }, (_, index) => {
+      const neighborhood =
+        extraNeighborhoods[index % extraNeighborhoods.length]!;
+      const title = `Apartamento de prueba en ${neighborhood} ${index + 1}`;
+      const photo = DEMO_PHOTO_URLS[index % DEMO_PHOTO_URLS.length]!;
+      return prisma.property.create({
+        data: {
+          ownerId: owner.id,
+          title,
+          description:
+            "Publicación de apoyo para validar la paginación del perfil público del anunciante.",
+          type: "APARTMENT",
+          price: 900000 + index * 50000,
+          bedrooms: 1 + (index % 3),
+          bathrooms: 1,
+          parkingSpaces: 0,
+          areaM2: 45 + index * 3,
+          city: "Quibdó",
+          neighborhood,
+          addressLine: `Calle ${10 + index} # ${5 + index}-20`,
+          moderationStatus: "APPROVED",
+          availability: "AVAILABLE",
+          publishedAt: new Date(baseTime - (index + 1) * 60_000),
+          media: {
+            create: [
+              {
+                type: "IMAGE",
+                url: photo,
+                altText: `Fotografía de ${title}`,
+                position: 0,
+                isCover: true,
+              },
+            ],
+          },
+        },
+      });
+    }),
+  );
 
   await prisma.report.create({
     data: {

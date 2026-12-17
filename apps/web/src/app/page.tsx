@@ -13,11 +13,15 @@ import { JsonLd } from "@/lib/structured-data";
 import { absoluteUrl, siteDescription, siteName, siteUrl } from "@/lib/site";
 import { PublicCards } from "@/modules/properties/public-cards";
 import {
+  countPublicProperties,
   getFeaturedProperties,
   listNeighborhoods,
 } from "@/modules/properties/service";
 import { getSession } from "@/modules/identity/session";
+import { loadInbox } from "@/modules/messaging/service";
 import { publicMetadata } from "@/lib/public-metadata";
+
+const number = new Intl.NumberFormat("es-CO");
 
 export const metadata = publicMetadata(
   "/",
@@ -85,11 +89,17 @@ const structuredData = [
 ];
 
 export default async function Home() {
-  const [items, sectors, session] = await Promise.all([
-    getFeaturedProperties(5).catch(() => null),
-    listNeighborhoods(5).catch(() => []),
+  const [items, sectors, total, session] = await Promise.all([
+    getFeaturedProperties(6).catch(() => null),
+    listNeighborhoods().catch(() => []),
+    countPublicProperties().catch(() => null),
     getSession(),
   ]);
+  const account =
+    session?.user.status === "ACTIVE"
+      ? await loadInbox(session.user.id, 1)
+      : null;
+  const newMessages = account?.unreadMessages ?? 0;
 
   return (
     <>
@@ -103,6 +113,19 @@ export default async function Home() {
               Busca por barrio y presupuesto. Habla directamente con quien
               publica.
             </p>
+            {total ? (
+              <p className="hero-facts">
+                <strong>{number.format(total)}</strong>{" "}
+                {total === 1 ? "vivienda publicada" : "viviendas publicadas"}
+                {sectors.length > 0 ? (
+                  <>
+                    {" "}
+                    en <strong>{number.format(sectors.length)}</strong>{" "}
+                    {sectors.length === 1 ? "barrio" : "barrios"}
+                  </>
+                ) : null}
+              </p>
+            ) : null}
           </div>
 
           <div className="search-box">
@@ -155,13 +178,16 @@ export default async function Home() {
           </Link>
         </div>
         <ol className="step-grid">
-          {steps.map((step) => {
+          {steps.map((step, index) => {
             const Icon = step.icon;
             return (
               <li key={step.title}>
                 <div className="step-top">
                   <span className="step-icon">
                     <Icon size={21} aria-hidden="true" />
+                  </span>
+                  <span className="step-number" aria-hidden="true">
+                    {String(index + 1).padStart(2, "0")}
                   </span>
                 </div>
                 <h3>{step.title}</h3>
@@ -175,7 +201,6 @@ export default async function Home() {
       <section className="public-wrap home-cta-wrap">
         <div className="home-cta">
           <div>
-            <p className="section-kicker">Para propietarios</p>
             <h2>¿Tienes una vivienda para arrendar?</h2>
             <p>
               Publica gratis, recibe mensajes y organiza las visitas desde tu
@@ -192,6 +217,29 @@ export default async function Home() {
           </div>
         </div>
       </section>
+
+      {session?.user.status === "ACTIVE" ? (
+        <Link
+          className="chat-fab"
+          href="/panel/mensajes"
+          aria-label={
+            newMessages > 0 ? `Mensajes, ${newMessages} sin leer` : "Mensajes"
+          }
+          data-tip={
+            newMessages > 0
+              ? `Mensajes · ${newMessages} sin leer`
+              : "Abrir mensajes"
+          }
+        >
+          <MessageCircle size={20} aria-hidden="true" />
+          <span className="chat-fab-label">Mensajes</span>
+          {newMessages > 0 ? (
+            <span className="chat-fab-count" aria-hidden="true">
+              {newMessages > 9 ? "9+" : newMessages}
+            </span>
+          ) : null}
+        </Link>
+      ) : null}
     </>
   );
 }

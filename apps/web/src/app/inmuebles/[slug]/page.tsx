@@ -4,6 +4,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { PROPERTY_TYPE_LABELS } from "@mh/contracts";
 import {
   ArrowLeft,
+  ArrowUpRight,
   Bath,
   BedDouble,
   CarFront,
@@ -71,6 +72,12 @@ export default async function Detail({
       : [];
   });
   const saved = user ? await isFavorite(user.id, p.id) : false;
+  // El enlace público abre el mapa en el sector, no en la puerta: redondeamos a
+  // tres decimales (~110 m) para no publicar la ubicación exacta (D-108).
+  const streetMap =
+    p.latitude != null && p.longitude != null
+      ? `https://www.google.com/maps/search/?api=1&query=${p.latitude.toFixed(3)},${p.longitude.toFixed(3)}`
+      : null;
   const schemaType =
     p.type === "HOUSE"
       ? "House"
@@ -198,19 +205,40 @@ export default async function Detail({
               <span className="availability">Disponible</span>
             </div>
             <strong className="rent">{formatCurrency(p.price)}</strong>
-            <div className="owner">
+            {streetMap ? (
+              <a
+                className="detail-map"
+                href={streetMap}
+                target="_blank"
+                rel="noreferrer noopener"
+              >
+                <MapPin size={17} aria-hidden="true" />
+                <span>
+                  <strong>Ver ubicación en el mapa</strong>
+                  <small>Referencia del sector, no la dirección exacta</small>
+                </span>
+                <ArrowUpRight size={15} aria-hidden="true" />
+              </a>
+            ) : null}
+            <Link className="owner" href={"/anunciantes/" + p.owner.id}>
               <AppAvatar
                 seed={p.owner.id}
                 name={p.owner.name}
                 photo={verifiedPhoto(p.owner.image)?.src}
-                label={"Avatar de " + p.owner.name}
+                /* El avatar acompaña al nombre; no repite texto para lectores. */
+                label=""
                 size={34}
               />
               <div>
                 <small>Anunciante</small>
                 <strong>{p.owner.name}</strong>
               </div>
-            </div>
+              <ArrowUpRight
+                className="owner-arrow"
+                size={15}
+                aria-hidden="true"
+              />
+            </Link>
             <div className="button-row">
               {user ? (
                 <FavoriteButton

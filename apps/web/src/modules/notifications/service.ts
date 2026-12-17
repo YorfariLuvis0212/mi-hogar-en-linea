@@ -13,9 +13,10 @@ export type NotificationItem = {
 export async function listNotificationsForUser(
   userId: string,
   limit = 20,
+  unreadOnly = false,
 ): Promise<NotificationItem[]> {
   const rows = await prisma.notification.findMany({
-    where: { userId },
+    where: unreadOnly ? { userId, readAt: null } : { userId },
     orderBy: { createdAt: "desc" },
     take: limit,
   });

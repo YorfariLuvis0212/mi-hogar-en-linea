@@ -1,5 +1,6 @@
 import { prisma, Prisma } from "@mh/database";
 import { PROPERTY_TYPES, type PropertyTypeValue } from "@mh/contracts";
+import { foldText } from "@/lib/highlight";
 import { propertySearchTerms, type PropertySuggestion } from "./search-terms";
 
 /**
@@ -130,6 +131,8 @@ function buildWhere(filters: PropertySearchFilters): Prisma.PropertyWhereInput {
 
 function searchText(filters: PropertySearchFilters, terms: string[]) {
   const type = PROPERTY_TYPES.find((value) => filters.type === value);
+  const accents = "áéíóúüñÁÉÍÓÚÜÑ";
+  const plain = "aeiouunaeiouun";
   const scope = [
     Prisma.sql`p."moderationStatus" = 'APPROVED' AND p.availability = 'AVAILABLE' AND u.status = 'ACTIVE'`,
     excludeDemoOwners
@@ -146,11 +149,9 @@ function searchText(filters: PropertySearchFilters, terms: string[]) {
     filters.bathrooms ? Prisma.sql`p.bathrooms >= ${filters.bathrooms}` : null,
     filters.parking ? Prisma.sql`p."parkingSpaces" > 0` : null,
     filters.neighborhood
-      ? Prisma.sql`lower(p.neighborhood) = lower(${filters.neighborhood})`
+      ? Prisma.sql`lower(translate(p.neighborhood, ${accents}, ${plain})) = ${foldText(filters.neighborhood)}`
       : null,
   ].filter((part) => part !== null);
-  const accents = "áéíóúüñÁÉÍÓÚÜÑ";
-  const plain = "aeiouunaeiouun";
   const phrase = terms.join(" ");
   const lexemes = terms.map(
     (term) => Prisma.sql`strpos(searchable, ${term}) > 0`,
@@ -188,9 +189,17 @@ export async function suggestProperties(query: string) {
   const terms = propertySearchTerms(query);
   if (terms.join("").length < 2) return [];
   const search = searchText({}, terms);
+  // La portada se resuelve en la proyección final. Medido con EXPLAIN ANALYZE:
+  // el plan ejecuta la subconsulta 5 veces, una por fila devuelta, tanto aquí
+  // como dentro del CTE (PostgreSQL lo inlinea). Se deja en la proyección para
+  // no depender de que el CTE se inlinee y no propagar la columna.
   return prisma.$queryRaw<Omit<PropertySuggestion, "href">[]>`
     ${search}
-    SELECT id, title, neighborhood, price::text FROM matches
+    SELECT id, title, neighborhood, price::text,
+      (SELECT pm.url FROM property_media pm
+        WHERE pm."propertyId" = matches.id
+        ORDER BY pm.position ASC LIMIT 1) AS "coverUrl"
+    FROM matches
     ORDER BY ${relevantSearchOrder} LIMIT 5
   `;
 }
@@ -250,6 +259,12 @@ export async function searchProperties(
   const pageSize = Math.min(24, Math.max(1, filters.pageSize ?? 12));
   if (filters.q) return searchByText(filters, page, pageSize);
   const where = buildWhere(filters);
+  if (filters.neighborhood) {
+    // Prisma no compara sin tildes; se resuelven los nombres reales y se
+    // filtra por ellos para que «medano» encuentre «Médano».
+    const names = await matchingNeighborhoods(filters.neighborhood);
+    if (names.length) where.neighborhood = { in: names };
+  }
 
   const [rows, total] = await Promise.all([
     prisma.property.findMany({
@@ -299,6 +314,23 @@ export async function listNeighborhoods(limit = 20): Promise<string[]> {
   return rows.map((row) => row.neighborhood);
 }
 
+async function matchingNeighborhoods(value: string): Promise<string[]> {
+  const folded = foldText(value.trim());
+  if (!folded) return [];
+  const rows = await prisma.property.findMany({
+    where: PUBLIC_WHERE,
+    distinct: ["neighborhood"],
+    select: { neighborhood: true },
+  });
+  return rows
+    .filter((row) => foldText(row.neighborhood) === folded)
+    .map((row) => row.neighborhood);
+}
+
+export function countPublicProperties(): Promise<number> {
+  return prisma.property.count({ where: PUBLIC_WHERE });
+}
+
 export type PropertyDetail = {
   id: string;
   title: string;
@@ -317,6 +349,9 @@ export type PropertyDetail = {
   owner: { id: string; name: string; image: string | null };
   /** Dirección exacta: solo para el propietario o un moderador. */
   addressLine: string | null;
+  /** Referencia del sector para el enlace al mapa; pública. */
+  latitude: number | null;
+  longitude: number | null;
 };
 
 export async function getPropertyDetail(
@@ -360,6 +395,94 @@ export async function getPropertyDetail(
       .map((media) => ({ url: media.url, altText: media.altText })),
     owner: row.owner,
     addressLine: isOwner || isModerator ? (row.addressLine ?? null) : null,
+    latitude: row.latitude,
+    longitude: row.longitude,
+  };
+}
+
+export type PublicAdvertiser = {
+  id: string;
+  name: string;
+  image: string | null;
+  accountType: "PERSON" | "AGENCY";
+  verified: boolean;
+  legalName: string | null;
+  bio: string | null;
+  city: string | null;
+  neighborhood: string | null;
+  memberSince: string;
+};
+
+export type AdvertiserProfile = {
+  advertiser: PublicAdvertiser;
+  listings: PropertyListItem[];
+  total: number;
+  page: number;
+  pageCount: number;
+};
+
+/** Tamaño de página del perfil público; coincide con el del catálogo. */
+export const ADVERTISER_PAGE_SIZE = 12;
+
+/**
+ * Perfil público de quien publica. No expone teléfono, correo, NIT ni la
+ * dirección comercial: solo lo que ya describe al anunciante (nombre, tipo de
+ * cuenta, verificación, presentación y ciudad/barrio) y sus viviendas activas,
+ * de 12 en 12. Si no tiene publicaciones visibles, el perfil no existe para el
+ * público.
+ */
+export async function getAdvertiserProfile(
+  id: string,
+  page = 1,
+): Promise<AdvertiserProfile | null> {
+  const user = await prisma.user.findFirst({
+    where: { id, status: "ACTIVE", ...demoOwnerFilter },
+    select: {
+      id: true,
+      name: true,
+      image: true,
+      accountType: true,
+      verifiedAt: true,
+      legalName: true,
+      bio: true,
+      city: true,
+      neighborhood: true,
+      createdAt: true,
+    },
+  });
+  if (!user) return null;
+
+  const where = { ...PUBLIC_WHERE, ownerId: id };
+  const currentPage = Math.max(1, Math.floor(page) || 1);
+  const [rows, total] = await Promise.all([
+    prisma.property.findMany({
+      where,
+      include: LIST_INCLUDE,
+      orderBy: [{ publishedAt: "desc" }, { id: "asc" }],
+      skip: (currentPage - 1) * ADVERTISER_PAGE_SIZE,
+      take: ADVERTISER_PAGE_SIZE,
+    }),
+    prisma.property.count({ where }),
+  ]);
+  if (!total) return null;
+
+  return {
+    advertiser: {
+      id: user.id,
+      name: user.name,
+      image: user.image,
+      accountType: user.accountType,
+      verified: user.verifiedAt !== null,
+      legalName: user.accountType === "AGENCY" ? user.legalName : null,
+      bio: user.bio,
+      city: user.city,
+      neighborhood: user.neighborhood,
+      memberSince: user.createdAt.toISOString(),
+    },
+    listings: rows.map(toListItem),
+    total,
+    page: currentPage,
+    pageCount: Math.max(1, Math.ceil(total / ADVERTISER_PAGE_SIZE)),
   };
 }
 
@@ -368,6 +491,7 @@ export type OwnerPropertyItem = PropertyListItem & {
   availability: string;
   rejectionReason: string | null;
   favoriteCount: number;
+  viewsCount: number;
 };
 
 export async function listPropertiesByOwner(
@@ -389,11 +513,63 @@ export async function listPropertiesByOwner(
     availability: row.availability,
     rejectionReason: row.rejectionReason,
     favoriteCount: row._count.favorites,
+    viewsCount: row.viewsCount,
   }));
 }
 
 export async function countPropertiesByOwner(ownerId: string): Promise<number> {
   return prisma.property.count({ where: { ownerId } });
+}
+
+export type OwnerPortfolioStats = {
+  total: number;
+  published: number;
+  review: number;
+  paused: number;
+  archived: number;
+  views: number;
+  favorites: number;
+};
+
+/** Métricas agregadas del portafolio de un propietario. */
+export async function ownerPortfolioStats(
+  ownerId: string,
+): Promise<OwnerPortfolioStats> {
+  const [properties, favorites] = await Promise.all([
+    prisma.property.findMany({
+      where: { ownerId },
+      select: {
+        moderationStatus: true,
+        availability: true,
+        viewsCount: true,
+      },
+    }),
+    prisma.favorite.count({ where: { property: { ownerId } } }),
+  ]);
+
+  let published = 0;
+  let review = 0;
+  let paused = 0;
+  let archived = 0;
+  let views = 0;
+
+  for (const property of properties) {
+    views += property.viewsCount;
+    if (property.moderationStatus === "ARCHIVED") archived += 1;
+    else if (property.moderationStatus !== "APPROVED") review += 1;
+    else if (property.availability === "PAUSED") paused += 1;
+    else published += 1;
+  }
+
+  return {
+    total: properties.length,
+    published,
+    review,
+    paused,
+    archived,
+    views,
+    favorites,
+  };
 }
 
 /** Datos editables de un inmueble, restringido a su propietario o moderadores. */

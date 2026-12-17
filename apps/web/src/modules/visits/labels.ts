@@ -8,6 +8,7 @@ export type VisitItem = {
   id: string;
   propertyId: string;
   propertyTitle: string;
+  propertyCover: string | null;
   status: string;
   scheduledAt: string | null;
   notes: string | null;

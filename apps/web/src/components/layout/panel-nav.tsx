@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  BellIcon,
   Building2Icon,
   CalendarClockIcon,
   FileTextIcon,
@@ -33,6 +34,11 @@ const GROUPS: NavGroup[] = [
     label: "Gestión",
     items: [
       { href: "/panel", label: "Resumen", icon: LayoutDashboardIcon },
+      {
+        href: "/panel/notificaciones",
+        label: "Notificaciones",
+        icon: BellIcon,
+      },
       {
         href: "/panel/inmuebles",
         label: "Mis inmuebles",

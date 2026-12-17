@@ -16,5 +16,6 @@ export type PropertySuggestion = {
   title: string;
   neighborhood: string;
   price: string;
+  coverUrl: string | null;
   href: string;
 };

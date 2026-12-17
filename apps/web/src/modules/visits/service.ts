@@ -7,7 +7,17 @@ export async function listVisitsForUser(userId: string): Promise<VisitItem[]> {
     where: { OR: [{ requesterId: userId }, { hostId: userId }] },
     orderBy: { createdAt: "desc" },
     include: {
-      property: { select: { id: true, title: true } },
+      property: {
+        select: {
+          id: true,
+          title: true,
+          media: {
+            orderBy: { position: "asc" },
+            take: 1,
+            select: { url: true },
+          },
+        },
+      },
       requester: { select: { name: true } },
       host: { select: { name: true } },
     },
@@ -19,6 +29,7 @@ export async function listVisitsForUser(userId: string): Promise<VisitItem[]> {
       id: row.id,
       propertyId: row.propertyId,
       propertyTitle: row.property.title,
+      propertyCover: row.property.media[0]?.url ?? null,
       status: row.status,
       scheduledAt: row.scheduledAt?.toISOString() ?? null,
       notes: row.notes,
@@ -49,6 +60,17 @@ export function listUpcomingConfirmedVisits(userId: string, limit = 4) {
       id: true,
       scheduledAt: true,
       property: { select: { title: true } },
+    },
+  });
+}
+
+/** Visitas confirmadas que aún no ocurren, como solicitante o anfitrión. */
+export function countUpcomingVisitsForUser(userId: string): Promise<number> {
+  return prisma.visit.count({
+    where: {
+      OR: [{ requesterId: userId }, { hostId: userId }],
+      status: "ACCEPTED",
+      scheduledAt: { gte: new Date() },
     },
   });
 }

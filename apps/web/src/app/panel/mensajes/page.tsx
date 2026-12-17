@@ -1,12 +1,18 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ArrowLeft, MessageSquareIcon } from "lucide-react";
+import {
+  ArrowLeft,
+  ChevronRight,
+  ImageOff,
+  MessageSquareIcon,
+} from "lucide-react";
 
 import { EmptyState } from "@/components/empty-state";
 import { AppAvatar } from "@/components/ui/app-avatar";
 import { Badge } from "@/components/ui/badge";
-import { formatListTimestamp } from "@/lib/format";
+import { formatCurrency, formatListTimestamp } from "@/lib/format";
 import { verifiedPhoto } from "@/lib/verified-media";
 import { requireSession } from "@/modules/identity/session";
 import { MessageComposer } from "@/modules/messaging/message-composer";
@@ -52,7 +58,6 @@ export default async function MessagesPage({
     >
       <header className="dash-page-head">
         <div>
-          <p className="section-kicker">Bandeja</p>
           <h1>Mensajes</h1>
           <p>
             Conversaciones con las personas interesadas en tus inmuebles o con
@@ -144,19 +149,44 @@ export default async function MessagesPage({
                     )}
                     <div>
                       <h2>{title}</h2>
-                      <p className="message-property">
-                        Sobre{" "}
-                        <Link
-                          href={`/propiedades/${conversation.propertyId}`}
-                          className="text-primary hover:underline"
-                        >
-                          {conversation.propertyTitle}
-                        </Link>{" "}
-                        · {conversation.neighborhood}, {conversation.city}
+                      <p className="conversation-private">
+                        Conversación privada sobre este inmueble
                       </p>
                     </div>
                   </div>
                 </header>
+
+                <Link
+                  href={`/propiedades/${conversation.propertyId}`}
+                  className="conversation-property"
+                >
+                  <span className="conversation-property-photo">
+                    {conversation.propertyCover ? (
+                      <Image
+                        src={conversation.propertyCover}
+                        alt=""
+                        fill
+                        sizes="64px"
+                        className="object-cover"
+                      />
+                    ) : (
+                      <ImageOff size={18} aria-hidden="true" />
+                    )}
+                  </span>
+                  <span className="conversation-property-copy">
+                    <small>Inmueble</small>
+                    <strong>{conversation.propertyTitle}</strong>
+                    <span>
+                      {formatCurrency(conversation.propertyPrice)} /mes ·{" "}
+                      {conversation.neighborhood}, {conversation.city}
+                    </span>
+                  </span>
+                  <ChevronRight
+                    className="conversation-property-chevron"
+                    size={17}
+                    aria-hidden="true"
+                  />
+                </Link>
 
                 <MessageThread
                   conversationId={conversation.id}

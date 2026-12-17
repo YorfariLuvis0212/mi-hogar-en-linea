@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { Suspense, type ReactNode } from "react";
 
 import { DashboardMobileNav } from "@/components/layout/dashboard-mobile-nav";
+import { NotificationBell } from "@/components/layout/notification-bell";
 import { PanelNav } from "@/components/layout/panel-nav";
 import { UserMenu } from "@/components/layout/user-menu";
 import { Wordmark } from "@/components/layout/wordmark";
@@ -35,16 +36,8 @@ export function DashboardShell({
         </div>
         <PanelNav isAdmin={isAdmin} mode={mode} />
         <div className="dash-sidebar-foot">
-          <Link className="dash-exit" href={adminMode ? "/panel" : "/"}>
-            {adminMode ? (
-              <>
-                <ArrowLeft size={16} aria-hidden="true" /> Mi panel
-              </>
-            ) : (
-              <>
-                Ver sitio público <ArrowUpRight size={16} aria-hidden="true" />
-              </>
-            )}
+          <Link className="dash-exit" href="/">
+            Ver sitio público <ArrowUpRight size={16} aria-hidden="true" />
           </Link>
           <SignOutButton className="dash-signout" />
         </div>
@@ -68,12 +61,14 @@ export function DashboardShell({
                 <ArrowUpRight size={15} aria-hidden="true" />
               </Link>
             )}
+            <NotificationBell userId={user.id} />
             <UserMenu
               name={user.name}
               email={user.email}
               seed={user.id}
               photo={verifiedPhoto(user.image ?? null)?.src}
               profileInPlace={!adminMode && Boolean(profile)}
+              adminMode={adminMode}
             />
           </div>
         </header>

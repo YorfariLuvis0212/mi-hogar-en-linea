@@ -54,7 +54,11 @@ export function MessageComposer({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="message-composer">
+    <form
+      onSubmit={handleSubmit}
+      className="message-composer"
+      data-pending={isPending || undefined}
+    >
       {error && (
         <Alert variant="destructive">
           <AlertDescription>{error}</AlertDescription>
@@ -65,6 +69,7 @@ export function MessageComposer({
       </label>
       <Textarea
         id="reply"
+        className="message-input"
         value={body}
         onChange={(event) => setBody(event.target.value)}
         onKeyDown={(event) => {
@@ -78,7 +83,7 @@ export function MessageComposer({
           }
         }}
         readOnly={isPending}
-        rows={2}
+        rows={1}
         maxLength={2000}
         placeholder="Escribe un mensaje…"
       />

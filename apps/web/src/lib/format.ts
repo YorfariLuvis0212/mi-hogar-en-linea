@@ -1,8 +1,10 @@
 const currencyFormatter = new Intl.NumberFormat("es-CO", {
   style: "currency",
   currency: "COP",
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
+  // Los cánones de arriendo se manejan en pesos enteros; los centavos solo
+  // añaden ruido y ensanchan la cifra dentro de las tarjetas.
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 0,
 });
 
 const dateFormatter = new Intl.DateTimeFormat("es-CO", {
@@ -55,6 +57,31 @@ export function formatDate(value: Date | string): string {
 export function formatDateTime(value: Date | string): string {
   const date = typeof value === "string" ? new Date(value) : value;
   return dateTimeFormatter.format(date);
+}
+
+const relativeFormatter = new Intl.RelativeTimeFormat("es-CO", {
+  numeric: "auto",
+});
+
+/** “hace 5 min”, “ayer”, “hace 3 días”; fechas viejas vuelven al formato corto. */
+export function formatRelative(
+  value: Date | string,
+  now: Date = new Date(),
+): string {
+  const date = typeof value === "string" ? new Date(value) : value;
+  const seconds = Math.round((date.getTime() - now.getTime()) / 1000);
+  const absolute = Math.abs(seconds);
+  if (absolute < 60) return "ahora";
+  if (absolute < 3600) {
+    return relativeFormatter.format(Math.round(seconds / 60), "minute");
+  }
+  if (absolute < 86_400) {
+    return relativeFormatter.format(Math.round(seconds / 3600), "hour");
+  }
+  if (absolute < 604_800) {
+    return relativeFormatter.format(Math.round(seconds / 86_400), "day");
+  }
+  return formatDate(date);
 }
 
 export function formatListTimestamp(

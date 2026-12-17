@@ -9,6 +9,21 @@ async function expectNoViolations(page: Page, screen: string) {
   // Next transmite los metadatos de las rutas dinámicas después del contenido;
   // esperamos a que el título vuelva a estar presente antes de medir.
   await expect(page).toHaveTitle(/\S/, { timeout: 10_000 });
+  // Las animaciones de entrada mezclan color y fondo; axe mediría el fotograma
+  // intermedio. Se esperan las animaciones finitas antes de medir.
+  await page.evaluate(async () => {
+    const running = document
+      .getAnimations()
+      .filter((animation) => {
+        const end = animation.effect?.getComputedTiming().endTime;
+        return typeof end === "number" && Number.isFinite(end);
+      })
+      .map((animation) => animation.finished.catch(() => undefined));
+    await Promise.race([
+      Promise.all(running),
+      new Promise((resolve) => setTimeout(resolve, 1_500)),
+    ]);
+  });
   const results = await new AxeBuilder({ page }).withTags(tags).analyze();
   const summary = results.violations
     .map(
@@ -36,6 +51,11 @@ test.describe("accesibilidad WCAG 2.2 AA", () => {
     await page.locator(".inventory .listing h3 a").first().click();
     await expect(page).toHaveURL(/\/inmuebles\/[^/]+--/);
     await expectNoViolations(page, "Ficha de vivienda");
+
+    await page.locator("a.owner").click();
+    await expect(page).toHaveURL(/\/anunciantes\/[^/]+$/);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expectNoViolations(page, "Perfil del anunciante");
   });
 
   test("ingreso y registro", async ({ page }) => {

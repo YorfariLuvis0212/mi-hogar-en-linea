@@ -53,6 +53,9 @@ export function RegisterForm({ redirectTo }: { redirectTo: string }) {
   });
 
   const isAgency = accountType === "AGENCY";
+  const visibleIntents = isAgency
+    ? intents.filter((option) => option.value === "LIST")
+    : intents;
 
   return (
     <form action={action} className="access-form">
@@ -95,19 +98,27 @@ export function RegisterForm({ redirectTo }: { redirectTo: string }) {
       <fieldset className="access-choice">
         <legend>¿Qué quieres hacer?</legend>
         <div className="access-choice-pills">
-          {intents.map((option) => (
+          {visibleIntents.map((option) => (
             <label key={option.value} className="access-choice-pill">
               <input
                 type="radio"
                 name="intent"
                 value={option.value}
-                defaultChecked={option.value === "BOTH"}
+                defaultChecked={
+                  isAgency ? option.value === "LIST" : option.value === "BOTH"
+                }
                 className="sr-only"
               />
               {option.label}
             </label>
           ))}
         </div>
+        {isAgency ? (
+          <p className="profile-section-note">
+            Las inmobiliarias publican inmuebles. Puedes explorar el catálogo
+            público, pero la búsqueda de arriendo es para cuentas personales.
+          </p>
+        ) : null}
       </fieldset>
 
       <FormField

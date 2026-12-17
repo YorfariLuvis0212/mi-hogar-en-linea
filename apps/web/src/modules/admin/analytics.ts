@@ -20,6 +20,12 @@ const labelDate = new Intl.DateTimeFormat("es-CO", {
   month: "short",
   timeZone: "America/Bogota",
 });
+const rangeDate = new Intl.DateTimeFormat("es-CO", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "America/Bogota",
+});
 
 function periodBoundary(now: Date, daysBeforeTomorrow: number) {
   const local = new Date(now.getTime() - bogotaOffsetMs);
@@ -72,7 +78,13 @@ export async function loadAdminAnalytics(days: AdminPeriod, now = new Date()) {
     const prior = rows
       .filter((event) => event.day < startKey)
       .reduce((sum, event) => sum + event.total, 0);
-    return { kind, label: activityLabels[kind], total, change: total - prior };
+    return {
+      kind,
+      label: activityLabels[kind],
+      total,
+      previous: prior,
+      change: total - prior,
+    };
   });
   const bucketSize = days === 7 ? 1 : days === 30 ? 5 : 15;
   const buckets = Array.from(
@@ -105,5 +117,14 @@ export async function loadAdminAnalytics(days: AdminPeriod, now = new Date()) {
       };
     },
   );
-  return { metrics, buckets, visible, neighborhoods };
+  return {
+    metrics,
+    buckets,
+    visible,
+    neighborhoods,
+    range: {
+      from: rangeDate.format(start),
+      to: rangeDate.format(new Date(end.getTime() - dayMs)),
+    },
+  };
 }
